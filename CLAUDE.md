@@ -57,3 +57,7 @@ Each tab leads with its own vendored `home-head` (tab title + context line + the
 ## Vendored components
 
 `.fleet.toml` `[vendored]` lists every file copied from project-scaffolding with its scaffold commit. Re-vendor with `/propagate-vendored`; never edit a vendored copy here. `scripts/gen_tailscale_cert.py` is copy-to-adapt, not vendored. App icons come from the scaffold's `brand/folder-tree.svg` via `scripts/gen_icons.py` (needs a project-scaffolding checkout beside this repo); the outputs are committed.
+
+## Naming
+
+Before naming anything, read the fleet glossary (`docs/fleet-glossary.md`) and this repo's `GLOSSARY.md`. The glossary ratchet (`scripts/glossary_ratchet.py`) in the gate fails a new use of a word either lists under _Avoid_.

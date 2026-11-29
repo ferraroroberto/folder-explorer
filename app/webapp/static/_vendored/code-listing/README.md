@@ -2,7 +2,7 @@
 
 The fleet's canonical **code listing** (the fleet design system → "Component contracts" → code-listing): the `card` surface on a hairline, a small `caption` header with the language or a title on the left and the **copy control** on the right, then the listing in mono at 13px (the one sanctioned off-scale size, for mono listings only).
 
-**The copy control is an unpainted [`icon-button`](../icon-button/).** A glyph on nothing, named by `aria-label` and a tooltip, so it draws no fill, border or shadow at rest wherever the listing is placed. In particular, a listing inside a list item (a numbered setup step) does not read as a painted row verb: design-review `COMP-14` judges a painted button against its nearest `li`, and a labelled `button-surface` Copy failed it. After a copy, the glyph swaps to a check and the header says "Copied" for 1.5s; a refused copy says "Copy failed" instead.
+**The copy control is an unpainted [`icon-button`](https://github.com/ferraroroberto/project-scaffolding/tree/main/app/webapp/static/_vendored/icon-button).** A glyph on nothing, named by `aria-label` and a tooltip, so it draws no fill, border or shadow at rest wherever the listing is placed. In particular, a listing inside a list item (a numbered setup step) does not read as a painted row verb: design-review `COMP-14` judges a painted button against its nearest `li`, and a labelled `button-surface` Copy failed it. After a copy, the glyph swaps to a check and the header says "Copied" for 1.5s; a refused copy says "Copy failed" instead.
 
 ## Files
 
@@ -12,7 +12,7 @@ The fleet's canonical **code listing** (the fleet design system → "Component c
 | `code-listing.js` | `bindCodeListing(root = document)`: one delegated click listener that copies the listing's `<pre>` text and drives the confirmation. |
 | `code-listing.html` | Markup skeleton to copy and adapt. |
 
-It needs the vendored [`icon-button/`](../icon-button/) stylesheet and two glyphs from the vendored [`icons/`](../icons/) sprite: `i-copy` and `i-circle-check`.
+It needs the vendored [`icon-button/`](https://github.com/ferraroroberto/project-scaffolding/tree/main/app/webapp/static/_vendored/icon-button) stylesheet and two glyphs from the vendored [`icons/`](https://github.com/ferraroroberto/project-scaffolding/tree/main/app/webapp/static/_vendored/icons) sprite: `i-copy` and `i-circle-check`.
 
 ## How to vendor
 

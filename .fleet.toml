@@ -140,14 +140,14 @@ single_instance = { src = "app/tray/single_instance.py", sha = "f911e1c5adc679fe
 tray_watchdog = { src = "app/tray/watchdog.py", sha = "072d7355da45001255c3d53db00f80c3a3393900", dest = "app/tray/watchdog.py" }
 surface_capture = { src = "tests/e2e/_surface.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "tests/e2e/_surface.py" }
 e2e_live_guard = { src = "tests/e2e/_e2e_live_guard.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "tests/e2e/_e2e_live_guard.py" }
-layout_lint = { src = "tests/e2e/_layout_lint.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "tests/e2e/_layout_lint.py" }
+layout_lint = { src = "tests/e2e/_layout_lint.py", sha = "d650fd33d779c20a27a13456156b87924b6c097c", dest = "tests/e2e/_layout_lint.py" }
 geometry = { src = "tests/e2e/_geometry.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "tests/e2e/_geometry.py" }
 shot_capture = { src = "tests/e2e/_shot.py", sha = "160b54e2e0bcf76541d0a5f9bb4d6265dd493c31", dest = "tests/e2e/_shot.py" }
 static_ratchet = { src = "scripts/static_ratchet.py", sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/static_ratchet.py" }
 comment_ratchet = { src = "scripts/comment_ratchet.py", sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/comment_ratchet.py" }
 docs_ratchet = { src = "scripts/docs_ratchet.py", sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/docs_ratchet.py" }
 structure_ratchet = { src = "scripts/structure_ratchet.py", sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/structure_ratchet.py" }
-structure_layout = { src = "scripts/structure_layout.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "scripts/structure_layout.py" }
+structure_layout = { src = "scripts/structure_layout.py", sha = "d650fd33d779c20a27a13456156b87924b6c097c", dest = "scripts/structure_layout.py" }
 structure_band = { src = "scripts/structure_band.py", sha = "c8ec10d6ba57a5790fdaabad66a93d8414985d89", dest = "scripts/structure_band.py" }
 instruction_ratchet = { src = "scripts/instruction_ratchet.py", sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/instruction_ratchet.py" }
 doc_refs_ratchet = { src = "scripts/doc_refs_ratchet.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "scripts/doc_refs_ratchet.py" }
@@ -182,6 +182,8 @@ self_restart = { src = "src/self_restart.py", sha = "48602060fffdacbcdcdde66b988
 ratchet_baseline = { src = "scripts/ratchet_baseline.py", sha = "48db2132dab2dfc38b6154948ca17fd1f4b9232f", dest = "scripts/ratchet_baseline.py" }
 personal_data_ratchet = { src = "scripts/personal_data_ratchet.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "scripts/personal_data_ratchet.py" }
 ps_script = { src = "src/ps_script.py", sha = "2d786d295c9b8d545aaf35703889638096f251ad", dest = "src/ps_script.py" }
+fleet_glossary = { src = "docs/fleet-glossary.md", sha = "d650fd33d779c20a27a13456156b87924b6c097c", dest = "docs/fleet-glossary.md" }
+glossary_ratchet = { src = "scripts/glossary_ratchet.py", sha = "d650fd33d779c20a27a13456156b87924b6c097c", dest = "scripts/glossary_ratchet.py" }
 
 # [install] -- what `setup.bat` (src/installer.py, vendored) does for this app; docs/install.md.
 # config.json is the one settings file (topped up with the keys config.example.json has and it lacks); .env is
@@ -441,3 +443,11 @@ why        = "bounded wait, after a tap on Open on this PC, for the File Explore
 [install_standard_ratchet]
 enabled  = true
 baseline = ".ratchets/install-standard.json"
+
+# [glossary_ratchet] -- scripts/glossary_ratchet.py fails when a tracked file gains a word the
+# fleet glossary (docs/fleet-glossary.md) or GLOSSARY.md lists under _Avoid_, beyond
+# .ratchets/glossary.json, and on a malformed or contradicting glossary entry. Existing uses
+# are baselined and may only shrink. Exit 3 (not confirmed) fails the gate.
+[glossary_ratchet]
+enabled  = true
+baseline = ".ratchets/glossary.json"

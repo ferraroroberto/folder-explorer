@@ -57,10 +57,16 @@ def browser_context_args(browser_context_args: dict[str, Any], browser_name: str
     return {**browser_context_args, "viewport": {"width": 1440, "height": 900}}
 
 
-@pytest.fixture(autouse=True)
-def _desktop_only(request: pytest.FixtureRequest, browser_name: str) -> None:
-    if browser_name == "webkit" and request.node.get_closest_marker("desktop_only"):
-        pytest.skip("desktop_only")
+# Deselected rather than skipped, so the collected count the node budget reads is what the gate runs.
+# ``specname``, because the name ``pytest_collection_modifyitems`` is taken by the vendored hook above.
+@pytest.hookimpl(specname="pytest_collection_modifyitems")
+def pytest_deselect_desktop_only(config: pytest.Config, items: list[pytest.Item]) -> None:
+    dropped = [item for item in items
+               if item.get_closest_marker("desktop_only")
+               and getattr(item, "callspec", None) and item.callspec.params.get("browser_name") == "webkit"]
+    if dropped:
+        items[:] = [item for item in items if item not in dropped]
+        config.hook.pytest_deselected(items=dropped)
 
 
 @pytest.fixture(scope="session")

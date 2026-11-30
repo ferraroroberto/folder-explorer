@@ -453,3 +453,12 @@ baseline = ".ratchets/install-standard.json"
 [glossary_ratchet]
 enabled  = true
 baseline = ".ratchets/glossary.json"
+
+# [personal_data_ratchet] -- scripts/personal_data_ratchet.py fails when a tracked file gains a local user
+# path, an email address, the owner's handle or a word from the machine-local term list, beyond
+# .ratchets/personal-data.json (counts only shrink). Reports name file, line and rule, never the text. No
+# term list to read is exit 3, which fails the gate. LICENSE keeps the owner's name and is never scanned.
+[personal_data_ratchet]
+enabled  = true
+baseline = ".ratchets/personal-data.json"
+exclude  = ["LICENSE"]

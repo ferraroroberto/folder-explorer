@@ -195,10 +195,14 @@ def show(cfg: dict[str, Any], message_id: str) -> dict[str, Any]:
     except MailboxRegistryError as exc:
         raise SheetError(ERR_FAILED, str(exc)) from exc
     bridge.attach()
+    missing: list[str] = []
     for mailbox in registry.mailboxes.values():
         client = OutlookClient(mailbox)
+        folder = get_mailbox_archive_folder(cfg, mailbox)
         try:
-            item = client.find_live_copy(message_id, get_mailbox_archive_folder(cfg, mailbox))
+            item = client.find_live_copy(message_id, folder)
+            if item is None and folder not in missing and not client.has_folder(folder):
+                missing.append(folder)
         except MailboxNotInOutlookError:
             continue
         if item is not None:
@@ -206,7 +210,8 @@ def show(cfg: dict[str, Any], message_id: str) -> dict[str, Any]:
             where = bridge.folder_name(item)
             logger.info("ℹ️ find in mailbox: opened the live copy from %s", where or "a folder")
             return {"ok": True, "folder": where, "mailbox": mailbox.alias}
-    raise SheetError(ERR_NOT_IN_MAILBOX)
+    detail = "".join(' A mailbox has no "%s" folder, so none was searched there.' % name for name in missing)
+    raise SheetError(ERR_NOT_IN_MAILBOX, archive_sheet.MESSAGES[ERR_NOT_IN_MAILBOX] + detail)
 
 
 def hand_to_page(doc: dict[str, Any], cfg: dict[str, Any]) -> bool:

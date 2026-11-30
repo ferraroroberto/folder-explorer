@@ -221,7 +221,7 @@ def test_the_setting_saves_alone_and_keeps_the_other_outlook_keys(fake: SimpleNa
     with TestClient(app, client=LOCAL) as c:
         for bad in ("yes", None, 1):
             assert c.post("/api/config", json={"outlook": {"add_category": bad}}).status_code == 400
-        for bad in ({}, {"add_category": True, "category": "Other"}, {"archive_folder": "X"}):
+        for bad in ({}, {"add_category": True, "category": "Other"}, {"self_address": "x@example.invalid"}):
             assert c.post("/api/config", json={"outlook": bad}).status_code == 400
         saved = c.post("/api/config", json={"outlook": {"add_category": True}})
         assert saved.status_code == 200 and saved.json()["config"]["outlook"]["add_category"] is True

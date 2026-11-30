@@ -1172,6 +1172,7 @@ flowchart LR
 - **Holds:**
   - an Outlook category switch and its note
   - an Also archive in Outlook switch and its note
+  - an Archive folder field (empty means Archive) and its note
   - a closing note
 
 ### `settings.markdown-search` Documents search

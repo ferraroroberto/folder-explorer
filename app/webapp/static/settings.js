@@ -6,7 +6,7 @@ import { fmtBytes } from './fmt.js';
 import { setSwitch, switchEl } from './_vendored/switch/switch.js';
 import { showToast } from './_vendored/toast/toast.js';
 import { folderList } from './folder-list.js';
-import { loadFailureText, serverSentence, settingsBody } from './config-defaults.js';
+import { DEFAULTS, loadFailureText, serverSentence, settingsBody } from './config-defaults.js';
 
 const $ = (id) => document.getElementById(id);
 let remoteSwitch = null;
@@ -69,6 +69,7 @@ function render(body) {
   $('archiveMoveNote').textContent = cfg.outlook.move_to_archive
     ? 'On: once the mail is saved, the Archive window and sheet also move it to the Outlook folder "' + cfg.outlook.archive_folder + '". A move Outlook refuses is reported and the saved file stays.'
     : 'Off: filing saves the mail to disk and leaves it where it is in Outlook.';
+  renderArchiveFolder(cfg.outlook.archive_folder);
   const quick = cfg.tray.left_click === 'quick_search';
   setSwitch(traySwitch, quick);
   $('trayClickNote').textContent = quick
@@ -217,6 +218,19 @@ async function saveAssoc(on) {
   } catch (e) {
     showToast('Could not change it: ' + serverSentence(e), 'error');
   }
+}
+
+/** The Outlook folder to archive into: the default one shows as an empty field, which is what saving it empty gives back. */
+function renderArchiveFolder(name) {
+  const fallback = DEFAULTS.outlook.archive_folder;
+  $('archiveFolder').value = name === fallback ? '' : name;
+  $('archiveFolderNote').textContent = 'Archived mail goes to the Outlook folder "' + name + '", directly under the mailbox. Empty means "'
+    + fallback + '". A mailbox that names its own folder in mailboxes.json keeps it.';
+}
+
+async function saveArchiveFolder(name) {
+  if (await save({ outlook: { archive_folder: name } })) showToast('Archive folder saved');
+  else if (shown) renderArchiveFolder(shown.config.outlook.archive_folder);
 }
 
 // The menu value for a budget: '' is no limit (null in config.json), else the MB as text.
@@ -369,6 +383,7 @@ export function initSettings(opts) {
     onToggle: (next) => save({ outlook: { move_to_archive: next } }),
   });
   $('archiveMoveSlot').appendChild(moveSwitch);
+  $('archiveFolder').addEventListener('change', (e) => saveArchiveFolder(e.target.value));
   traySwitch = switchEl(true, {
     label: 'Opens Quick search',
     onToggle: async (next) => {

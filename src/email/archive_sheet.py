@@ -31,6 +31,7 @@ from src.email.archive_settings import (
     get_outlook_move_to_archive,
 )
 from src.email.batch.move import move_failure_error, move_out_of_inbox
+from src.email.mailboxes import MailboxRegistryError, load_mailbox_registry
 from src.email.repository import EmailRepository, open_index, record_filed_mail
 from src.email.suggester import EmailData, RankedSuggestion, SuggestionEngine
 from src.explorer_window import ExplorerUnavailableError, get_current_explorer_folder
@@ -261,7 +262,7 @@ class Saved:
     email_path: str
     category: Optional[str]
     message_id: str = ""
-    # The Outlook folder to move the mail to after the save; None leaves it where it is.
+    # ``outlook.archive_folder`` when the mail is to move after the save (a mailbox's own folder wins); None leaves it.
     move_to: Optional[str] = None
 
 
@@ -332,6 +333,23 @@ def _stamp_category(client: Any, saved: Saved) -> bool:
     return True
 
 
+def _archive_folder_of(client: Any, default: str) -> str:
+    """The archive folder of the mailbox ``client`` is scoped to: its own from ``mailboxes.json``, else ``default``."""
+    try:
+        registry = load_mailbox_registry()
+    except MailboxRegistryError as exc:
+        # Guessing the default could move the mail into the wrong folder of a mailbox that names its own.
+        raise SheetError(ERR_MOVE, "The mail was filed, but not moved: mailboxes.json can't be used (%s)." % exc) from exc
+    own = [m for m in registry.mailboxes.values() if m.archive_folder]
+    if not own:
+        return default
+    try:
+        mailbox = client.mailbox_of_store(own)
+    except Exception as exc:
+        raise SheetError(ERR_MOVE, MESSAGES[ERR_MOVE] + " Outlook wouldn't say which mailbox it is in.") from exc
+    return mailbox.archive_folder if mailbox is not None else default
+
+
 def _move_to_archive(client: Any, saved: Saved) -> bool:
     """Move the saved mail to the Outlook archive folder through the batch verbs' own move; the file stays whatever happens."""
     if saved.move_to is None:
@@ -350,18 +368,19 @@ def _move_to_archive(client: Any, saved: Saved) -> bool:
         logger.info("ℹ️ archive sheet: the filed mail is in Sent Items, so it stays there")
         return False
     # The batch verbs create a missing archive folder; a filing that was only asked to move the mail does not invent one.
-    if not client.has_folder(saved.move_to):
-        logger.warning("⚠️ archive sheet: the mailbox has no %r folder, so the filed mail was not moved", saved.move_to)
+    move_to = _archive_folder_of(client, saved.move_to)
+    if not client.has_folder(move_to):
+        logger.warning("⚠️ archive sheet: the mailbox has no %r folder, so the filed mail was not moved", move_to)
         raise SheetError(ERR_NO_ARCHIVE, "The mail was filed, but its mailbox has no \"%s\" folder to move it to: it is still where it was."
-                         % saved.move_to)
+                         % move_to)
     # The move takes over the only reference: ``Saved`` is frozen and goes out of use after the follow-up.
     held = [saved.item]
     try:
-        _, via = move_out_of_inbox(client, held, saved.move_to, saved.message_id)
+        _, via = move_out_of_inbox(client, held, move_to, saved.message_id)
     except Exception as exc:
         problem = move_failure_error(client, exc, saved.message_id)["message"]
         raise SheetError(ERR_MOVE, MESSAGES[ERR_MOVE] + " " + problem) from exc
-    logger.info("✅ archive sheet: moved the filed mail to %r (move_via %s)", saved.move_to, via)
+    logger.info("✅ archive sheet: moved the filed mail to %r (move_via %s)", move_to, via)
     return True
 
 

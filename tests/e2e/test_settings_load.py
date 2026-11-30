@@ -1,4 +1,8 @@
-"""Settings when the server's answer is missing blocks or no config.json exists: defaults, a plain sentence, and the first-run card."""
+"""Settings when the server's answer is missing blocks or no config.json exists: defaults, a plain sentence, and the first-run card.
+
+The layout checks and the failed-request ones (each engine words its own network error) run on both projections;
+the rest check behaviour the engines share and run on Chromium only.
+"""
 
 from __future__ import annotations
 
@@ -44,6 +48,7 @@ def _drop(*blocks: str) -> Callable[[dict[str, Any]], None]:
     return change
 
 
+@pytest.mark.desktop_only
 @pytest.mark.parametrize("blocks", [("tray",), ("tray", "desktop", "outlook", "email"), ("tray", "desktop", "outlook", "email", "schedule", "exclude")])
 def test_a_config_without_some_blocks_loads_settings_with_their_defaults(page: Page, app_url: str, blocks: tuple[str, ...]) -> None:
     _serve_config(page, _drop(*blocks))
@@ -68,6 +73,7 @@ def test_a_nightly_schedule_shows_its_time_field_inside_the_card(page: Page, app
     assert_layout_clean(page, allow=BELOW_FOLD)
 
 
+@pytest.mark.desktop_only
 def test_a_server_without_the_remote_and_archive_blocks_still_loads_settings(page: Page, app_url: str) -> None:
     def change(body: dict[str, Any]) -> None:
         for key in ("remote", "archive", "index_bytes"):
@@ -79,6 +85,7 @@ def test_a_server_without_the_remote_and_archive_blocks_still_loads_settings(pag
     expect(page.locator(".toast")).to_have_count(0)
 
 
+@pytest.mark.desktop_only
 @pytest.mark.parametrize("answer", [{"config": None}, {}, []])
 def test_a_body_that_is_not_a_config_says_what_failed_and_never_shows_the_script_error(page: Page, app_url: str, answer: Any) -> None:
     _serve_config(page, lambda body: answer)
@@ -108,6 +115,7 @@ def test_a_save_that_the_network_drops_shows_no_script_error(page: Page, app_url
     assert "Failed to fetch" not in toast.inner_text() and "NetworkError" not in toast.inner_text() and "Load failed" not in toast.inner_text()
 
 
+@pytest.mark.desktop_only
 def test_an_existing_config_file_shows_no_setup_card(page: Page, app_url: str) -> None:
     _open_settings(page, app_url)
     expect(page.locator("#settingsDialog")).to_be_visible()
@@ -118,6 +126,7 @@ def _no_file(body: dict[str, Any]) -> None:
     body["config_file"] = {"exists": False}
 
 
+@pytest.mark.desktop_only
 def test_with_no_config_file_the_card_creates_it_in_one_tap(page: Page, app_url: str) -> None:
     created: list[str] = []
     state = {"exists": False}
@@ -146,6 +155,7 @@ def test_with_no_config_file_the_card_creates_it_in_one_tap(page: Page, app_url:
     expect(open_setting(page, "tray-click").locator("#trayClickSlot [role=switch]")).to_be_visible()
 
 
+@pytest.mark.desktop_only
 def test_a_refused_create_shows_the_servers_sentence(page: Page, app_url: str) -> None:
     _serve_config(page, _no_file)
     page.route("**/api/config/create", lambda route: route.fulfill(status=500, content_type="application/json",
@@ -165,6 +175,7 @@ def test_the_setup_card_fits_the_sheet_in_light_and_dark(page: Page, app_url: st
     assert_layout_clean(page, allow=BELOW_FOLD)
 
 
+@pytest.mark.desktop_only
 def test_the_markdown_association_row_shows_its_state_on_this_pc(page: Page, app_url: str) -> None:
     # The e2e instance never touches the registry, so it reports the state as unknown and offers no switch.
     _open_settings(page, app_url)
@@ -194,6 +205,7 @@ def test_the_markdown_association_row_shows_its_state_on_this_pc(page: Page, app
     assert asked == [{"on": True}]
 
 
+@pytest.mark.desktop_only
 def test_another_device_gets_no_markdown_association_row(page: Page, app_url: str) -> None:
     _serve_config(page, lambda body: body.update(md_assoc={"state": "pc_only"}))
     _open_settings(page, app_url)

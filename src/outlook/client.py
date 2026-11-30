@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -51,6 +51,7 @@ from src.outlook.mapi import (
     OL_FOLDER_INBOX,
     OL_FOLDER_OUTBOX,
     OL_FOLDER_SENT_MAIL,
+    MailboxNotInOutlookError,
     OutlookUnavailableError,
     header_value,
     received_since_filter,
@@ -317,6 +318,24 @@ class OutlookClient(DraftSurface):
         scoped = OutlookClient(self.mailbox)
         scoped._resolved_store = store
         return scoped
+
+    def mailbox_of_store(self, mailboxes: Iterable[Mailbox]) -> Mailbox | None:
+        """Which of ``mailboxes`` this client's store is, or ``None`` when it is none of them.
+
+        One the profile has no store for is passed over. A StoreID Outlook will not give raises:
+        "which mailbox" is then unknown, which is not "none of them".
+        """
+        own = str(self.store().StoreID)
+        namespace = self._namespace()
+        for mailbox in mailboxes:
+            try:
+                store = resolve_store(namespace, mailbox)
+            except MailboxNotInOutlookError as exc:
+                logger.warning("Mailbox %s is passed over: %s", mailbox.alias, exc)
+                continue
+            if str(store.StoreID) == own:
+                return mailbox
+        return None
 
     def _resolve_folder(self, folder_name: str | None) -> Any:
         """Inbox for ``None``, else the named folder under the mailbox root."""

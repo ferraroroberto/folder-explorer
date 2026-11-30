@@ -84,7 +84,8 @@ DEFAULTS: dict[str, Any] = {
     # The Outlook side of the archive verbs: the folder a filed mail moves to,
     # the categories they stamp, and the address a draft blind-copies (null:
     # the default account's, read from Outlook). Set by editing config.json,
-    # except the two Settings switches: add_category (the category the Archive
+    # except what Settings changes: archive_folder (a folder directly under the
+    # mailbox root; blank is "Archive"), add_category (the category the Archive
     # window and sheet stamp; off: neither offers one and filing stamps none)
     # and move_to_archive (off: filing leaves the mail where it is in Outlook).
     "outlook": {"archive_folder": "Archive", "category": "Archived by task-os",
@@ -111,8 +112,11 @@ _ONE_SETTING: dict[str, tuple[str, Any]] = {
     "quick_search": ("open_folder", bool),
 }
 
-# The outlook keys the Settings screen switches; the rest of the block is edited in config.json.
+# The outlook keys the Settings screen changes (two switches and the folder name); the rest of the block is edited in config.json.
 OUTLOOK_SWITCHES = ("add_category", "move_to_archive")
+OUTLOOK_FOLDER_KEY = "archive_folder"
+# Outlook's own cap on a folder name.
+MAX_OUTLOOK_FOLDER_NAME = 255
 
 # The most leading components folder search may hide.
 MAX_SKIP_LEVELS = 8
@@ -311,9 +315,7 @@ def validate_update(updates: dict[str, Any]) -> dict[str, Any]:
         if key == "features":
             value = features.validate(value)
         if key == "outlook":
-            if not (isinstance(value, dict) and value and set(value) <= set(OUTLOOK_SWITCHES)
-                    and all(isinstance(v, bool) for v in value.values())):
-                raise ValueError("outlook takes " + " and ".join(OUTLOOK_SWITCHES) + ", true or false")
+            value = _validate_outlook(value)
         out[key] = value
     return out
 
@@ -335,6 +337,25 @@ def _validate_one_setting(block: str, value: Any) -> None:
     if not (isinstance(value, dict) and set(value) == {name} and _accepts(allowed, value[name])):
         choices = "true or false" if allowed is bool else "one of " + ", ".join(allowed)
         raise ValueError(f"{block} takes {name}, {choices}")
+
+
+def _validate_outlook(value: Any) -> dict[str, Any]:
+    """The two switches and the archive folder's name, which a blank puts back to the default."""
+    if not (isinstance(value, dict) and value and set(value) <= {*OUTLOOK_SWITCHES, OUTLOOK_FOLDER_KEY}):
+        raise ValueError("outlook takes %s and %s" % (", ".join(OUTLOOK_SWITCHES), OUTLOOK_FOLDER_KEY))
+    if not all(isinstance(value[k], bool) for k in OUTLOOK_SWITCHES if k in value):
+        raise ValueError(" and ".join(OUTLOOK_SWITCHES) + " are true or false")
+    if OUTLOOK_FOLDER_KEY not in value:
+        return value
+    name = value[OUTLOOK_FOLDER_KEY]
+    if not isinstance(name, str):
+        raise ValueError("The Archive folder is a folder name")
+    name = name.strip() or DEFAULTS["outlook"][OUTLOOK_FOLDER_KEY]
+    # The folder is looked up directly under the mailbox root, so a path would never be found.
+    if "\\" in name or len(name) > MAX_OUTLOOK_FOLDER_NAME:
+        raise ValueError("The Archive folder is the name of one folder directly under the mailbox, not a path, "
+                         "%d characters at most" % MAX_OUTLOOK_FOLDER_NAME)
+    return {**value, OUTLOOK_FOLDER_KEY: name}
 
 
 def _validate_email(value: Any) -> dict[str, Any]:
@@ -381,7 +402,7 @@ def save(updates: dict[str, Any]) -> dict[str, Any]:
     clean = validate_update(updates)
     current = _current_file()
     for key, value in clean.items():
-        # Settings sets one outlook key; the folder and category names the file holds stay as they are.
+        # Settings sets one outlook key at a time; the other names the file holds stay as they are.
         if key in ("outlook", "snap", "features"):
             held = current.get(key)
             value = {**(held if isinstance(held, dict) else {}), **value}

@@ -163,6 +163,12 @@ class FakeOutlookClient:
     def for_store_of(self, item: _FakeMailItem):
         return None if self.store_unknown else self
 
+    # The registry alias of the store this fake mailbox is, or None for one the registry does not name.
+    store_alias: str | None = None
+
+    def mailbox_of_store(self, mailboxes):
+        return next((m for m in mailboxes if m.alias == self.store_alias), None)
+
     # -- the surface batch.py calls -------------------------------------------
 
     def iter_inbox(self, preview_len: int = 500):

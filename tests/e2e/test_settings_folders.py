@@ -258,3 +258,27 @@ def test_the_move_to_archive_switch_is_off_by_default_and_saves(page: Page, app_
         assert page.request.get(app_url + "/api/config").json()["config"]["outlook"]["move_to_archive"] is True
     finally:
         page.request.post(app_url + "/api/config", data={"outlook": {"move_to_archive": False}})
+
+
+def test_the_archive_folder_field_is_empty_by_default_saves_and_empties_back(page: Page, app_url: str) -> None:
+    if app_url.endswith(":%d" % LIVE_PORT):
+        pytest.skip("the field writes the settings: never on the live app")
+    page.goto(app_url + "/")
+    page.locator("#paneSearch .home-settings").click()
+    expect(page.locator("#settingsDialog")).to_be_visible()
+    sheet = open_setting(page, "outlook")
+    folder, note = sheet.locator("#archiveFolder"), sheet.locator("#archiveFolderNote")
+    expect(folder).to_have_value("")
+    expect(folder).to_have_attribute("placeholder", "Archive")
+    expect(note).to_contain_text('the Outlook folder "Archive"')
+    try:
+        folder.fill("Archivo")
+        folder.press("Tab")
+        expect(note).to_contain_text('the Outlook folder "Archivo"')
+        assert page.request.get(app_url + "/api/config").json()["config"]["outlook"]["archive_folder"] == "Archivo"
+        folder.fill("")
+        folder.press("Tab")
+        expect(note).to_contain_text('the Outlook folder "Archive"')
+        assert page.request.get(app_url + "/api/config").json()["config"]["outlook"]["archive_folder"] == "Archive"
+    finally:
+        page.request.post(app_url + "/api/config", data={"outlook": {"archive_folder": ""}})

@@ -58,6 +58,8 @@ RANK_FAILED = "Couldn't rank the folders. Find one below."
 
 # What the window manager adds around the window (title bar and borders), which a work-area fit has to leave room for.
 CHROME = 56
+# The gap left above a window as it opens: it sits near the top, so what the details add below it still fits.
+TOP_MARGIN = 32
 # The least the found folders' list shows when the screen is short: two rows.
 LIST_MIN = 100
 # Pixels one wheel notch moves the found folders' list (the canvas scrolls in single pixels, so a row can be shown whole).
@@ -578,7 +580,10 @@ class ArchiveView:
         canvas.yview_moveto(top / need if need else 0)
 
     def _fit(self) -> None:
-        """Keep the window inside the screen's work area: the list takes the height left, the window moves up if it would hang below."""
+        """Keep the window inside the screen's work area: the list takes the height left, the window moves up if it would hang below.
+
+        A window not yet shown opens centred across, ``TOP_MARGIN`` below the top; a shown one keeps its place.
+        """
         if not self.built:
             return
         root = self.root
@@ -587,6 +592,13 @@ class ArchiveView:
             self.clamped = False
         left, top, right, bottom = self.work_area()
         room = bottom - top - CHROME
+        shown = bool(root.winfo_viewable())
+        opening = (left + (right - left - WIDTH) // 2, top + TOP_MARGIN)
+        if not shown:
+            # Asked for before the layout below, which maps the window: it never appears anywhere else first.
+            root.geometry("+%d+%d" % opening)
+        # Tk answers the size of the last layout (200x200 before the first one) until it is made to lay out again.
+        root.update_idletasks()
         if self.list_canvas is not None:
             self.list_inner.update_idletasks()
             need = self._list_need()
@@ -602,11 +614,10 @@ class ArchiveView:
                 self.list_bar.pack_forget()
             root.update_idletasks()
         width, height = max(root.winfo_reqwidth(), WIDTH), min(root.winfo_reqheight(), room)
-        shown = bool(root.winfo_viewable())
         if shown:
             x, y = root.winfo_x(), root.winfo_y()
         else:
-            x, y = left + (right - left - width) // 2, top + (bottom - top - height - CHROME) // 2
+            x, y = left + (right - left - width) // 2, opening[1]
         placed = (max(left, min(x, right - width)), max(top, min(y, bottom - height - CHROME)))
         if height < root.winfo_reqheight():
             self.clamped = True

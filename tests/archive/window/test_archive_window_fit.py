@@ -53,7 +53,10 @@ def crowded(root: Path, tk_root: tk.Tk) -> Iterator[ArchiveView]:  # noqa: F811
     top = _hidden(tk_root)
     view = ArchiveView(_crowded_doc(root), lambda *_a: {}, _Many(root), theme.palette(False), top, work_area=lambda: WORK)  # type: ignore[arg-type]
     view.close = lambda: None  # type: ignore[method-assign]
+    # A never-shown window keeps the size of its first layout, so that one waits for the found folders.
+    view._fit = lambda: None  # type: ignore[method-assign]
     view.build()
+    del view._fit
     view._clear_placeholder(None)
     view.query.set("many")
     if view.search_job:

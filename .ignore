@@ -56,6 +56,7 @@
 /scripts/usage_track_scan.py
 /scripts/ux_surface_map.py
 /scripts/ux_surface_ratchet.py
+/setup.bat
 /src/build_info.py
 /src/compression.py
 /src/health_routes.py

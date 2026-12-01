@@ -5,6 +5,8 @@ rapidfuzz>=3.0
 httpx>=0.27
 pytest>=8.0
 pytest-playwright>=0.7
+# The gate's browser stage runs on workers (`-n`).
+pytest-xdist>=3.6
 playwright>=1.59
 ruff>=0.15
 mypy>=1.10

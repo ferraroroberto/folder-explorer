@@ -6,6 +6,8 @@ import { fmtBytes } from './fmt.js';
 import { setSwitch, switchEl } from './_vendored/switch/switch.js';
 import { showToast } from './_vendored/toast/toast.js';
 import { folderList } from './folder-list.js';
+import { initDataStructure } from './_vendored/data-structure/data-structure.js';
+import { copyText } from './search-state.js';
 import { DEFAULTS, loadFailureText, serverSentence, settingsBody } from './config-defaults.js';
 
 const $ = (id) => document.getElementById(id);
@@ -22,6 +24,8 @@ let snapClipboardSwitch = null;
 let snapAsFileSwitch = null;
 let snapLoupeSwitch = null;
 let autoSwitch = null;
+// The Data structure rows, built once in initSettings and read each time Settings opens.
+let dataStructure = null;
 let onRootsChanged = () => {};
 let onSearchChanged = () => {};
 // The four folder lists, built once in initSettings.
@@ -395,6 +399,13 @@ export function initSettings(opts) {
   $('trayClickSlot').appendChild(traySwitch);
   buildSnapControls();
   $('createConfig').addEventListener('click', createConfig);
+  dataStructure = initDataStructure($('dataStructure'), {
+    fetchJson: getJSON,
+    // The fallback copy happens inside the open sheet, where its textarea can take the selection.
+    copyText: async (text) => {
+      if (!(await copyText(text, document.querySelector('.data-structure-sheet')))) throw new Error('copy refused');
+    },
+  });
   $('settingsDialog').querySelectorAll('[data-open]').forEach((row) => row.addEventListener('click', () => openSetting(row.dataset.open)));
   remoteSwitch = switchEl(false, { label: 'Remote access', onToggle: (next) => save({ remote_access: next }) });
   $('remoteSwitchSlot').appendChild(remoteSwitch);
@@ -458,4 +469,5 @@ export async function openSettings() {
     return;
   }
   if (!d.open) d.showModal();
+  dataStructure.refresh();
 }

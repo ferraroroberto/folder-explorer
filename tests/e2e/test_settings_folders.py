@@ -1,4 +1,4 @@
-"""The Settings sheet: remote access, the schedule and the download budget, then the folder lists (add and remove a scan root and an email folder, a refusal), Scans without settings, and the tray-click switch."""
+"""The Settings sheet: remote access, the schedule and the download budget, the data structure viewer, then the folder lists (add and remove a scan root and an email folder, a refusal), Scans without settings, and the tray-click switch."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from typing import Iterator
 import pytest
 from playwright.sync_api import Locator, Page, Response, expect
 
+from tests.e2e._data_structure import walk_data_structure
 from tests.e2e._layout_lint import assert_layout_clean
 from tests.e2e._settings import close_setting, open_setting
 from tests.e2e._surface import surface
@@ -66,6 +67,7 @@ def test_settings_show_remote_access_and_the_schedule_and_edit_the_folder_lists(
     scans.locator(".open-settings").click()
     expect(page.locator("#settingsDialog")).to_be_visible()
     surface(page, "settings.sheet")
+    walk_data_structure(page)
     remote = open_setting(page, "remote")
     surface(page, "settings.remote")
     expect(remote.locator("#remoteSwitchSlot [role=switch]")).to_have_attribute("aria-checked", "false")

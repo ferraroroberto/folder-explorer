@@ -914,7 +914,7 @@ surfaces:
       - the gear in any tab's header
     holds:
       - the first-run card, when there is no config.json
-      - the groups Display, Available features, Scanning, Email, Outlook archive, Files and documents, Tray and screenshot and Remote access
+      - the groups Display, Available features, Scanning, Email, Outlook archive, Files and documents, Tray and screenshot, Remote access and Data structure
     does:
       - opens as the full Settings page over the tab and closes with × or Esc
     links:
@@ -936,6 +936,8 @@ surfaces:
         via: Tray and screenshot
       - to: settings.remote-group
         via: Remote access
+      - to: settings.data-structure
+        via: Data structure
 
   - id: settings.setup
     area: settings
@@ -1056,6 +1058,42 @@ surfaces:
     links:
       - to: settings.remote
         via: Remote access
+
+  - id: settings.data-structure
+    area: settings
+    title: Data structure group
+    root: data-surface
+    reach:
+      - Settings, Data structure
+    holds:
+      - "one row per database (Scan history, Scan index, Email index while Email is on, Usage log): how many tables it has, or Unknown"
+    does:
+      - a tap opens that database's sheet
+      - the files are read each time Settings opens, never on a poll
+    states:
+      - Checking… while an answer is awaited, when the row opens nothing
+      - Unknown when the database could not be read, never an empty one
+    links:
+      - to: settings.data-structure-sheet
+        via: a database row
+
+  - id: settings.data-structure-sheet
+    area: settings
+    title: Data structure sheet
+    root: data-surface
+    reach:
+      - Settings, Data structure, a database
+    holds:
+      - the tables as a list, or as a diagram of their links
+      - one table with its neighbours, columns, links and indexes
+      - Copy Mermaid, and Try again when the database could not be read
+    does:
+      - a tap on a table opens it with the tables it links to; the back arrow returns to all tables
+      - structure only, never a row of data
+      - closes with Done, × or Esc, and the Settings page is under it
+    states:
+      - a declared link is solid; one inferred from a column name is dashed and says so
+      - a database that could not be read says why
 
   - id: settings.setting
     area: settings

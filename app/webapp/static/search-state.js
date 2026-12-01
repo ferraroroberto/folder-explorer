@@ -112,8 +112,12 @@ export const recentOpen = () => readPref('search.recent.open', '0') === '1';
 
 export const setRecentOpen = (open) => writePref('search.recent.open', open ? '1' : '0');
 
-/** Copy ``text`` to the clipboard, falling back to a hidden textarea where the API is not allowed. */
-export async function copyText(text) {
+/**
+ * Copy ``text`` to the clipboard, falling back to a hidden textarea where the API is not allowed.
+ * A caller under a modal dialog passes it as ``host``: the page behind a modal is inert, so a textarea out
+ * there takes no selection and the copy holds nothing.
+ */
+export async function copyText(text, host = document.body) {
   try {
     await navigator.clipboard.writeText(text);
     return true;
@@ -123,7 +127,7 @@ export async function copyText(text) {
     ta.setAttribute('readonly', '');
     ta.style.position = 'fixed';
     ta.style.opacity = '0';
-    document.body.appendChild(ta);
+    host.appendChild(ta);
     ta.select();
     let ok = false;
     try { ok = document.execCommand('copy'); } catch (err) { ok = false; }

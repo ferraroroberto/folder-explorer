@@ -74,7 +74,7 @@ Walked 2026-11-17 against build `62c8fc0`, at widths 390, 1440, themes light, da
 | [Scans](#scans) | 5 |
 | [Documents](#documents) | 9 |
 | [Archive and Outlook macro](#archive-and-outlook-macro) | 3 |
-| [Settings](#settings) | 27 |
+| [Settings](#settings) | 29 |
 | [Keys and gestures](#keys-and-gestures) | 4 |
 
 ## Chrome
@@ -98,7 +98,7 @@ flowchart LR
   s26(["Scans tab · Scans"])
   s20(["Size and On disk · Explore"])
   s37(["Document window · Documents"])
-  s73(["Drop a file · Keys and gestures"])
+  s75(["Drop a file · Keys and gestures"])
   s0 -->|"Search"| s8
   s0 -->|"Explore"| s15
   s0 -->|"Largest"| s21
@@ -111,7 +111,7 @@ flowchart LR
   s15 -->|"toolbar"| s1
   s21 -->|"toolbar"| s1
   s24 -->|"toolbar"| s1
-  s73 -->|"the drag"| s7
+  s75 -->|"the drag"| s7
 ```
 
 ### `chrome.nav` Nav
@@ -217,7 +217,7 @@ flowchart LR
   s40(["Archive card · Archive and Outlook macro"])
   s43(["Settings page · Settings"])
   s31(["Document sheet · Documents"])
-  s70(["Search keys · Keys and gestures"])
+  s72(["Search keys · Keys and gestures"])
   s37(["Document window · Documents"])
   s15(["Explore tab · Explore"])
   s41(["Archive sheet · Archive and Outlook macro"])
@@ -233,12 +233,12 @@ flowchart LR
   s9 -->|"Open Settings"| s43
   s12 -->|"a result"| s13
   s12 -->|"a Documents row on a phone, or View"| s31
-  s12 -->|"keys line"| s70
+  s12 -->|"keys line"| s72
   s13 -->|"View or Edit here"| s31
   s13 -->|"Open in new window"| s37
   s13 -->|"Show in Explore or Show folder"| s15
   s13 -->|"the Archive card"| s41
-  s14 -->|"the table"| s70
+  s14 -->|"the table"| s72
   s38 -->|"Search"| s8
 ```
 
@@ -697,9 +697,9 @@ flowchart LR
   s19(["Row menu · Explore"])
   s15(["Explore tab · Explore"])
   s8(["Search tab · Search"])
-  s71(["Document keys · Keys and gestures"])
-  s72(["Open a row · Keys and gestures"])
-  s73(["Drop a file · Keys and gestures"])
+  s73(["Document keys · Keys and gestures"])
+  s74(["Open a row · Keys and gestures"])
+  s75(["Drop a file · Keys and gestures"])
   s7 -->|"a drop"| s37
   s12 -->|"a Documents row on a phone, or View"| s31
   s13 -->|"View or Edit here"| s31
@@ -723,9 +723,9 @@ flowchart LR
   s37 -->|"leaving with unsaved changes"| s36
   s38 -->|"Search"| s8
   s38 -->|"Explore"| s15
-  s71 -->|"Edit"| s34
-  s72 -->|"a Markdown or HTML row"| s31
-  s73 -->|"the drop"| s37
+  s73 -->|"Edit"| s34
+  s74 -->|"a Markdown or HTML row"| s31
+  s75 -->|"the drop"| s37
 ```
 
 ### `doc.sheet` Document sheet
@@ -941,23 +941,25 @@ flowchart LR
   s50["Files and documents group"]
   s51["Tray and screenshot group"]
   s52["Remote access group"]
-  s53["Setting sheet"]
-  s54["Scan schedule"]
-  s55["Folders to scan"]
-  s56["Skipped folders"]
-  s57["Email folders"]
-  s58["Left out of the email index"]
-  s59["Mail downloads per run"]
-  s60["Outlook archiving"]
-  s61["Documents search"]
-  s62["Block remote content in HTML"]
-  s63["Reuse an open Explorer window"]
-  s64["Associate Markdown files with this app"]
-  s65["Tray click opens Quick search"]
-  s66["Screenshot"]
-  s67["Remote access"]
-  s68["Folder row menu"]
-  s69["Remove this folder?"]
+  s53["Data structure group"]
+  s54["Data structure sheet"]
+  s55["Setting sheet"]
+  s56["Scan schedule"]
+  s57["Folders to scan"]
+  s58["Skipped folders"]
+  s59["Email folders"]
+  s60["Left out of the email index"]
+  s61["Mail downloads per run"]
+  s62["Outlook archiving"]
+  s63["Documents search"]
+  s64["Block remote content in HTML"]
+  s65["Reuse an open Explorer window"]
+  s66["Associate Markdown files with this app"]
+  s67["Tray click opens Quick search"]
+  s68["Screenshot"]
+  s69["Remote access"]
+  s70["Folder row menu"]
+  s71["Remove this folder?"]
   s8(["Search tab · Search"])
   s9(["Search not set up · Search"])
   s15(["Explore tab · Explore"])
@@ -980,26 +982,28 @@ flowchart LR
   s43 -->|"Files and documents"| s50
   s43 -->|"Tray and screenshot"| s51
   s43 -->|"Remote access"| s52
-  s47 -->|"Scan schedule"| s54
-  s47 -->|"Folders to scan"| s55
-  s47 -->|"Skipped folders"| s56
-  s48 -->|"Email folders"| s57
-  s48 -->|"Left out of the index"| s58
-  s48 -->|"Mail downloads"| s59
-  s49 -->|"Outlook archiving"| s60
+  s43 -->|"Data structure"| s53
+  s47 -->|"Scan schedule"| s56
+  s47 -->|"Folders to scan"| s57
+  s47 -->|"Skipped folders"| s58
+  s48 -->|"Email folders"| s59
+  s48 -->|"Left out of the index"| s60
+  s48 -->|"Mail downloads"| s61
+  s49 -->|"Outlook archiving"| s62
   s49 -->|"Outlook macro"| s42
-  s50 -->|"Documents search"| s61
-  s50 -->|"Remote content"| s62
-  s50 -->|"Explorer window"| s63
-  s50 -->|"Markdown files"| s64
-  s51 -->|"Tray click"| s65
-  s51 -->|"Screenshot"| s66
-  s52 -->|"Remote access"| s67
-  s55 -->|"a row's kebab"| s68
-  s56 -->|"a row's kebab"| s68
-  s57 -->|"a row's kebab"| s68
-  s58 -->|"a row's kebab"| s68
-  s68 -->|"Remove"| s69
+  s50 -->|"Documents search"| s63
+  s50 -->|"Remote content"| s64
+  s50 -->|"Explorer window"| s65
+  s50 -->|"Markdown files"| s66
+  s51 -->|"Tray click"| s67
+  s51 -->|"Screenshot"| s68
+  s52 -->|"Remote access"| s69
+  s53 -->|"a database row"| s54
+  s57 -->|"a row's kebab"| s70
+  s58 -->|"a row's kebab"| s70
+  s59 -->|"a row's kebab"| s70
+  s60 -->|"a row's kebab"| s70
+  s70 -->|"Remove"| s71
 ```
 
 ### `settings.sheet` Settings page
@@ -1008,7 +1012,7 @@ flowchart LR
 - **Reach:** the gear in any tab's header
 - **Holds:**
   - the first-run card, when there is no config.json
-  - the groups Display, Available features, Scanning, Email, Outlook archive, Files and documents, Tray and screenshot and Remote access
+  - the groups Display, Available features, Scanning, Email, Outlook archive, Files and documents, Tray and screenshot, Remote access and Data structure
 - **Does:** opens as the full Settings page over the tab and closes with × or Esc
 - **Leads to:**
   - [Set up folder-explorer](#settingssetup-set-up-folder-explorer) (no config.json)
@@ -1020,6 +1024,7 @@ flowchart LR
   - [Files and documents group](#settingsfiles-files-and-documents-group) (Files and documents)
   - [Tray and screenshot group](#settingstray-tray-and-screenshot-group) (Tray and screenshot)
   - [Remote access group](#settingsremote-group-remote-access-group) (Remote access)
+  - [Data structure group](#settingsdata-structure-data-structure-group) (Data structure)
 
 ### `settings.setup` Set up folder-explorer
 
@@ -1107,6 +1112,35 @@ flowchart LR
 - **Root:** `data-surface`
 - **Holds:** Remote access, showing On or Off
 - **Leads to:** [Remote access](#settingsremote-remote-access) (Remote access)
+
+### `settings.data-structure` Data structure group
+
+- **Root:** `data-surface`
+- **Reach:** Settings, Data structure
+- **Holds:** one row per database (Scan history, Scan index, Email index while Email is on, Usage log): how many tables it has, or Unknown
+- **Does:**
+  - a tap opens that database's sheet
+  - the files are read each time Settings opens, never on a poll
+- **States:**
+  - Checking… while an answer is awaited, when the row opens nothing
+  - Unknown when the database could not be read, never an empty one
+- **Leads to:** [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) (a database row)
+
+### `settings.data-structure-sheet` Data structure sheet
+
+- **Root:** `data-surface`
+- **Reach:** Settings, Data structure, a database
+- **Holds:**
+  - the tables as a list, or as a diagram of their links
+  - one table with its neighbours, columns, links and indexes
+  - Copy Mermaid, and Try again when the database could not be read
+- **Does:**
+  - a tap on a table opens it with the tables it links to; the back arrow returns to all tables
+  - structure only, never a row of data
+  - closes with Done, × or Esc, and the Settings page is under it
+- **States:**
+  - a declared link is solid; one inferred from a column name is dashed and says so
+  - a database that could not be read says why
 
 ### `settings.setting` Setting sheet
 
@@ -1249,22 +1283,22 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s70["Search keys"]
-  s71["Document keys"]
-  s72["Open a row"]
-  s73["Drop a file"]
+  s72["Search keys"]
+  s73["Document keys"]
+  s74["Open a row"]
+  s75["Drop a file"]
   s12(["Results · Search"])
   s14(["Keyboard sheet · Search"])
   s34(["Document editor · Documents"])
   s31(["Document sheet · Documents"])
   s7(["Drop overlay · Chrome"])
   s37(["Document window · Documents"])
-  s12 -->|"keys line"| s70
-  s14 -->|"the table"| s70
-  s71 -->|"Edit"| s34
-  s72 -->|"a Markdown or HTML row"| s31
-  s73 -->|"the drag"| s7
-  s73 -->|"the drop"| s37
+  s12 -->|"keys line"| s72
+  s14 -->|"the table"| s72
+  s73 -->|"Edit"| s34
+  s74 -->|"a Markdown or HTML row"| s31
+  s75 -->|"the drag"| s7
+  s75 -->|"the drop"| s37
 ```
 
 ### `keys.search` Search keys
@@ -1390,6 +1424,7 @@ flowchart LR
 | [Settings page](#settingssheet-settings-page) | Files and documents | [Files and documents group](#settingsfiles-files-and-documents-group) |
 | [Settings page](#settingssheet-settings-page) | Tray and screenshot | [Tray and screenshot group](#settingstray-tray-and-screenshot-group) |
 | [Settings page](#settingssheet-settings-page) | Remote access | [Remote access group](#settingsremote-group-remote-access-group) |
+| [Settings page](#settingssheet-settings-page) | Data structure | [Data structure group](#settingsdata-structure-data-structure-group) |
 | [Scanning group](#settingsscanning-scanning-group) | Scan schedule | [Scan schedule](#settingsschedule-scan-schedule) |
 | [Scanning group](#settingsscanning-scanning-group) | Folders to scan | [Folders to scan](#settingsroots-folders-to-scan) |
 | [Scanning group](#settingsscanning-scanning-group) | Skipped folders | [Skipped folders](#settingsexclude-skipped-folders) |
@@ -1405,6 +1440,7 @@ flowchart LR
 | [Tray and screenshot group](#settingstray-tray-and-screenshot-group) | Tray click | [Tray click opens Quick search](#settingstray-click-tray-click-opens-quick-search) |
 | [Tray and screenshot group](#settingstray-tray-and-screenshot-group) | Screenshot | [Screenshot](#settingsscreenshot-screenshot) |
 | [Remote access group](#settingsremote-group-remote-access-group) | Remote access | [Remote access](#settingsremote-remote-access) |
+| [Data structure group](#settingsdata-structure-data-structure-group) | a database row | [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) |
 | [Folders to scan](#settingsroots-folders-to-scan) | a row's kebab | [Folder row menu](#settingsfolder-menu-folder-row-menu) |
 | [Skipped folders](#settingsexclude-skipped-folders) | a row's kebab | [Folder row menu](#settingsfolder-menu-folder-row-menu) |
 | [Email folders](#settingsemail-roots-email-folders) | a row's kebab | [Folder row menu](#settingsfolder-menu-folder-row-menu) |

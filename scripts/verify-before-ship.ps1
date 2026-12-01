@@ -10,9 +10,10 @@
                              write probe (scripts/runtime_write_ratchet.py --snapshot
                              before, --probe after): any untracked or ignored file the
                              tests left under a code folder fails
-         e2e               - tests/e2e in Chromium (desktop) and WebKit (iPhone) against a
-                             disposable app booted on a free port over an invented tree;
-                             a boot failure fails, never skips
+         e2e               - tests/e2e in Chromium (desktop) and WebKit (iPhone) on four
+                             pytest-xdist workers, each against its own disposable app
+                             booted on a free port over an invented tree; a boot failure
+                             fails, never skips
       3. structure ratchet - scripts/structure_ratchet.py: file size, function
                              length, flat directories, the src -> app layer
                              contract and the root layout against the baseline;
@@ -142,7 +143,9 @@ Invoke-Stage "runtime write probe (snapshot)" { & $py "scripts/runtime_write_rat
 Invoke-Stage "pytest"            { & $py -m pytest -q tests --ignore=tests/e2e }
 $env:FOLDER_EXPLORER_E2E_AUTOBOOT = "1"
 # The per-test seconds /e2e-audit reads (.fleet.toml [e2e] junit_xml), overwritten each run.
-Invoke-Stage "e2e"               { & $py -m pytest -q tests/e2e --junitxml ".pytest_cache/e2e-junit.xml" }
+# Four workers, a fixed count so the load is the same on any box: each boots its own app and
+# browser context, and more workers add loopback sockets (tests/e2e/_port_pool.py).
+Invoke-Stage "e2e"               { & $py -m pytest -q tests/e2e -n 4 --junitxml ".pytest_cache/e2e-junit.xml" }
 # The Mac nightly runs the request-budget tests on WebKit. 0 passes; 4 (WebKit not
 # installed) and 5 (no budget test) are "not run", printed as such and never as a
 # pass; anything else, 3 (not confirmed) included, fails the gate.

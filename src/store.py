@@ -26,6 +26,9 @@ logger = logging.getLogger(__name__)
 
 APP = "folder-explorer"
 
+# The local view and tap log, beside the scan history.
+USAGE_DB = "usage.sqlite3"
+
 # The texts a row's ``status`` column holds: the run state's own vocabulary, spelled once in src/run_state.py.
 STATUS_RUNNING = RunState.RUNNING.value
 STATUS_OK = RunState.OK.value

@@ -32,7 +32,7 @@ folder-explorer/
 │       ├── routers/            # browse (tree, folder, top, percentile, types, summary), docs (the document viewer), search, emails, scans, settings,
 │       │                       #   archive (the Archive sheet and the macro's hand-off), search_v1 (the
 │       │                       #   versioned search and flagged-mail API other apps call, docs/service-api.md), archive_v1 (the archive
-│       │                       #   verbs over HTTP, each run as the CLI's child), explorer_v1 (the front File Explorer folder, for a caller on this PC), shortlist (the cleanup shortlist: files marked in Largest, in state.sqlite3)
+│       │                       #   verbs over HTTP, each run as the CLI's child), explorer_v1 (the front File Explorer folder, for a caller on this PC), shortlist (the cleanup shortlist: files marked in Largest, in state.sqlite3), data_structure (Settings > Data structure's GET /api/schema)
 │       └── static/             # the PWA: index.html, one ES module per view, app.css, tokens.css, icons;
 │                           #   state.js also holds the page's view of the feature blocks (`isOn`, and `data-features-off` on `<html>`, which app.css reads to hide a block's `[data-feature]` parts);
                           #   parts/icon-sprite.html is the inline icon sprite and parts/settings-dialogs.html the Settings page and its setting sheet, each spliced into index.html where its include line stands;
@@ -92,6 +92,7 @@ folder-explorer/
 │   ├── store.py                # scan history and current index per root (state.sqlite3)
 │   ├── scan_runner.py          # one-at-a-time scan runs, the background worker and the schedule
 │   ├── scan_lock.py            # the cross-process scan lock and its free / held / unreadable probe
+│   ├── data_structure.py       # Settings > Data structure: which of the app's own SQLite files are shown (read by the vendored schema_routes.py)
 │   ├── run_state.py            # the run state: one derive function over a run row and its lock (docs/run-state.md)
 │   ├── roots.py                # default roots (fixed drives + OneDrive), deduplicated; the path-inside-a-folder tests, by spelling and by volume serial and file ID
 │   ├── config.py               # config.json with defaults and validation
@@ -110,7 +111,7 @@ folder-explorer/
 │   ├── secrets_env.py          # the sign-in secrets in .env
 │   ├── secret_compare.py       # the one constant-time secret comparison
 │   ├── static_versioning.py    # the fleet hash stamped on every asset URL; splices a page's `<!--include x.html-->` fragments
-│   └── (vendored)              # build_info, compression, login_alert, login_lockout, no_window, notify/, password, pooled_http, runtime_data, shell_etag, subject_text, usage_log
+│   └── (vendored)              # build_info, compression, login_alert, login_lockout, no_window, notify/, password, pooled_http, runtime_data, schema_routes, shell_etag, subject_text, usage_log
 ├── tests/                      # unit tests on invented fixture trees; tests/e2e is the browser suite (one browser context per projection and worker shared by its cases, reset between cases, so the run
 │                               #   leaves few loopback sockets in TIME_WAIT; a case that jumps the page's timers takes `clock_page`, and one whose helper installs the clock itself takes `own_page`, each a context of its own, since a clock belongs to the whole context and the reset fails a case that leaves one on the shared context;
 │                               #   `_port_pool.py` heads a failure on `ERR_ADDRESS_IN_USE` with PORT POOL EXHAUSTED),

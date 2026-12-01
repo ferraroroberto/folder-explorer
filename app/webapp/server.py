@@ -28,6 +28,7 @@ from app.webapp.routers import (
     archive,
     archive_v1,
     browse,
+    data_structure,
     docs,
     emails,
     explorer_v1,
@@ -107,8 +108,9 @@ def create_app() -> FastAPI:
     app.include_router(emails.router)
     app.include_router(archive.router)
     app.include_router(shortlist.router)
+    app.include_router(data_structure.router)
     # Local-only view/tap log, under the same sign-in rule as every other route.
-    app.include_router(usage_router(store.data_dir() / "usage.sqlite3"))
+    app.include_router(usage_router(store.data_dir() / store.USAGE_DB))
     # The build readout's restart sheet runs this repo's own `tray.bat --restart`; SignInMiddleware
     # already gates every /api route, so the router's guard has nothing left to add.
     app.include_router(restart_router(

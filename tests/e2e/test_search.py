@@ -313,6 +313,24 @@ def test_a_relaunch_paints_the_last_empty_email_list_before_the_fresh_one_answer
     expect(page.locator("#q")).to_have_value("zzzznomatch")
 
 
+def test_the_live_email_list_replaces_the_kept_one_as_soon_as_it_arrives(page: Page, app_url: str) -> None:
+    page.goto(app_url + "/#search?mode=emails&q=")
+    rows = page.locator("#results .result-row")
+    expect(rows.first).to_be_visible()
+    kept = rows.count()
+    assert kept > 1
+    # The relaunch's read answers with a shorter list: it must replace the kept one at once, with no fixed wait.
+    def shorter(route: Route) -> None:
+        body = route.fetch().json()
+        body["hits"] = body["hits"][:1]
+        route.fulfill(json=body)
+
+    page.route("**/api/search/emails?q=*", shorter)
+    page.reload()
+    expect(rows).to_have_count(1, timeout=3000)
+    page.unroute("**/api/search/emails?q=*")
+
+
 @pytest.fixture()
 def markdown_search_restored(page: Page, app_url: str) -> Iterator[None]:
     """Leave the session app's Markdown search switch on however the test ends."""

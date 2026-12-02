@@ -66,7 +66,7 @@ Walked 2026-11-17 against build `62c8fc0`, at widths 390, 1440, themes light, da
 
 | Area | Surfaces |
 |---|---|
-| [Chrome](#chrome) | 8 |
+| [Chrome](#chrome) | 9 |
 | [Search](#search) | 7 |
 | [Explore](#explore) | 6 |
 | [Largest](#largest) | 3 |
@@ -88,30 +88,31 @@ flowchart LR
   s2["Filters and sort"]
   s3["Footer"]
   s4["New-version notice"]
-  s5["Toast"]
-  s6["Sign-in sheet"]
-  s7["Drop overlay"]
-  s8(["Search tab · Search"])
-  s15(["Explore tab · Explore"])
-  s21(["Largest tab · Largest"])
-  s24(["Types tab · Types"])
-  s26(["Scans tab · Scans"])
-  s20(["Size and On disk · Explore"])
-  s37(["Document window · Documents"])
-  s75(["Drop a file · Keys and gestures"])
-  s0 -->|"Search"| s8
-  s0 -->|"Explore"| s15
-  s0 -->|"Largest"| s21
-  s0 -->|"Types"| s24
-  s0 -->|"Scans"| s26
+  s5["Startup update notice"]
+  s6["Toast"]
+  s7["Sign-in sheet"]
+  s8["Drop overlay"]
+  s9(["Search tab · Search"])
+  s16(["Explore tab · Explore"])
+  s22(["Largest tab · Largest"])
+  s25(["Types tab · Types"])
+  s27(["Scans tab · Scans"])
+  s21(["Size and On disk · Explore"])
+  s38(["Document window · Documents"])
+  s76(["Drop a file · Keys and gestures"])
+  s0 -->|"Search"| s9
+  s0 -->|"Explore"| s16
+  s0 -->|"Largest"| s22
+  s0 -->|"Types"| s25
+  s0 -->|"Scans"| s27
   s1 -->|"the Filters & sort button"| s2
-  s1 -->|"Scope pill"| s15
-  s2 -->|"the info button beside Totals by"| s20
-  s7 -->|"a drop"| s37
-  s15 -->|"toolbar"| s1
-  s21 -->|"toolbar"| s1
-  s24 -->|"toolbar"| s1
-  s75 -->|"the drag"| s7
+  s1 -->|"Scope pill"| s16
+  s2 -->|"the info button beside Totals by"| s21
+  s8 -->|"a drop"| s38
+  s16 -->|"toolbar"| s1
+  s22 -->|"toolbar"| s1
+  s25 -->|"toolbar"| s1
+  s76 -->|"the drag"| s8
 ```
 
 ### `chrome.nav` Nav
@@ -171,6 +172,19 @@ flowchart LR
   - (stamped by the vendored build-watch component itself).
   - a banner offering Reload when the server moved to a newer build while the page stayed open; it never reloads by itself, so an unsaved draft survives
 
+### `app.startup-update` Startup update notice
+
+- **Root:** `data-surface`
+- **Reach:** the bottom of the page, shortly after the app starts and finds its checkout behind
+- **Holds:**
+  - (stamped by the vendored startup-update component itself).
+  - Update available with Pull and restart, or Update downloaded with Restart when Update automatically already pulled
+  - a dismiss, which holds until the next app start
+- **Does:** Pull and restart pulls the newer version, restarts this app's own tray recipe and reloads once the new build is confirmed; nothing restarts without the tap
+- **States:**
+  - with Update automatically on and a checkout that cannot be pulled (changes, ahead, another branch), says why and offers no button
+  - an up-to-date or unreadable check shows nothing
+
 ### `chrome.toast` Toast
 
 - **Root:** none — built by the vendored toast component, which stamps no id; one element appended to the body
@@ -206,40 +220,40 @@ One box over folders, documents or emails, with a preview beside the results or 
 
 ```mermaid
 flowchart LR
-  s8["Search tab"]
-  s9["Search not set up"]
-  s10["Recent searches"]
-  s11["Filters and sort"]
-  s12["Results"]
-  s13["Preview"]
-  s14["Keyboard sheet"]
+  s9["Search tab"]
+  s10["Search not set up"]
+  s11["Recent searches"]
+  s12["Filters and sort"]
+  s13["Results"]
+  s14["Preview"]
+  s15["Keyboard sheet"]
   s0(["Nav · Chrome"])
-  s40(["Archive card · Archive and Outlook macro"])
-  s43(["Settings page · Settings"])
-  s31(["Document sheet · Documents"])
-  s72(["Search keys · Keys and gestures"])
-  s37(["Document window · Documents"])
-  s15(["Explore tab · Explore"])
-  s41(["Archive sheet · Archive and Outlook macro"])
-  s38(["Nav in the document window · Documents"])
-  s0 -->|"Search"| s8
-  s8 -->|"no mode ready"| s9
-  s8 -->|"an empty box"| s10
-  s8 -->|"the Filters & sort button"| s11
-  s8 -->|"results"| s12
-  s8 -->|"keyboard button"| s14
-  s8 -->|"Emails on the PC"| s40
-  s8 -->|"gear"| s43
-  s9 -->|"Open Settings"| s43
-  s12 -->|"a result"| s13
-  s12 -->|"a Documents row on a phone, or View"| s31
-  s12 -->|"keys line"| s72
-  s13 -->|"View or Edit here"| s31
-  s13 -->|"Open in new window"| s37
-  s13 -->|"Show in Explore or Show folder"| s15
-  s13 -->|"the Archive card"| s41
-  s14 -->|"the table"| s72
-  s38 -->|"Search"| s8
+  s41(["Archive card · Archive and Outlook macro"])
+  s44(["Settings page · Settings"])
+  s32(["Document sheet · Documents"])
+  s73(["Search keys · Keys and gestures"])
+  s38(["Document window · Documents"])
+  s16(["Explore tab · Explore"])
+  s42(["Archive sheet · Archive and Outlook macro"])
+  s39(["Nav in the document window · Documents"])
+  s0 -->|"Search"| s9
+  s9 -->|"no mode ready"| s10
+  s9 -->|"an empty box"| s11
+  s9 -->|"the Filters & sort button"| s12
+  s9 -->|"results"| s13
+  s9 -->|"keyboard button"| s15
+  s9 -->|"Emails on the PC"| s41
+  s9 -->|"gear"| s44
+  s10 -->|"Open Settings"| s44
+  s13 -->|"a result"| s14
+  s13 -->|"a Documents row on a phone, or View"| s32
+  s13 -->|"keys line"| s73
+  s14 -->|"View or Edit here"| s32
+  s14 -->|"Open in new window"| s38
+  s14 -->|"Show in Explore or Show folder"| s16
+  s14 -->|"the Archive card"| s42
+  s15 -->|"the table"| s73
+  s39 -->|"Search"| s9
 ```
 
 ### `search.tab` Search tab
@@ -368,42 +382,42 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s15["Explore tab"]
-  s16["Explore with nothing to show"]
-  s17["Folder tree"]
-  s18["Folder contents"]
-  s19["Row menu"]
-  s20["Size and On disk"]
+  s16["Explore tab"]
+  s17["Explore with nothing to show"]
+  s18["Folder tree"]
+  s19["Folder contents"]
+  s20["Row menu"]
+  s21["Size and On disk"]
   s0(["Nav · Chrome"])
   s1(["Toolbar · Chrome"])
   s2(["Filters and sort · Chrome"])
-  s13(["Preview · Search"])
-  s43(["Settings page · Settings"])
-  s26(["Scans tab · Scans"])
-  s31(["Document sheet · Documents"])
-  s37(["Document window · Documents"])
-  s23(["Cleanup shortlist · Largest"])
-  s33(["Why a document can't show · Documents"])
-  s38(["Nav in the document window · Documents"])
-  s0 -->|"Explore"| s15
-  s1 -->|"Scope pill"| s15
-  s2 -->|"the info button beside Totals by"| s20
-  s13 -->|"Show in Explore or Show folder"| s15
-  s15 -->|"toolbar"| s1
-  s15 -->|"Folders"| s17
-  s15 -->|"a folder"| s18
-  s15 -->|"no scan"| s16
-  s15 -->|"gear"| s43
-  s16 -->|"a running scan"| s26
-  s17 -->|"a row"| s18
-  s18 -->|"a row's kebab"| s19
-  s18 -->|"a Markdown or HTML row"| s31
-  s19 -->|"View or Edit here"| s31
-  s19 -->|"Open in new window"| s37
-  s23 -->|"Show in Explore"| s15
-  s26 -->|"a root row"| s15
-  s33 -->|"Open Explore"| s15
-  s38 -->|"Explore"| s15
+  s14(["Preview · Search"])
+  s44(["Settings page · Settings"])
+  s27(["Scans tab · Scans"])
+  s32(["Document sheet · Documents"])
+  s38(["Document window · Documents"])
+  s24(["Cleanup shortlist · Largest"])
+  s34(["Why a document can't show · Documents"])
+  s39(["Nav in the document window · Documents"])
+  s0 -->|"Explore"| s16
+  s1 -->|"Scope pill"| s16
+  s2 -->|"the info button beside Totals by"| s21
+  s14 -->|"Show in Explore or Show folder"| s16
+  s16 -->|"toolbar"| s1
+  s16 -->|"Folders"| s18
+  s16 -->|"a folder"| s19
+  s16 -->|"no scan"| s17
+  s16 -->|"gear"| s44
+  s17 -->|"a running scan"| s27
+  s18 -->|"a row"| s19
+  s19 -->|"a row's kebab"| s20
+  s19 -->|"a Markdown or HTML row"| s32
+  s20 -->|"View or Edit here"| s32
+  s20 -->|"Open in new window"| s38
+  s24 -->|"Show in Explore"| s16
+  s27 -->|"a root row"| s16
+  s34 -->|"Open Explore"| s16
+  s39 -->|"Explore"| s16
 ```
 
 ### `explore.tab` Explore tab
@@ -494,21 +508,21 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s21["Largest tab"]
-  s22["Largest with nothing to show"]
-  s23["Cleanup shortlist"]
+  s22["Largest tab"]
+  s23["Largest with nothing to show"]
+  s24["Cleanup shortlist"]
   s0(["Nav · Chrome"])
   s1(["Toolbar · Chrome"])
-  s43(["Settings page · Settings"])
-  s15(["Explore tab · Explore"])
-  s24(["Types tab · Types"])
-  s0 -->|"Largest"| s21
-  s21 -->|"toolbar"| s1
-  s21 -->|"Cleanup shortlist"| s23
-  s21 -->|"no scan"| s22
-  s21 -->|"gear"| s43
-  s23 -->|"Show in Explore"| s15
-  s24 -->|"Cleanup shortlist"| s23
+  s44(["Settings page · Settings"])
+  s16(["Explore tab · Explore"])
+  s25(["Types tab · Types"])
+  s0 -->|"Largest"| s22
+  s22 -->|"toolbar"| s1
+  s22 -->|"Cleanup shortlist"| s24
+  s22 -->|"no scan"| s23
+  s22 -->|"gear"| s44
+  s24 -->|"Show in Explore"| s16
+  s25 -->|"Cleanup shortlist"| s24
 ```
 
 ### `largest.tab` Largest tab
@@ -555,17 +569,17 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s24["Types tab"]
-  s25["Types with nothing to show"]
+  s25["Types tab"]
+  s26["Types with nothing to show"]
   s0(["Nav · Chrome"])
   s1(["Toolbar · Chrome"])
-  s23(["Cleanup shortlist · Largest"])
-  s43(["Settings page · Settings"])
-  s0 -->|"Types"| s24
-  s24 -->|"toolbar"| s1
-  s24 -->|"Cleanup shortlist"| s23
-  s24 -->|"no scan"| s25
-  s24 -->|"gear"| s43
+  s24(["Cleanup shortlist · Largest"])
+  s44(["Settings page · Settings"])
+  s0 -->|"Types"| s25
+  s25 -->|"toolbar"| s1
+  s25 -->|"Cleanup shortlist"| s24
+  s25 -->|"no scan"| s26
+  s25 -->|"gear"| s44
 ```
 
 ### `types.tab` Types tab
@@ -595,23 +609,23 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s26["Scans tab"]
-  s27["How scanning works"]
-  s28["Email index card"]
-  s29["What the email stage reads"]
-  s30["Failed reads"]
+  s27["Scans tab"]
+  s28["How scanning works"]
+  s29["Email index card"]
+  s30["What the email stage reads"]
+  s31["Failed reads"]
   s0(["Nav · Chrome"])
-  s16(["Explore with nothing to show · Explore"])
-  s15(["Explore tab · Explore"])
-  s43(["Settings page · Settings"])
-  s0 -->|"Scans"| s26
-  s16 -->|"a running scan"| s26
-  s26 -->|"help button"| s27
-  s26 -->|"Email index"| s28
-  s26 -->|"a root row"| s15
-  s26 -->|"gear"| s43
-  s28 -->|"help button"| s29
-  s28 -->|"Failed reads"| s30
+  s17(["Explore with nothing to show · Explore"])
+  s16(["Explore tab · Explore"])
+  s44(["Settings page · Settings"])
+  s0 -->|"Scans"| s27
+  s17 -->|"a running scan"| s27
+  s27 -->|"help button"| s28
+  s27 -->|"Email index"| s29
+  s27 -->|"a root row"| s16
+  s27 -->|"gear"| s44
+  s29 -->|"help button"| s30
+  s29 -->|"Failed reads"| s31
 ```
 
 ### `scans.tab` Scans tab
@@ -681,51 +695,51 @@ The Markdown and HTML viewer and editor, in a sheet over the app and in its own 
 
 ```mermaid
 flowchart LR
-  s31["Document sheet"]
-  s32["Outline popover"]
-  s33["Why a document can't show"]
-  s34["Document editor"]
-  s35["Changed on disk"]
-  s36["Confirm sheet"]
-  s37["Document window"]
-  s38["Nav in the document window"]
-  s39["Outline and recent documents"]
-  s7(["Drop overlay · Chrome"])
-  s12(["Results · Search"])
-  s13(["Preview · Search"])
-  s18(["Folder contents · Explore"])
-  s19(["Row menu · Explore"])
-  s15(["Explore tab · Explore"])
-  s8(["Search tab · Search"])
-  s73(["Document keys · Keys and gestures"])
-  s74(["Open a row · Keys and gestures"])
-  s75(["Drop a file · Keys and gestures"])
-  s7 -->|"a drop"| s37
-  s12 -->|"a Documents row on a phone, or View"| s31
-  s13 -->|"View or Edit here"| s31
-  s13 -->|"Open in new window"| s37
-  s18 -->|"a Markdown or HTML row"| s31
-  s19 -->|"View or Edit here"| s31
-  s19 -->|"Open in new window"| s37
-  s31 -->|"outline button"| s32
-  s31 -->|"Edit"| s34
-  s31 -->|"a refusal"| s33
-  s31 -->|"closing with unsaved changes"| s36
-  s31 -->|"Open in new window"| s37
-  s33 -->|"Open Explore"| s15
-  s34 -->|"Save on a changed file"| s35
-  s34 -->|"Discard"| s36
-  s35 -->|"Overwrite theirs…"| s36
-  s37 -->|"nav"| s38
-  s37 -->|"outline and recent"| s39
-  s37 -->|"Edit"| s34
-  s37 -->|"a refusal"| s33
-  s37 -->|"leaving with unsaved changes"| s36
-  s38 -->|"Search"| s8
-  s38 -->|"Explore"| s15
-  s73 -->|"Edit"| s34
-  s74 -->|"a Markdown or HTML row"| s31
-  s75 -->|"the drop"| s37
+  s32["Document sheet"]
+  s33["Outline popover"]
+  s34["Why a document can't show"]
+  s35["Document editor"]
+  s36["Changed on disk"]
+  s37["Confirm sheet"]
+  s38["Document window"]
+  s39["Nav in the document window"]
+  s40["Outline and recent documents"]
+  s8(["Drop overlay · Chrome"])
+  s13(["Results · Search"])
+  s14(["Preview · Search"])
+  s19(["Folder contents · Explore"])
+  s20(["Row menu · Explore"])
+  s16(["Explore tab · Explore"])
+  s9(["Search tab · Search"])
+  s74(["Document keys · Keys and gestures"])
+  s75(["Open a row · Keys and gestures"])
+  s76(["Drop a file · Keys and gestures"])
+  s8 -->|"a drop"| s38
+  s13 -->|"a Documents row on a phone, or View"| s32
+  s14 -->|"View or Edit here"| s32
+  s14 -->|"Open in new window"| s38
+  s19 -->|"a Markdown or HTML row"| s32
+  s20 -->|"View or Edit here"| s32
+  s20 -->|"Open in new window"| s38
+  s32 -->|"outline button"| s33
+  s32 -->|"Edit"| s35
+  s32 -->|"a refusal"| s34
+  s32 -->|"closing with unsaved changes"| s37
+  s32 -->|"Open in new window"| s38
+  s34 -->|"Open Explore"| s16
+  s35 -->|"Save on a changed file"| s36
+  s35 -->|"Discard"| s37
+  s36 -->|"Overwrite theirs…"| s37
+  s38 -->|"nav"| s39
+  s38 -->|"outline and recent"| s40
+  s38 -->|"Edit"| s35
+  s38 -->|"a refusal"| s34
+  s38 -->|"leaving with unsaved changes"| s37
+  s39 -->|"Search"| s9
+  s39 -->|"Explore"| s16
+  s74 -->|"Edit"| s35
+  s75 -->|"a Markdown or HTML row"| s32
+  s76 -->|"the drop"| s38
 ```
 
 ### `doc.sheet` Document sheet
@@ -865,17 +879,17 @@ Behind the Outlook archive feature block; the card shows on the PC only.
 
 ```mermaid
 flowchart LR
-  s40["Archive card"]
-  s41["Archive sheet"]
-  s42["Outlook macro sheet"]
-  s8(["Search tab · Search"])
-  s13(["Preview · Search"])
-  s49(["Outlook archive group · Settings"])
-  s8 -->|"Emails on the PC"| s40
-  s13 -->|"the Archive card"| s41
-  s40 -->|"the row"| s41
-  s41 -->|"the macro info button"| s42
-  s49 -->|"Outlook macro"| s42
+  s41["Archive card"]
+  s42["Archive sheet"]
+  s43["Outlook macro sheet"]
+  s9(["Search tab · Search"])
+  s14(["Preview · Search"])
+  s50(["Outlook archive group · Settings"])
+  s9 -->|"Emails on the PC"| s41
+  s14 -->|"the Archive card"| s42
+  s41 -->|"the row"| s42
+  s42 -->|"the macro info button"| s43
+  s50 -->|"Outlook macro"| s43
 ```
 
 ### `archive.card` Archive card
@@ -931,79 +945,79 @@ The gear in every tab's header opens one sheet of groups; a row that holds a cho
 
 ```mermaid
 flowchart LR
-  s43["Settings page"]
-  s44["Set up folder-explorer"]
-  s45["Display group"]
-  s46["Available features group"]
-  s47["Scanning group"]
-  s48["Email group"]
-  s49["Outlook archive group"]
-  s50["Files and documents group"]
-  s51["Tray and screenshot group"]
-  s52["Remote access group"]
-  s53["Data structure group"]
-  s54["Data structure sheet"]
-  s55["Setting sheet"]
-  s56["Scan schedule"]
-  s57["Folders to scan"]
-  s58["Skipped folders"]
-  s59["Email folders"]
-  s60["Left out of the email index"]
-  s61["Mail downloads per run"]
-  s62["Outlook archiving"]
-  s63["Documents search"]
-  s64["Block remote content in HTML"]
-  s65["Reuse an open Explorer window"]
-  s66["Associate Markdown files with this app"]
-  s67["Tray click opens Quick search"]
-  s68["Screenshot"]
-  s69["Remote access"]
-  s70["Folder row menu"]
-  s71["Remove this folder?"]
-  s8(["Search tab · Search"])
-  s9(["Search not set up · Search"])
-  s15(["Explore tab · Explore"])
-  s21(["Largest tab · Largest"])
-  s24(["Types tab · Types"])
-  s26(["Scans tab · Scans"])
-  s42(["Outlook macro sheet · Archive and Outlook macro"])
-  s8 -->|"gear"| s43
-  s9 -->|"Open Settings"| s43
-  s15 -->|"gear"| s43
-  s21 -->|"gear"| s43
-  s24 -->|"gear"| s43
-  s26 -->|"gear"| s43
-  s43 -->|"no config.json"| s44
-  s43 -->|"Display"| s45
-  s43 -->|"Available features"| s46
-  s43 -->|"Scanning"| s47
-  s43 -->|"Email"| s48
-  s43 -->|"Outlook archive"| s49
-  s43 -->|"Files and documents"| s50
-  s43 -->|"Tray and screenshot"| s51
-  s43 -->|"Remote access"| s52
-  s43 -->|"Data structure"| s53
-  s47 -->|"Scan schedule"| s56
-  s47 -->|"Folders to scan"| s57
-  s47 -->|"Skipped folders"| s58
-  s48 -->|"Email folders"| s59
-  s48 -->|"Left out of the index"| s60
-  s48 -->|"Mail downloads"| s61
-  s49 -->|"Outlook archiving"| s62
-  s49 -->|"Outlook macro"| s42
-  s50 -->|"Documents search"| s63
-  s50 -->|"Remote content"| s64
-  s50 -->|"Explorer window"| s65
-  s50 -->|"Markdown files"| s66
-  s51 -->|"Tray click"| s67
-  s51 -->|"Screenshot"| s68
-  s52 -->|"Remote access"| s69
-  s53 -->|"a database row"| s54
-  s57 -->|"a row's kebab"| s70
-  s58 -->|"a row's kebab"| s70
-  s59 -->|"a row's kebab"| s70
-  s60 -->|"a row's kebab"| s70
-  s70 -->|"Remove"| s71
+  s44["Settings page"]
+  s45["Set up folder-explorer"]
+  s46["Display group"]
+  s47["Available features group"]
+  s48["Scanning group"]
+  s49["Email group"]
+  s50["Outlook archive group"]
+  s51["Files and documents group"]
+  s52["Tray and screenshot group"]
+  s53["Remote access group"]
+  s54["Data structure group"]
+  s55["Data structure sheet"]
+  s56["Setting sheet"]
+  s57["Scan schedule"]
+  s58["Folders to scan"]
+  s59["Skipped folders"]
+  s60["Email folders"]
+  s61["Left out of the email index"]
+  s62["Mail downloads per run"]
+  s63["Outlook archiving"]
+  s64["Documents search"]
+  s65["Block remote content in HTML"]
+  s66["Reuse an open Explorer window"]
+  s67["Associate Markdown files with this app"]
+  s68["Tray click opens Quick search"]
+  s69["Screenshot"]
+  s70["Remote access"]
+  s71["Folder row menu"]
+  s72["Remove this folder?"]
+  s9(["Search tab · Search"])
+  s10(["Search not set up · Search"])
+  s16(["Explore tab · Explore"])
+  s22(["Largest tab · Largest"])
+  s25(["Types tab · Types"])
+  s27(["Scans tab · Scans"])
+  s43(["Outlook macro sheet · Archive and Outlook macro"])
+  s9 -->|"gear"| s44
+  s10 -->|"Open Settings"| s44
+  s16 -->|"gear"| s44
+  s22 -->|"gear"| s44
+  s25 -->|"gear"| s44
+  s27 -->|"gear"| s44
+  s44 -->|"no config.json"| s45
+  s44 -->|"Display"| s46
+  s44 -->|"Available features"| s47
+  s44 -->|"Scanning"| s48
+  s44 -->|"Email"| s49
+  s44 -->|"Outlook archive"| s50
+  s44 -->|"Files and documents"| s51
+  s44 -->|"Tray and screenshot"| s52
+  s44 -->|"Remote access"| s53
+  s44 -->|"Data structure"| s54
+  s48 -->|"Scan schedule"| s57
+  s48 -->|"Folders to scan"| s58
+  s48 -->|"Skipped folders"| s59
+  s49 -->|"Email folders"| s60
+  s49 -->|"Left out of the index"| s61
+  s49 -->|"Mail downloads"| s62
+  s50 -->|"Outlook archiving"| s63
+  s50 -->|"Outlook macro"| s43
+  s51 -->|"Documents search"| s64
+  s51 -->|"Remote content"| s65
+  s51 -->|"Explorer window"| s66
+  s51 -->|"Markdown files"| s67
+  s52 -->|"Tray click"| s68
+  s52 -->|"Screenshot"| s69
+  s53 -->|"Remote access"| s70
+  s54 -->|"a database row"| s55
+  s58 -->|"a row's kebab"| s71
+  s59 -->|"a row's kebab"| s71
+  s60 -->|"a row's kebab"| s71
+  s61 -->|"a row's kebab"| s71
+  s71 -->|"Remove"| s72
 ```
 
 ### `settings.sheet` Settings page
@@ -1103,6 +1117,8 @@ flowchart LR
 - **Holds:**
   - Tray click, showing Quick search or Open app
   - Screenshot, showing the hotkey, with the Screenshot block on
+  - Update automatically, a switch, off by default
+- **Does:** Update automatically is kept by the server, not per device; with it on, the app pulls a newer version by itself when it starts and offers Restart in the startup notice, and never restarts without a tap
 - **Leads to:**
   - [Tray click opens Quick search](#settingstray-click-tray-click-opens-quick-search) (Tray click)
   - [Screenshot](#settingsscreenshot-screenshot) (Screenshot)
@@ -1283,22 +1299,22 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s72["Search keys"]
-  s73["Document keys"]
-  s74["Open a row"]
-  s75["Drop a file"]
-  s12(["Results · Search"])
-  s14(["Keyboard sheet · Search"])
-  s34(["Document editor · Documents"])
-  s31(["Document sheet · Documents"])
-  s7(["Drop overlay · Chrome"])
-  s37(["Document window · Documents"])
-  s12 -->|"keys line"| s72
-  s14 -->|"the table"| s72
-  s73 -->|"Edit"| s34
-  s74 -->|"a Markdown or HTML row"| s31
-  s75 -->|"the drag"| s7
-  s75 -->|"the drop"| s37
+  s73["Search keys"]
+  s74["Document keys"]
+  s75["Open a row"]
+  s76["Drop a file"]
+  s13(["Results · Search"])
+  s15(["Keyboard sheet · Search"])
+  s35(["Document editor · Documents"])
+  s32(["Document sheet · Documents"])
+  s8(["Drop overlay · Chrome"])
+  s38(["Document window · Documents"])
+  s13 -->|"keys line"| s73
+  s15 -->|"the table"| s73
+  s74 -->|"Edit"| s35
+  s75 -->|"a Markdown or HTML row"| s32
+  s76 -->|"the drag"| s8
+  s76 -->|"the drop"| s38
 ```
 
 ### `keys.search` Search keys

@@ -62,6 +62,8 @@ git pull --ff-only
 
 The page footer and `GET /api/version` show the running build; it should match `git rev-parse --short HEAD`. `tray.bat --restart` exits non-zero when the build it finds is not `HEAD`. Without the tray, stop and start `scripts\start.bat` instead.
 
+The app also checks its checkout once when it starts. When it is behind, a notice offers **Pull and restart**, which pulls, restarts through `tray.bat --restart` and reloads once the new build is confirmed. Settings, Tray and screenshot, **Update automatically** (off by default, kept by the server) makes it pull by itself at start and offer **Restart** instead; the app never restarts without a tap, and never pulls a checkout with local changes, another branch or commits of its own.
+
 Every file the app, the tray, a restart, `setup.bat` or the gate writes in the checkout is gitignored, so the pull never meets a local change and always fast-forwards.
 
 Run `.\setup.bat` as well when the pull brought a new requirement or a new config key; running it when nothing changed is harmless (it reports `unchanged`). It is also how a new setting arrives:

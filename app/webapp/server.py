@@ -41,6 +41,7 @@ from app.webapp.routers import (
 from app.webapp.state import EMAILS, POOL, REQUEST_STATS, refresh_pool
 from src import config, scan_runner, store
 from src.compression import StreamSafeGZipMiddleware
+from src.js_bundle import BUNDLE_DIR, JsBundleHost
 from src.request_timing import RequestTimingMiddleware
 from src.roots import resolve_roots
 from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
@@ -86,6 +87,9 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     refresh_pool(resolve_roots(config.load()["roots"]))
     scheduler = scan_runner.Scheduler()
     scheduler.start()
+    # Bundles on its own thread: a cold build downloads esbuild, so start-up never waits on it
+    # and the page loads module by module until it lands.
+    app.state.js_bundle.start()
     logger.info("ℹ️ folder-explorer %s up; in-app schedule: %s", BUILD_INFO.git_sha, config.load()["schedule"])
     yield
     scheduler.stop()
@@ -95,6 +99,8 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     app = FastAPI(title="folder-explorer", lifespan=_lifespan, docs_url=None, redoc_url=None)
+    # The bundle's cache sits beside the app's other runtime data, never in a code folder.
+    app.state.js_bundle = JsBundleHost(STATIC_DIR, store.data_dir() / BUNDLE_DIR, BUILD_INFO.fleet_hash)
     app.include_router(auth.router)
     app.include_router(settings.router)
     app.include_router(browse.router)
@@ -125,7 +131,20 @@ def create_app() -> FastAPI:
 
     @app.get("/", include_in_schema=False)
     def index(request: Request) -> Response:
-        return shell(request, "index.html")
+        # The main page runs on the module bundle once it is built, and its ETag changes then.
+        host: JsBundleHost = request.app.state.js_bundle
+        if host.bundle is not None:
+            BUILD_INFO.add_assets(f"{BUNDLE_DIR}/{name}" for name in host.bundle.files if name.endswith(".js"))
+        html = BUILD_INFO.stamp_html(host.render_shell((STATIC_DIR / "index.html").read_text(encoding="utf-8")))
+        return shell_response(request, html)
+
+    # Registered before the static mount, which would otherwise answer /static/js-bundle/*.
+    @app.get(f"/static/{BUNDLE_DIR}/{{name}}", include_in_schema=False)
+    def js_bundle_file(request: Request, name: str) -> Response:
+        hit = request.app.state.js_bundle.file(name)
+        if hit is None:
+            return Response(status_code=404)
+        return Response(hit[0], media_type=hit[1], headers={"Cache-Control": _LONG_CACHE})
 
     @app.get("/doc", include_in_schema=False)
     def doc_page(request: Request) -> Response:

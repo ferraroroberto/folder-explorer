@@ -9,12 +9,14 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+import threading
 import tkinter as tk
 from pathlib import Path
 from typing import Iterator
 
 import pytest
 
+from src.js_bundle import JsBundleHost
 from tests.host._synthetic_host import synthetic_host  # noqa: F401 -- registers the fixture
 
 _SESSION_DIR = Path(tempfile.mkdtemp(prefix="folder-explorer-tests-"))
@@ -28,6 +30,16 @@ os.environ.pop("FOLDER_EXPLORER_TOKEN", None)
 # does not exist. Assigned, not defaulted, so no outer value reaches the live
 # file; servers the suite spawns inherit it.
 os.environ["APP_PASSWORD_FILE"] = str(Path(tempfile.mkdtemp(prefix="folder-explorer-password-")) / "app_password.json")
+
+
+@pytest.fixture(autouse=True)
+def no_bundle_build(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep every test that enters the app's lifespan from running esbuild.
+
+    A build landing mid-test would change the served shell under it; the tests that want a
+    bundle use a host subclass with a fake build (``tests/webapp/test_js_bundle.py``).
+    """
+    monkeypatch.setattr(JsBundleHost, "start", lambda self: threading.Thread())
 
 
 @pytest.fixture()

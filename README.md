@@ -27,6 +27,8 @@ One setting, `remote_access` in `config.json`, also shown as a switch in Setting
 
 The change applies on the next start (tray menu **Restart web app**, or `tray.bat --restart`). With `true` but no certificate yet, the app stays on loopback and Settings says so.
 
+**Page load.** At start the app bundles the main page's JavaScript with a pinned esbuild (`npx`, cached under the runtime-data folder) so the browser fetches it in a couple of requests; with no Node, or until the build lands, the page loads its modules one by one and works the same.
+
 One-time setup for the phone:
 
 1. `& .\.venv\Scripts\python.exe scripts\gen_tailscale_cert.py` issues the tailnet certificate (Let's Encrypt via `tailscale cert`; HTTPS certificates must be on in the Tailscale admin console). Every start renews it when it is within 30 days of expiry.

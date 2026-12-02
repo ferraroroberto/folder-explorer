@@ -36,7 +36,7 @@ notes: |
 
   **Who the viewer is.** On the PC itself the app opens files and folders for the caller. On any other device the menus say so and keep Copy path, and a request with no token is answered by the sign-in sheet.
 
-  **Where state lives.** The mode and the query ride the URL (`#search?mode=emails&q=…`). Per-device choices live in `localStorage`: theme, text size, the last tab, the root, the Search mode, the last empty email list (painted at launch, replaced a few seconds later by the fresh one) and an unsaved editor draft. Everything else (the shortlist, the saved searches, the recent documents) lives on the server.
+  **Where state lives.** The mode and the query ride the URL (`#search?mode=emails&q=…`). Per-device choices live in `localStorage`: theme, text size, the last tab, the root, the Search mode, the last empty email list (painted at launch, replaced ten seconds later by the fresh one) and an unsaved editor draft. Everything else (the shortlist, the saved searches, the recent documents) lives on the server.
 
   **What this map leaves out.** The tray's own windows (the menu, Quick search, the Archive window and the region screenshot overlay) are desktop windows, not web pages; they are described in the README and docs/snap.md.
 

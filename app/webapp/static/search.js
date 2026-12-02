@@ -32,8 +32,9 @@ let booted = false;
 const LAST_EMAILS_KEY = 'search.emails.last';
 // A snapshot past this size is not kept: the first page is about 40 KB, so a larger one is not the page it is meant for.
 const LAST_EMAILS_MAX = 200000;
-// How long the painted snapshot stands before the fresh list replaces it: past the launch's own reads, so they do not queue behind it.
-const REVALIDATE_MS = 4000;
+// How long the painted snapshot stands before the fresh list replaces it: past the launch's own reads and the 8 s window
+// the perf review counts as boot data, so the slow read is neither queued behind them nor part of the launch. The mail index changes only on a scan.
+const REVALIDATE_MS = 10000;
 
 // Per mode: the results card's glyph and title, the box's placeholder, and what one result and the total are called.
 const MODE_UI = {

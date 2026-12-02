@@ -123,6 +123,7 @@ def create_app() -> FastAPI:
         targets=[RestartTarget("app", "Restart app", TRAY_RESTART)],
         status_dir=store.data_dir() / "restart",
         guard=lambda: None,
+        startup_target="app",
     ))
 
     def shell(request: Request, page: str) -> Response:

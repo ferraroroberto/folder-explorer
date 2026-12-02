@@ -186,6 +186,22 @@ surfaces:
       - (stamped by the vendored build-watch component itself).
       - "a banner offering Reload when the server moved to a newer build while the page stayed open; it never reloads by itself, so an unsaved draft survives"
 
+  - id: app.startup-update
+    area: chrome
+    title: Startup update notice
+    root: data-surface
+    reach:
+      - the bottom of the page, shortly after the app starts and finds its checkout behind
+    holds:
+      - (stamped by the vendored startup-update component itself).
+      - "Update available with Pull and restart, or Update downloaded with Restart when Update automatically already pulled"
+      - a dismiss, which holds until the next app start
+    does:
+      - Pull and restart pulls the newer version, restarts this app's own tray recipe and reloads once the new build is confirmed; nothing restarts without the tap
+    states:
+      - "with Update automatically on and a checkout that cannot be pulled (changes, ahead, another branch), says why and offers no button"
+      - "an up-to-date or unreadable check shows nothing"
+
   - id: chrome.toast
     area: chrome
     title: Toast
@@ -1043,6 +1059,9 @@ surfaces:
     holds:
       - Tray click, showing Quick search or Open app
       - Screenshot, showing the hotkey, with the Screenshot block on
+      - Update automatically, a switch, off by default
+    does:
+      - Update automatically is kept by the server, not per device; with it on, the app pulls a newer version by itself when it starts and offers Restart in the startup notice, and never restarts without a tap
     links:
       - to: settings.tray-click
         via: Tray click

@@ -42,6 +42,19 @@ def no_bundle_build(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(JsBundleHost, "start", lambda self: threading.Thread())
 
 
+@pytest.fixture(autouse=True)
+def no_startup_fetch(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep every test that enters the app's lifespan off the network.
+
+    The startup update check fetches the checkout's remote; here it reads an in-sync checkout
+    without touching git, and the tests that want another state replace it again.
+    """
+    monkeypatch.setattr(
+        "src.self_restart.inspect_update",
+        lambda root, *, fetch: {"state": "up-to-date", "branch": "main", "behind": 0, "ahead": 0, "subjects": []},
+    )
+
+
 @pytest.fixture()
 def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A fresh data folder and config file for one test; returns the temp folder."""

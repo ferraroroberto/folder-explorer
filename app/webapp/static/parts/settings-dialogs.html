@@ -187,6 +187,16 @@
           <span class="settings-row-value" id="valScreenshot"></span>
           <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
         </button>
+        <label class="settings-row auto-update-row" id="autoUpdateRow" hidden>
+          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-refresh-cw"></use></svg>
+          <span class="settings-row-text">
+            <span class="settings-row-label">Update automatically</span>
+            <span class="settings-row-hint" aria-live="polite" data-auto-update-hint>Pulls at start, never restarts</span>
+          </span>
+          <button type="button" class="toggle" role="switch" aria-checked="false" aria-label="Update automatically" data-auto-update-toggle data-track="settings.auto-update">
+            <span class="knob"></span><span class="toggle-label">OFF</span>
+          </button>
+        </label>
       </section>
       <h3 class="settings-group-label" id="groupRemote">Remote access</h3>
       <section class="card settings-group" aria-labelledby="groupRemote" data-surface="settings.remote-group">

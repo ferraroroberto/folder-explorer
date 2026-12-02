@@ -20,6 +20,8 @@ import { initNavTabs } from './_vendored/nav/nav-tabs.js';
 import { renderHeadStatus } from './_vendored/home-head/home-head.js';
 import { buildReadoutText } from './_vendored/page-foot/page-foot.js';
 import { initRestartSheet } from './_vendored/page-foot/restart-sheet.js';
+import { initStartupUpdate } from './_vendored/page-foot/startup-update.js';
+import { bindAutoUpdate } from './_vendored/auto-update/auto-update.js';
 import { bindTextSize } from './_vendored/text-size/text-size.js';
 import { bindFullscreen } from './_vendored/fullscreen/fullscreen.js';
 import { showToast } from './_vendored/toast/toast.js';
@@ -374,6 +376,8 @@ async function boot() {
   wireToolbar(nav);
   showBuild();
   initRestartSheet({ fetchJson: getJSON, postJson: postRestart });
+  initStartupUpdate({ fetchJson: getJSON, postJson: postRestart });
+  bindAutoUpdate($('autoUpdateRow'), { fetchJson: getJSON, postJson: postRestart });
   state.root = readPref('root', null);
   // Every control is wired by now; reading the blocks first means a view that is off never draws, and a drop is never missed while it loads.
   await loadFeatures();

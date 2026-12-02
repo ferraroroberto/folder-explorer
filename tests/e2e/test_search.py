@@ -291,6 +291,28 @@ def test_recent_searches_fold_remove_one_and_clear(page: Page, app_url: str) -> 
     assert errors == []
 
 
+def test_a_relaunch_paints_the_last_empty_email_list_before_the_fresh_one_answers(page: Page, app_url: str) -> None:
+    page.goto(app_url + "/#search?mode=emails&q=")
+    rows = page.locator("#results .result-row")
+    expect(rows.first).to_be_visible()
+    kept = rows.count()
+    # The relaunch's own read is held: the kept list must already be on screen, with no mail opened for the preview.
+    held: list[Route] = []
+    asked_detail: list[str] = []
+    page.route("**/api/search/emails?q=*", lambda route: held.append(route))
+    page.on("request", lambda r: asked_detail.append(r.url) if re.search(r"/api/emails/\d+", r.url) else None)
+    page.reload()
+    expect(rows).to_have_count(kept)
+    assert asked_detail == []
+    # A typed search is not overwritten by the late revalidation.
+    page.locator("#q").fill("zzzznomatch")
+    page.wait_for_timeout(300)
+    for route in held:
+        route.continue_()
+    page.unroute("**/api/search/emails?q=*")
+    expect(page.locator("#q")).to_have_value("zzzznomatch")
+
+
 @pytest.fixture()
 def markdown_search_restored(page: Page, app_url: str) -> Iterator[None]:
     """Leave the session app's Markdown search switch on however the test ends."""

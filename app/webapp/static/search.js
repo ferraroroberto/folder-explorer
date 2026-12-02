@@ -6,7 +6,7 @@
  */
 
 import { getJSON, postJSON, api } from './api.js';
-import { writePref } from './state.js';
+import { readPref, writePref } from './state.js';
 import { serialize, tokenize, withOp } from './query.js';
 import {
   S, $, WIDE, box, clearRecent, dropRecent, effectiveMode, hl, mailDate, marked, plain, pushRecent, readyModes, setRecentOpen, shortFolder,
@@ -27,6 +27,13 @@ const DEBOUNCE_MS = 200;
 let timer = null;
 let nav = null;
 let booted = false;
+
+// The last first page of the empty email search, kept on this device so a launch paints it at once instead of waiting on the slowest read.
+const LAST_EMAILS_KEY = 'search.emails.last';
+// A snapshot past this size is not kept: the first page is about 40 KB, so a larger one is not the page it is meant for.
+const LAST_EMAILS_MAX = 200000;
+// How long the painted snapshot stands before the fresh list replaces it: past the launch's own reads, so they do not queue behind it.
+const REVALIDATE_MS = 4000;
 
 // Per mode: the results card's glyph and title, the box's placeholder, and what one result and the total are called.
 const MODE_UI = {
@@ -170,6 +177,7 @@ export async function runSearch() {
   renderRecent();
   renderFilters();
   const seq = ++S.seq;
+  const keepable = mode === 'emails' && !box().value.trim() && S.sort === 'relevance';
   let body;
   try {
     body = await fetchResults(0);
@@ -178,6 +186,16 @@ export async function runSearch() {
     return;
   }
   if (seq !== S.seq) return;
+  if (keepable) keepEmails(body);
+  applyBody(body, mode);
+  S.selected = S.results.length ? 0 : -1;
+  renderResults();
+  renderFacets();
+  renderPreview();
+}
+
+/** Put one answer into the state the results and the side panels draw from. */
+function applyBody(body, mode) {
   S.results = body.hits || body.results || [];
   S.total = body.total || 0;
   S.truncated = !!body.truncated;
@@ -185,10 +203,21 @@ export async function runSearch() {
   S.notes = (body.notes || []).concat(body.needs_rescan && body.needs_rescan.length ? ['Rescan to search folders in ' + body.needs_rescan.join(', ')] : [])
     .concat(body.truncated && mode === 'folders' ? ['Showing the best ' + S.results.length + ' folders; add a word to narrow it'] : []);
   S.words = body.words || [];
-  S.selected = S.results.length ? 0 : -1;
-  renderResults();
-  renderFacets();
-  renderPreview();
+}
+
+function keepEmails(body) {
+  const text = JSON.stringify(body);
+  writePref(LAST_EMAILS_KEY, text.length <= LAST_EMAILS_MAX ? text : '');
+}
+
+/** The kept first page of the empty email search, or null when there is none or it does not read. */
+function keptEmails() {
+  try {
+    const body = JSON.parse(readPref(LAST_EMAILS_KEY, 'null'));
+    return body && Array.isArray(body.hits) ? body : null;
+  } catch (e) {
+    return null;
+  }
 }
 
 async function loadMore() {
@@ -387,13 +416,34 @@ export async function loadSearch() {
     showToast(e.message, 'error');
     return;
   }
+  const firstLoad = !booted;
   if (!booted) {
     booted = true;
     const mode = effectiveMode();
     if (mode && box().value === '' && S.q[mode]) box().value = S.q[mode];
   }
   resetFilters();
+  const kept = firstLoad && effectiveMode() === 'emails' && !box().value.trim() ? keptEmails() : null;
+  if (kept) { paintKept(kept); return; }
   await runSearch();
+}
+
+/** Draw the kept list now, with nothing selected so no mail is read for the preview, then ask for the fresh one once the launch has settled. */
+function paintKept(body) {
+  renderChrome();
+  S.q.emails = '';
+  writeHash();
+  renderChips();
+  renderSaved();
+  renderRecent();
+  renderFilters();
+  applyBody(body, 'emails');
+  S.selected = -1;
+  renderResults();
+  renderFacets();
+  renderPreview();
+  const seq = S.seq;
+  setTimeout(() => { if (S.tab === 'search' && seq === S.seq) runSearch(); }, REVALIDATE_MS);
 }
 
 /** The tab is no longer showing: stop writing the URL. */

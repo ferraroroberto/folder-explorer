@@ -32,9 +32,6 @@ let booted = false;
 const LAST_EMAILS_KEY = 'search.emails.last';
 // A snapshot past this size is not kept: the first page is about 40 KB, so a larger one is not the page it is meant for.
 const LAST_EMAILS_MAX = 200000;
-// How long the painted snapshot stands before the fresh list replaces it: past the launch's own reads and the 8 s window
-// the perf review counts as boot data, so the slow read is neither queued behind them nor part of the launch. The mail index changes only on a scan.
-const REVALIDATE_MS = 10000;
 
 // Per mode: the results card's glyph and title, the box's placeholder, and what one result and the total are called.
 const MODE_UI = {
@@ -429,7 +426,7 @@ export async function loadSearch() {
   await runSearch();
 }
 
-/** Draw the kept list now, with nothing selected so no mail is read for the preview, then ask for the fresh one once the launch has settled. */
+/** Draw the kept list now, with nothing selected so no mail is read for the preview, and ask for the fresh one at once: it replaces the kept one unless a typed search has taken over. */
 function paintKept(body) {
   renderChrome();
   S.q.emails = '';
@@ -443,8 +440,7 @@ function paintKept(body) {
   renderResults();
   renderFacets();
   renderPreview();
-  const seq = S.seq;
-  setTimeout(() => { if (S.tab === 'search' && seq === S.seq) runSearch(); }, REVALIDATE_MS);
+  runSearch();
 }
 
 /** The tab is no longer showing: stop writing the URL. */

@@ -15,7 +15,11 @@ iPhone viewport; ``desktop_only`` keeps a test off the phone projection.
 
 from __future__ import annotations
 
+import logging
 import os
+import shutil
+import time
+import urllib.request
 from collections.abc import Iterator
 from typing import Any
 
@@ -33,6 +37,9 @@ FOOT_UNDER_SCROLLED_ROWS = {"#buildReadout": "rows scrolled out of a pane that s
 LIVE_ENV = "FOLDER_EXPLORER_E2E_LIVE"
 AUTOBOOT_ENV = "FOLDER_EXPLORER_E2E_AUTOBOOT"
 _BOOT_TIMEOUT_S = 20.0
+# A cold build downloads esbuild first; the cache makes every later one a second or two.
+_BUNDLE_TIMEOUT_S = 90.0
+logger = logging.getLogger(__name__)
 # Playwright's own 30 s default turns a stuck locator into a silent wait; 15 s names it sooner.
 _DEFAULT_TIMEOUT_MS = 15_000
 #: The page's pause between two hand-off polls the server answers at once (PENDING_MS in archive.js).
@@ -156,6 +163,25 @@ def app_url(request: pytest.FixtureRequest, roots_count: int) -> Iterator[str]:
         return
     try:
         with disposable_webapp(roots_count=roots_count, startup_timeout=_BOOT_TIMEOUT_S) as url:
+            _wait_for_js_bundle(url)
             yield url
     except WebappBootError as exc:
         pytest.fail(str(exc))
+
+
+def _wait_for_js_bundle(url: str) -> None:
+    """Block until the shell names the ES-module bundle, so the suite runs on it.
+
+    Without Node the page keeps the separate modules by design, so that is a warning;
+    with Node a bundle that never lands is a failure.
+    """
+    deadline = time.monotonic() + _BUNDLE_TIMEOUT_S
+    while time.monotonic() < deadline:
+        with urllib.request.urlopen(url + "/", timeout=5) as response:
+            if "/static/js-bundle/" in response.read().decode("utf-8"):
+                return
+        time.sleep(1)
+    if shutil.which("npx") is None:
+        logger.warning("⚠️ no npx: the e2e run serves the ES modules separately")
+        return
+    pytest.fail(f"the ES-module bundle did not land within {_BUNDLE_TIMEOUT_S:g}s")

@@ -36,3 +36,17 @@ def test_the_real_index_serves_its_sprite_inline() -> None:
     assert "<!--include" not in html
     assert html.count('<symbol id="i-folder"') == 1
     assert html.index("<symbol") < html.index('<nav class="tabs"')
+
+
+def test_added_assets_are_stamped_and_never_replace_a_known_hash() -> None:
+    from app.webapp.build import STATIC_DIR
+    from src.config import PROJECT_ROOT
+    from src.static_versioning import BuildInfo
+
+    info = BuildInfo(STATIC_DIR, PROJECT_ROOT)
+    info.add_assets(["js-bundle/main.js"])
+    stamped = info.stamp_html('<script type="module" src="/static/js-bundle/main.js"></script>')
+    assert f"/static/js-bundle/main.js?v={info.fleet_hash}" in stamped
+    info.asset_hashes["js-bundle/x.js"] = "keep"
+    info.add_assets(["js-bundle/x.js"])
+    assert info.asset_hashes["js-bundle/x.js"] == "keep"

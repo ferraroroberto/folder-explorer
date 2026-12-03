@@ -1,0 +1,86 @@
+# Quick reference: how folder-explorer works
+
+folder-explorer shows where the space on a Windows PC's drives goes, and finds folders, documents and archived mail. A tray keeps a local web app running; the browser on this PC, or on a phone over the tailnet, is the screen. Scans read folder listings and write an index; the screens query that index. Installing it: [start-here.md](start-here.md).
+
+## Processes
+
+| Process | Started by | Does |
+|---|---|---|
+| Tray (`pythonw -m app.tray`) | `tray.bat`, by hand or at sign-in | starts the web app, or adopts one already answering, and respawns it if it dies; holds the menu (**Rescan now**, **Restart web app**), the Quick search window and the region screenshot |
+| Web app (`python -m app.webapp`) | the tray, or `scripts\start.bat` without one | serves the page and the API, runs **Rescan** and the in-app schedule |
+| Disk scan (`python -m app.cli scan`) | a scheduler or you | walks the roots and writes their indexes; a scan started in the app or the tray runs inside that process instead |
+| Email stage (`python -m app.cli email index`) | every scan, the Scans tab, or you | indexes new and changed mail |
+| Per-request children | the web app | one mail read (**Show all**), one Outlook step (`python -m app.outlook`) or one archive verb (`python -m app.cli email batch`) each |
+| Markdown launcher (`pythonw -m app.launcher`) | File Explorer's **Open with** | opens one file in a `/doc` window |
+
+One lock lets only one scan run at a time, and another does the same for the email stage ([run-state.md](run-state.md)).
+
+## Ports
+
+| Port | Serves | Notes |
+|---|---|---|
+| 8453 | the page and the API | `port` in `config.json`. HTTPS or plain HTTP, as below. `server` picks hypercorn (HTTP/2) or uvicorn (HTTP/1.1) |
+
+The app opens no other port.
+
+## Remote access
+
+`remote_access` in `config.json`, also a switch in Settings, decides who can reach the app:
+
+| Setting | Listens on | Protocol | Sign-in |
+|---|---|---|---|
+| `true` (default) with a certificate | every interface | HTTPS | other devices sign in; this PC never does |
+| `true` without a certificate | this PC only | HTTP | none |
+| `false` | this PC only | HTTP | none |
+
+The certificate, password rules and wrong-password alert: [README, Remote access](../README.md#remote-access-phone).
+
+## Where state lives
+
+The **runtime-data folder** is outside the repository, in a folder named `folder-explorer`; `FOLDER_EXPLORER_DATA_DIR` or `FLEET_DATA_ROOT` move it ([where it is by default](setup-and-migration.md#where-the-state-lives)).
+
+| State | Location | Kept across an update |
+|---|---|---|
+| Settings | `config.json`, or the file `FOLDER_EXPLORER_CONFIG` names | yes, setup only adds missing keys, after a backup |
+| Secrets | `.env`, `config\app_password.json` | yes, never committed |
+| Certificate | `webapp\certificates\` | yes |
+| Mailbox registry | `mailboxes.json`, only with more than one mailbox | yes |
+| Scan history, saved searches, recent documents, cleanup shortlist | `state.sqlite3` in the runtime-data folder | yes |
+| Disk and folder-search indexes, one per finished scan | `index\` in the runtime-data folder | yes, rebuilt by a scan |
+| Email index | `emails.sqlite3` in the runtime-data folder, unless `email.index_path` names another app's | yes, rebuilding reads every mail again |
+| Logs, locks, view log, page bundle, replaced document copies | the runtime-data folder | yes |
+
+What to copy to another PC: [setup-and-migration.md](setup-and-migration.md#what-to-copy).
+
+## Restart matrix
+
+The one restart command restarts the tray and the web app, and fails unless a new process serves `HEAD`:
+
+```powershell
+& .\.venv\Scripts\python.exe -m src.restart_check restart --port 8453
+```
+
+| You changed | Restart |
+|---|---|
+| Code under `src\` or `app\webapp\`, including the static files | the restart command (asset versions and the page bundle are made at start) |
+| Code under `app\tray\`, `src\snap\` or `src\search_window\` | the restart command; **Restart web app** does not reload the tray |
+| `app\cli\`, `app\launcher.py` or `app\outlook.py` alone | nothing, each run is a new process |
+| A `requirements*.txt` file | `.\setup.bat`, then the restart command |
+| `remote_access` or `server` | **Restart web app** in the tray menu, or the restart command |
+| `port` | the restart command, with the new port |
+| The screenshot hotkey or the Screenshot block | the tray, with the restart command |
+| Other settings, the password or the token | nothing |
+
+A restart ends a scan or email run that the app or the tray started, and it then shows as interrupted. One started by a scheduler or from a terminal keeps running on the code it started with.
+
+The running build is at `GET /api/version` and in the page footer. Compare it with `git rev-parse --short HEAD` before calling a change live. The app also checks for updates when it starts ([Update](install.md#update)).
+
+## Go deeper
+
+- [scanning.md](scanning.md): how a scan reads sizes without downloading, the index, and every reader and writer of a file.
+- [folder-search.md](folder-search.md) and [email-search.md](email-search.md): how results are ranked.
+- [archive.md](archive.md): filing mail from the app, the Outlook macro and the archive verbs.
+- [service-api.md](service-api.md): the API other apps call.
+- [snap.md](snap.md): the region screenshot.
+- [layout.md](layout.md): where code goes.
+- [install.md](install.md): update, migrate, uninstall.

@@ -2,7 +2,7 @@
 
 ## This repository
 
-folder-explorer: a public disk-space explorer, read-only apart from mail filing and the document editor. FastAPI + a static PWA on port 8453, a Windows tray, metadata-only scans of every fixed drive plus OneDrive into a per-scan SQLite index in the runtime-data folder. `README.md` carries setup, remote access, scans and the feature list; `docs/scanning.md` the scan method; `docs/layout.md` where code goes. Derived from project-scaffolding; its `CLAUDE.md` conventions apply.
+folder-explorer: a public disk-space explorer, read-only apart from mail filing and the document editor. FastAPI + a static PWA on port 8453, a Windows tray, metadata-only scans of every fixed drive plus OneDrive into a per-scan SQLite index in the runtime-data folder. `README.md` carries remote access, scans and the feature list; `docs/start-here.md` the first install; `docs/quick-reference.md` processes, state and restarts; `docs/scanning.md` the scan method; `docs/layout.md` where code goes. Derived from project-scaffolding; its `CLAUDE.md` conventions apply.
 
 **Hard rules for the scan (do not relax):**
 
@@ -27,7 +27,7 @@ folder-explorer: a public disk-space explorer, read-only apart from mail filing 
 - **Scans:** `python -m app.cli scan` (disk walk, then the email stage); a nightly job in an external scheduler runs exactly that, so the in-app schedule stays `off` on this PC. `python -m app.cli email index [--root FOLDER]` runs the email stage alone under its own lock.
 - The live signal is the Explore tree rendering the root's folders with sizes, not a health check.
 
-**Not covered by the restart:** a scan the tray or the external scheduler started keeps running in its own process and finishes on the code it started with. The served build identity is in `/api/version` and the page footer.
+**Not covered by the restart:** a scan the external scheduler or the CLI started keeps running in its own process and finishes on the code it started with. A scan started from the tray or the page runs inside that process and ends with it, shown as interrupted. The served build identity is in `/api/version` and the page footer.
 
 ## Verification gate
 

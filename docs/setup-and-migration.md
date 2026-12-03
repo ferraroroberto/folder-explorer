@@ -2,7 +2,7 @@
 
 The code is identical on every machine. What differs is machine-local: `config.json`, the Settings choices saved in it (including **Available features**), the secrets in `.env`, and the runtime-data folder. Nothing here is detected for you: you set it once per machine.
 
-This page is the reference for what those files and settings are. The steps to install, update, migrate and uninstall are in [install.md](install.md).
+This page is the reference for what those files and settings are. The first install is in [start-here.md](start-here.md); update, migrate and uninstall are in [install.md](install.md).
 
 Every path below is written with a placeholder: `<repo>` is the folder you cloned into, `<runtime-data>` is the runtime-data folder (see [Where the state lives](#where-the-state-lives)), `<user>` is the Windows account.
 

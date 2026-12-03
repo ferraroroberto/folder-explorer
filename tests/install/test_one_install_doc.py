@@ -1,8 +1,9 @@
-"""The install, update, migrate and uninstall steps live in ``docs/install.md`` only: a second doc that opens a
-section for one of them is a second copy of the procedure, and two copies drift.
+"""The update, migrate and uninstall steps live in ``docs/install.md`` only: a second doc that opens a section
+for one of them is a second copy of the procedure, and two copies drift. The first install's numbered steps are
+``docs/start-here.md``, which ``install.md``'s Install section points to.
 
 Headings are the check, so a procedure restated in running prose under another heading is not caught.
-README.md is left out: it is the index, and its "Install" section points at the doc.
+README.md is left out: it is the index, and its "Install" section points at ``docs/start-here.md``.
 """
 
 from __future__ import annotations

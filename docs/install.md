@@ -2,19 +2,11 @@
 
 folder-explorer installs, updates and migrates the way any app in the toolbox does: clone it and run one `setup.bat`. An update is a pull plus a restart. A migration, onto a fresh clone on the same PC or on another one, is one `setup.bat` call. None of them resets or overwrites what a PC has configured. `setup.bat` runs the vendored installer (`src/installer.py`); what is specific to this app is declared in the `[install]` tables of `.fleet.toml`.
 
-In the commands below, `<repo>` is the folder you cloned into. This page holds the steps; what each setting and state file is, and what each feature block needs, is in [setup-and-migration.md](setup-and-migration.md).
+The first install, step by step, is [start-here.md](start-here.md). In the commands below, `<repo>` is the folder you cloned into. This page holds the rest of the lifecycle; what each setting and state file is, and what each feature block needs, is in [setup-and-migration.md](setup-and-migration.md).
 
 ## Install
 
-You need Windows 10 or 11, Git, and Python 3.11 or newer (the `py` launcher, or `python` on `PATH`) with Tk (the tray's screenshot needs it). Optional: Tailscale with HTTPS certificates turned on, to open the app from a phone ([README, Remote access](../README.md#remote-access-phone)); Outlook (classic) for the archive verbs.
-
-```powershell
-git clone <this repository's URL> folder-explorer
-cd folder-explorer
-.\setup.bat -WhatIf     # optional: lists every change it would make, makes none
-.\setup.bat
-.\tray.bat
-```
+Follow [start-here.md](start-here.md): it has the prerequisites, the commands, a check after each step and what to do when one fails. This section is what `setup.bat` does on the way.
 
 `setup.bat` runs `src/installer.py`, which:
 
@@ -28,21 +20,16 @@ Each step prints `created`, `installed`, `added` or `unchanged`; a `failed` line
 
 Setup has succeeded when it ends with `Setup complete` and exits 0; an optional feature that is `off` never changes that. The optional features, each needed only for what it unlocks:
 
-- **Sign-in password**, **Sign-in token**, **Tailnet certificate**: needed only to open the app from a phone over the tailnet. This PC alone uses the app without them. They are set with `.\.venv\Scripts\python.exe -m src.password set`, `.\.venv\Scripts\python.exe scripts\gen_token.py` and `.\.venv\Scripts\python.exe scripts\gen_tailscale_cert.py`.
+- **Sign-in password**, **Sign-in token**, **Tailnet certificate**: needed only to open the app from a phone over the tailnet. This PC alone uses the app without them. [start-here.md](start-here.md#9-optional-set-the-sign-in-password-and-token-human) sets them.
 - **App answering on its port**: `available` when something answers `/api/version` on the configured port. It does not say which checkout answers, so compare the build it reports with `git rev-parse --short HEAD`.
 - **Start at log on**: optional. `.\setup.bat -Startup` adds a shortcut to `tray.bat` in your Startup folder, only when no Startup entry already starts this checkout's tray.
 
 `tray.bat` runs the always-on tray; `scripts\start.bat` runs the app in a console instead.
 
-Then open `http://127.0.0.1:8453/` and set the rest in Settings: **Available features** (switch off every block this PC cannot run), the folders to scan (default: every fixed drive and each OneDrive folder) and, with the Email block on, the email folders. Press **Rescan** in the Scans tab, or run `& .\.venv\Scripts\python.exe -m app.cli scan`.
-
 Optional, once the app runs:
 
-- **Remote access from a phone:** run the three commands under **Sign-in password**, **Sign-in token** and **Tailnet certificate** above, then `.\tray.bat --restart` ([README, Remote access](../README.md#remote-access-phone)).
 - **Outlook macro:** set `FOLDER_EXPLORER_HOME` to `<repo>` for the user (Settings → Outlook macro prints the exact line) and import `assets\ArchiveMacro.bas` in Outlook.
 - **Nightly scan:** a scheduler job that runs `& <repo>\.venv\Scripts\python.exe -m app.cli scan`, with Settings → Scan schedule left `off` so two schedules never double-run.
-
-Check it worked: the required list shows `ok` for `.venv`, `Requirements installed`, `config.json` and `.env`, and the Explore tab shows each root's folders with sizes after the first scan.
 
 ### Uninstall
 

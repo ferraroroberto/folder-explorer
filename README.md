@@ -8,7 +8,7 @@ It replaces two older tools: email-archiver (the Outlook archive, its email inde
 
 ## Install
 
-On Windows with Git and Python 3.11+, clone the repo and run `.\setup.bat` (`-WhatIf` first to see what it would do). It creates `.venv`, installs the requirements, creates `config.json` and `.env` from their templates only when they're missing, and ends with a checklist of what works and what still needs you. It never overwrites a setting: on a PC that already runs the app it only adds config keys a newer version needs, after a backup, and a second run reports `unchanged`. An update is `git pull --ff-only` then `tray.bat --restart`. Install, update, migrate and uninstall: [docs/install.md](docs/install.md). What each setting means and what to edit after a move: [docs/setup-and-migration.md](docs/setup-and-migration.md).
+On a Windows PC, follow [Start here](docs/start-here.md): prerequisites, setup, first run and phone access, each step with its own check. How the app works once it runs: [Quick reference](docs/quick-reference.md). Update, migrate and uninstall: [docs/install.md](docs/install.md). What each setting means and what to edit after a move: [docs/setup-and-migration.md](docs/setup-and-migration.md).
 
 ## Run
 
@@ -29,11 +29,7 @@ The change applies on the next start (tray menu **Restart web app**, or `tray.ba
 
 **Page load.** At start the app bundles the main page's JavaScript with a pinned esbuild (`npx`, cached under the runtime-data folder) so the browser fetches it in a couple of requests; with no Node, or until the build lands, the page loads its modules one by one and works the same.
 
-One-time setup for the phone:
-
-1. `& .\.venv\Scripts\python.exe scripts\gen_tailscale_cert.py` issues the tailnet certificate (Let's Encrypt via `tailscale cert`; HTTPS certificates must be on in the Tailscale admin console). Every start renews it when it is within 30 days of expiry.
-2. `& .\.venv\Scripts\python.exe -m src.password set` sets the password (asked twice, never printed; only a salted hash is stored, in the gitignored `config/app_password.json`, through the vendored `src/password.py` every fleet app shares; any non-empty password works), and `& .\.venv\Scripts\python.exe scripts\gen_token.py` mints the token into the gitignored `.env`. A `FOLDER_EXPLORER_PASSWORD` left in `.env` from before still signs in until the password is set this way; after, it is ignored and can be deleted.
-3. On the phone, open the tailnet address, sign in, then **Share → Add to Home Screen**.
+The one-time setup for the phone (password, token, certificate, sign-in) is [Start here, steps 9 to 11](docs/start-here.md#9-optional-set-the-sign-in-password-and-token-human). HTTPS certificates must be on in the Tailscale admin console, and every start renews the certificate when it is within 30 days of expiry. The password goes through the vendored `src/password.py` every fleet app shares, which keeps only a salted hash in the gitignored `config/app_password.json`; any non-empty password works. A `FOLDER_EXPLORER_PASSWORD` left in `.env` from before still signs in until a password is set this way; after, it is ignored and can be deleted.
 
 **Wrong passwords.** Each device gets 5 free wrong passwords; every further one makes it wait 2 s, doubling to 5 minutes (the sheet shows the wait from the `429` + `Retry-After` reply), and a correct password or an hour of quiet starts it over. This PC is never locked out. The state is in memory, so a restart clears it. Three wrong passwords in a row from one device send one Telegram message to the `coding alerts` chat (app name, device address and count, never a password), at most one per five minutes. It needs `FOLDER_EXPLORER_TELEGRAM_BOT_TOKEN` and `FOLDER_EXPLORER_TELEGRAM_ALERT_CHAT_ID` in `.env`; without them the alert is logged as `unconfigured` at warning level. The alert is the vendored `src/login_alert.py`, the same in every fleet app.
 
@@ -83,7 +79,7 @@ The first tab searches **Folders**, **Documents** (Markdown and HTML files) or *
 
 ## Another computer
 
-[docs/install.md](docs/install.md) installs and updates it. [docs/setup-and-migration.md](docs/setup-and-migration.md) lists exactly what to copy from an existing one (config, `.env` key names, the runtime-data folder: required, optional or rebuildable) and what to edit after, and covers moving over from the retired email-archiver, folder searcher and snap tools. The code is the same on every machine; **Settings → Available features** switches off a block this machine cannot run (Email, Outlook archive, Documents, Screenshot).
+[Start here](docs/start-here.md) installs it and [docs/install.md](docs/install.md) updates and migrates it. [docs/setup-and-migration.md](docs/setup-and-migration.md) lists exactly what to copy from an existing one (config, `.env` key names, the runtime-data folder: required, optional or rebuildable) and what to edit after, and covers moving over from the retired email-archiver, folder searcher and snap tools. The code is the same on every machine; **Settings → Available features** switches off a block this machine cannot run (Email, Outlook archive, Documents, Screenshot).
 
 ## Features
 

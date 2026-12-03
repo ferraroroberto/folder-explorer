@@ -16,15 +16,19 @@ something.
 
 from __future__ import annotations
 
+import ipaddress
 import logging
+import socket
 import time
 from collections.abc import Callable
+from functools import lru_cache
 from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from app.webapp.bind import CERT_DIR, cert_host
 from src import password
 from src.login_alert import build_login_alert
 from src.login_lockout import LoginLockout, retry_after_header
@@ -55,15 +59,58 @@ def _client(scope_or_request: Any) -> str:
     return client.host if hasattr(client, "host") else str(client[0])
 
 
+@lru_cache(maxsize=1)
+def this_pc_names() -> frozenset[str]:
+    """The names a request may give for this PC: ``localhost``, the computer's name, and the certificate's name.
+
+    Read once per process: a new certificate only takes effect when the server restarts anyway.
+    """
+    names = {"localhost", socket.gethostname().lower()}
+    cert = CERT_DIR / "cert.pem"
+    issued = cert_host(cert) if cert.is_file() else None
+    if issued:
+        names.update({issued.lower(), issued.split(".", 1)[0].lower()})
+    return frozenset(names)
+
+
+def _named_host(scope_or_request: Any) -> str:
+    """The host the request names (its ``Host`` header without the port), lower-cased; empty when it names none."""
+    scope = scope_or_request.scope if hasattr(scope_or_request, "scope") else scope_or_request
+    raw = dict(scope.get("headers") or []).get(b"host", b"").decode("latin-1").strip().lower()
+    if raw.startswith("["):
+        return raw[1:raw.find("]")] if "]" in raw else raw
+    return (raw.rsplit(":", 1)[0] if raw.count(":") == 1 else raw).rstrip(".")
+
+
+def _names_this_pc(named: str) -> bool:
+    # A bare address always means that address, so only a name can point somewhere it should not; a client that
+    # names no host at all is not a browser page.
+    if not named:
+        return True
+    try:
+        ipaddress.ip_address(named.split("%", 1)[0])
+    except ValueError:
+        return named in this_pc_names()
+    return True
+
+
 def is_pc_itself(scope_or_request: Any) -> bool:
     """True for a caller on this PC: it needs no token and is never locked out.
 
     The app binds the tailnet directly (no tunnel in front), so a socket whose
     peer is loopback or one of this machine's own addresses (the PC opening the
-    app through its tailnet name) is this machine and nothing else.
+    app through its tailnet name) is this machine. A page loaded under some
+    other site's name can still reach loopback, so the request must also name
+    this PC: an address, ``localhost``, the computer's name or the certificate's.
     """
-    host = _client(scope_or_request)
-    return host in LOOPBACK or is_local_address(host)
+    peer = _client(scope_or_request)
+    if not (peer in LOOPBACK or is_local_address(peer)):
+        return False
+    named = _named_host(scope_or_request)
+    if _names_this_pc(named):
+        return True
+    logger.info("ℹ️ a request from this PC named %s, not this PC; it signs in like another device", named)
+    return False
 
 
 def require_this_pc(request: Request) -> None:

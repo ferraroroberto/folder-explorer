@@ -5,7 +5,7 @@ folder-explorer is the fleet's one folder and email search and its one archive. 
 ## Calling it
 
 - Base: `http(s)://127.0.0.1:8453` (HTTPS when remote access is on; the certificate names the tailnet host, so a loopback caller skips verification or calls the tailnet name).
-- A caller on this PC (loopback, or this PC's own tailnet or LAN address) needs no sign-in. Any other device sends `Authorization: Bearer <token>` from `/api/login`, like the page.
+- A caller on this PC (loopback, or this PC's own tailnet or LAN address) needs no sign-in, as long as its request names this PC: an address, `localhost`, the computer's name or the certificate's name. A request over loopback that names any other host signs in like another device. Any other device sends `Authorization: Bearer <token>` from `/api/login`, like the page.
 - The search routes are reads: none writes the index, the email database or a user file. The archive routes write, and answer a caller on this PC only.
 - folder-explorer down shows as a failed request (connection refused, timeout). A search answer always says which case it is through `state`; an empty list with `state: "ok"` really is "no match".
 

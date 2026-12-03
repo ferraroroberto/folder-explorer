@@ -76,6 +76,14 @@ def isolated_secrets(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def test_client_names_this_pc(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Starlette's TestClient names its host ``testserver``; the suite counts that, not this PC's real names, as this PC."""
+    from app.webapp import auth
+
+    monkeypatch.setattr(auth, "this_pc_names", lambda: frozenset({"localhost", "testserver"}))
+
+
+@pytest.fixture(autouse=True)
 def no_window_watch(monkeypatch: pytest.MonkeyPatch) -> None:
     """No test lists this PC's Explorer windows or starts the thread that waits for one."""
     from src import window_front

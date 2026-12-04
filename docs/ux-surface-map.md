@@ -74,7 +74,7 @@ Walked 2026-11-17 against build `62c8fc0`, at widths 390, 1440, themes light, da
 | [Scans](#scans) | 5 |
 | [Documents](#documents) | 9 |
 | [Archive and Outlook macro](#archive-and-outlook-macro) | 3 |
-| [Settings](#settings) | 29 |
+| [Settings](#settings) | 28 |
 | [Keys and gestures](#keys-and-gestures) | 4 |
 
 ## Chrome
@@ -99,7 +99,7 @@ flowchart LR
   s27(["Scans tab · Scans"])
   s21(["Size and On disk · Explore"])
   s38(["Document window · Documents"])
-  s76(["Drop a file · Keys and gestures"])
+  s75(["Drop a file · Keys and gestures"])
   s0 -->|"Search"| s9
   s0 -->|"Explore"| s16
   s0 -->|"Largest"| s22
@@ -112,7 +112,7 @@ flowchart LR
   s16 -->|"toolbar"| s1
   s22 -->|"toolbar"| s1
   s25 -->|"toolbar"| s1
-  s76 -->|"the drag"| s8
+  s75 -->|"the drag"| s8
 ```
 
 ### `chrome.nav` Nav
@@ -231,7 +231,7 @@ flowchart LR
   s41(["Archive card · Archive and Outlook macro"])
   s44(["Settings page · Settings"])
   s32(["Document sheet · Documents"])
-  s73(["Search keys · Keys and gestures"])
+  s72(["Search keys · Keys and gestures"])
   s38(["Document window · Documents"])
   s16(["Explore tab · Explore"])
   s42(["Archive sheet · Archive and Outlook macro"])
@@ -247,12 +247,12 @@ flowchart LR
   s10 -->|"Open Settings"| s44
   s13 -->|"a result"| s14
   s13 -->|"a Documents row on a phone, or View"| s32
-  s13 -->|"keys line"| s73
+  s13 -->|"keys line"| s72
   s14 -->|"View or Edit here"| s32
   s14 -->|"Open in new window"| s38
   s14 -->|"Show in Explore or Show folder"| s16
   s14 -->|"the Archive card"| s42
-  s15 -->|"the table"| s73
+  s15 -->|"the table"| s72
   s39 -->|"Search"| s9
 ```
 
@@ -711,9 +711,10 @@ flowchart LR
   s20(["Row menu · Explore"])
   s16(["Explore tab · Explore"])
   s9(["Search tab · Search"])
-  s74(["Document keys · Keys and gestures"])
-  s75(["Open a row · Keys and gestures"])
-  s76(["Drop a file · Keys and gestures"])
+  s71(["Folder row menu · Settings"])
+  s73(["Document keys · Keys and gestures"])
+  s74(["Open a row · Keys and gestures"])
+  s75(["Drop a file · Keys and gestures"])
   s8 -->|"a drop"| s38
   s13 -->|"a Documents row on a phone, or View"| s32
   s14 -->|"View or Edit here"| s32
@@ -737,9 +738,10 @@ flowchart LR
   s38 -->|"leaving with unsaved changes"| s37
   s39 -->|"Search"| s9
   s39 -->|"Explore"| s16
-  s74 -->|"Edit"| s35
-  s75 -->|"a Markdown or HTML row"| s32
-  s76 -->|"the drop"| s38
+  s71 -->|"Remove"| s37
+  s73 -->|"Edit"| s35
+  s74 -->|"a Markdown or HTML row"| s32
+  s75 -->|"the drop"| s38
 ```
 
 ### `doc.sheet` Document sheet
@@ -824,9 +826,10 @@ flowchart LR
   - leaving the editor with unsaved changes (Discard, Keep draft or Save)
   - Discard in the editor (*Discard your changes?*)
   - Overwrite theirs… on the conflict screen (*Overwrite the copy on disk?*)
+  - Remove in a folder list's row menu in Settings (*Remove this folder?*, with the folder's path and *Only the list changes: the folder and everything in it stay on disk.*)
 - **Holds:** one question, its choices and ×
 - **Does:** × or a tap outside backs out and changes nothing
-- **Why:** it is built on demand and opens above an open sheet, so the sheet and the window share one copy
+- **Why:** it is built on demand and opens above an open sheet, so every confirmation shares one copy
 
 ### `doc.window` Document window
 
@@ -973,7 +976,6 @@ flowchart LR
   s69["Screenshot"]
   s70["Remote access"]
   s71["Folder row menu"]
-  s72["Remove this folder?"]
   s9(["Search tab · Search"])
   s10(["Search not set up · Search"])
   s16(["Explore tab · Explore"])
@@ -981,6 +983,7 @@ flowchart LR
   s25(["Types tab · Types"])
   s27(["Scans tab · Scans"])
   s43(["Outlook macro sheet · Archive and Outlook macro"])
+  s37(["Confirm sheet · Documents"])
   s9 -->|"gear"| s44
   s10 -->|"Open Settings"| s44
   s16 -->|"gear"| s44
@@ -1017,7 +1020,7 @@ flowchart LR
   s59 -->|"a row's kebab"| s71
   s60 -->|"a row's kebab"| s71
   s61 -->|"a row's kebab"| s71
-  s71 -->|"Remove"| s72
+  s71 -->|"Remove"| s37
 ```
 
 ### `settings.sheet` Settings page
@@ -1283,38 +1286,28 @@ flowchart LR
 - **Reach:** the kebab on a row of any folder list
 - **Holds:** Remove
 - **Does:** Remove asks first
-- **Leads to:** [Remove this folder?](#settingsfolder-remove-remove-this-folder) (Remove)
-
-### `settings.folder-remove` Remove this folder?
-
-- **Root:** `data-surface`
-- **Reach:** Remove in a folder list's row menu
-- **Holds:**
-  - the folder's path
-  - *Only the list changes: the folder and everything in it stay on disk.*
-  - Remove
-- **Does:** × or a tap outside backs out and changes nothing
+- **Leads to:** [Confirm sheet](#docconfirm-confirm-sheet) (Remove)
 
 ## Keys and gestures
 
 ```mermaid
 flowchart LR
-  s73["Search keys"]
-  s74["Document keys"]
-  s75["Open a row"]
-  s76["Drop a file"]
+  s72["Search keys"]
+  s73["Document keys"]
+  s74["Open a row"]
+  s75["Drop a file"]
   s13(["Results · Search"])
   s15(["Keyboard sheet · Search"])
   s35(["Document editor · Documents"])
   s32(["Document sheet · Documents"])
   s8(["Drop overlay · Chrome"])
   s38(["Document window · Documents"])
-  s13 -->|"keys line"| s73
-  s15 -->|"the table"| s73
-  s74 -->|"Edit"| s35
-  s75 -->|"a Markdown or HTML row"| s32
-  s76 -->|"the drag"| s8
-  s76 -->|"the drop"| s38
+  s13 -->|"keys line"| s72
+  s15 -->|"the table"| s72
+  s73 -->|"Edit"| s35
+  s74 -->|"a Markdown or HTML row"| s32
+  s75 -->|"the drag"| s8
+  s75 -->|"the drop"| s38
 ```
 
 ### `keys.search` Search keys
@@ -1461,7 +1454,7 @@ flowchart LR
 | [Skipped folders](#settingsexclude-skipped-folders) | a row's kebab | [Folder row menu](#settingsfolder-menu-folder-row-menu) |
 | [Email folders](#settingsemail-roots-email-folders) | a row's kebab | [Folder row menu](#settingsfolder-menu-folder-row-menu) |
 | [Left out of the email index](#settingsemail-exclude-left-out-of-the-email-index) | a row's kebab | [Folder row menu](#settingsfolder-menu-folder-row-menu) |
-| [Folder row menu](#settingsfolder-menu-folder-row-menu) | Remove | [Remove this folder?](#settingsfolder-remove-remove-this-folder) |
+| [Folder row menu](#settingsfolder-menu-folder-row-menu) | Remove | [Confirm sheet](#docconfirm-confirm-sheet) |
 | [Document keys](#keysdoc-document-keys) | Edit | [Document editor](#doceditor-document-editor) |
 | [Open a row](#keysdouble-click-open-a-row) | a Markdown or HTML row | [Document sheet](#docsheet-document-sheet) |
 | [Drop a file](#keysdrop-file-drop-a-file) | the drag | [Drop overlay](#chromedrop-overlay-drop-overlay) |

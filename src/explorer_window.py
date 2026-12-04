@@ -22,6 +22,8 @@ import os
 from collections.abc import Sequence
 from typing import Any, TypeVar
 
+from src.com_apartment import ComUnavailableError, com_apartment
+
 logger = logging.getLogger(__name__)
 
 T = TypeVar("T")
@@ -128,29 +130,23 @@ def get_current_explorer_folder() -> str | None:
     Raises :class:`ExplorerUnavailableError` when the shell can't be asked; that is never read as "nothing is open".
     """
     try:
-        import pythoncom  # noqa: PLC0415 - Windows only, imported where it is used
-
-        # CoInitialize is reference-counted, so a thread that already has an apartment pairs it with the uninitialize below.
-        pythoncom.CoInitialize()
-    except Exception as exc:  # noqa: BLE001
+        with com_apartment():
+            try:
+                folders = _enumerate_explorer_folders()
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("⚠️ explorer: can't list the open windows: %s", exc)
+                raise ExplorerUnavailableError(str(exc)) from exc
+            if not folders:
+                logger.info("ℹ️ explorer: no open window shows a real folder")
+                return None
+            try:
+                z_order = top_level_z_order()
+            except Exception as exc:  # noqa: BLE001 - without a z-order the newest window still answers
+                logger.warning("⚠️ explorer: can't read the window order: %s", exc)
+                z_order = []
+            picked = pick_foremost(folders, z_order)
+            logger.info("ℹ️ explorer: the foremost window is open on a folder")
+            return None if picked is None else picked[1]
+    except ComUnavailableError as exc:
         logger.warning("⚠️ explorer: can't start COM to read the open windows: %s", exc)
         raise ExplorerUnavailableError(str(exc)) from exc
-    try:
-        try:
-            folders = _enumerate_explorer_folders()
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("⚠️ explorer: can't list the open windows: %s", exc)
-            raise ExplorerUnavailableError(str(exc)) from exc
-        if not folders:
-            logger.info("ℹ️ explorer: no open window shows a real folder")
-            return None
-        try:
-            z_order = top_level_z_order()
-        except Exception as exc:  # noqa: BLE001 - without a z-order the newest window still answers
-            logger.warning("⚠️ explorer: can't read the window order: %s", exc)
-            z_order = []
-        picked = pick_foremost(folders, z_order)
-        logger.info("ℹ️ explorer: the foremost window is open on a folder")
-        return None if picked is None else picked[1]
-    finally:
-        pythoncom.CoUninitialize()

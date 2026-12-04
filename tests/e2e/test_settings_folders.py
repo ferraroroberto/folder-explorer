@@ -30,15 +30,15 @@ def _ask_remove(page: Page, section: Locator, path: str) -> Locator:
     """Choose Remove on a folder's row and return the confirm sheet, open and naming that folder."""
     section.locator(".action-row", has_text=path).locator(".action-row-kebab").click()
     page.get_by_role("menuitem", name="Remove").click()
-    confirm = page.locator("#folderRemoveDialog")
+    confirm = page.locator('dialog[data-track-view="folder-remove"]')
     expect(confirm).to_be_visible()
-    expect(confirm.locator("[data-remove-path]")).to_have_text(path)
+    expect(confirm.locator(".prose .mono")).to_have_text(path)
     return confirm
 
 
 def _remove(page: Page, section: Locator, path: str) -> None:
     confirm = _ask_remove(page, section, path)
-    confirm.locator("[data-remove-ok]").click()
+    confirm.locator('[data-confirm="remove"]').click()
     expect(confirm).to_be_hidden()
 
 
@@ -119,8 +119,8 @@ def test_settings_show_remote_access_and_the_schedule_and_edit_the_folder_lists(
     close_setting(page)
     roots = open_setting(page, "roots").locator("#rootsEditor")
     confirm = _ask_remove(page, roots, str(extra))
-    surface(page, "settings.folder-remove")
-    confirm.locator("[data-remove-ok]").click()
+    surface(page, "doc.confirm")
+    confirm.locator('[data-confirm="remove"]').click()
     expect(confirm).to_be_hidden()
     expect(roots.locator(".action-row")).to_have_count(before)
     expect(roots.locator(".folder-error")).to_be_empty()

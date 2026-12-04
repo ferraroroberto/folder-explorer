@@ -544,24 +544,6 @@
 
 <!--include parts/settings-dialogs.html-->
 
-<dialog class="detail-dialog" id="folderRemoveDialog" data-surface="settings.folder-remove" data-track-view="folder-remove-sheet">
-  <div class="detail-card">
-    <div class="detail-header">
-      <h2 tabindex="-1">Remove this folder?</h2>
-      <button type="button" class="icon-button detail-close" aria-label="Close" data-track="folder-remove-close" data-close>
-        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
-      </button>
-    </div>
-    <div class="prose">
-      <p class="mono folder-remove-path" data-remove-path></p>
-      <p>Only the list changes: the folder and everything in it stay on disk.</p>
-    </div>
-    <div class="detail-actions">
-      <button type="button" class="button-tint danger detail-save-btn" data-remove-ok data-track="folder-remove-ok">Remove</button>
-    </div>
-  </div>
-</dialog>
-
 <dialog class="detail-dialog" id="emailInfoDialog" data-surface="scans.email-info" data-track-view="email-info-sheet">
   <div class="detail-card">
     <div class="detail-header">

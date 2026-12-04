@@ -20,6 +20,7 @@ import time
 from collections.abc import Iterable
 from typing import Optional
 
+from src.com_apartment import ComUnavailableError, com_apartment
 from src.explorer_window import is_explorer
 from src.roots import same_spelling
 
@@ -154,34 +155,30 @@ def _ms(since: float) -> float:
 def follow(folder: str, before: set[int], started: float, reused: Optional[int] = None) -> None:
     """Wait for the window showing ``folder``, bring it forward and log the times from ``started`` (the request)."""
     try:
-        import pythoncom  # noqa: PLC0415 - Windows only, imported where it is used
-        import win32com.client  # noqa: PLC0415
+        import win32com.client  # noqa: PLC0415 - Windows only, imported where it is used
 
-        pythoncom.CoInitialize()
-    except Exception as exc:  # noqa: BLE001
+        with com_apartment():
+            try:
+                shell = win32com.client.Dispatch("Shell.Application")
+                polling = time.perf_counter()
+                hwnd = None
+                while hwnd is None and time.perf_counter() - polling < FOLLOW_TIMEOUT_S:
+                    hwnd = pick_window(_shown_folders(shell), folder, before, time.perf_counter() - polling, reused)
+                    if hwnd is None:
+                        time.sleep(_POLL_S)
+                if hwnd is None:
+                    logger.warning("⚠️ open: no File Explorer window showed the folder within %.0f s", FOLLOW_TIMEOUT_S)
+                    return
+                shown_ms = _ms(started)
+                in_front = bring_to_front(hwnd)
+                if in_front:
+                    logger.info("ℹ️ open: window shown at %.0f ms, in front at %.0f ms", shown_ms, _ms(started))
+                else:
+                    logger.warning("⚠️ open: window shown at %.0f ms, but Windows kept it behind (foreground lock)", shown_ms)
+            except Exception as exc:  # noqa: BLE001 - the open itself already happened; this only reports on it
+                logger.warning("⚠️ open: lost track of the File Explorer window: %s", exc)
+    except (ImportError, ComUnavailableError) as exc:
         logger.warning("⚠️ open: can't watch for the File Explorer window: %s", exc)
-        return
-    try:
-        shell = win32com.client.Dispatch("Shell.Application")
-        polling = time.perf_counter()
-        hwnd = None
-        while hwnd is None and time.perf_counter() - polling < FOLLOW_TIMEOUT_S:
-            hwnd = pick_window(_shown_folders(shell), folder, before, time.perf_counter() - polling, reused)
-            if hwnd is None:
-                time.sleep(_POLL_S)
-        if hwnd is None:
-            logger.warning("⚠️ open: no File Explorer window showed the folder within %.0f s", FOLLOW_TIMEOUT_S)
-            return
-        shown_ms = _ms(started)
-        in_front = bring_to_front(hwnd)
-        if in_front:
-            logger.info("ℹ️ open: window shown at %.0f ms, in front at %.0f ms", shown_ms, _ms(started))
-        else:
-            logger.warning("⚠️ open: window shown at %.0f ms, but Windows kept it behind (foreground lock)", shown_ms)
-    except Exception as exc:  # noqa: BLE001 - the open itself already happened; this only reports on it
-        logger.warning("⚠️ open: lost track of the File Explorer window: %s", exc)
-    finally:
-        pythoncom.CoUninitialize()
 
 
 def follow_in_background(folder: str, before: set[int], started: float, reused: Optional[int] = None) -> None:

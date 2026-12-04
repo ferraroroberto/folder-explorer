@@ -796,11 +796,12 @@ surfaces:
       - leaving the editor with unsaved changes (Discard, Keep draft or Save)
       - Discard in the editor (*Discard your changes?*)
       - Overwrite theirs… on the conflict screen (*Overwrite the copy on disk?*)
+      - "Remove in a folder list's row menu in Settings (*Remove this folder?*, with the folder's path and *Only the list changes: the folder and everything in it stay on disk.*)"
     holds:
       - one question, its choices and ×
     does:
       - × or a tap outside backs out and changes nothing
-    why: it is built on demand and opens above an open sheet, so the sheet and the window share one copy
+    why: it is built on demand and opens above an open sheet, so every confirmation shares one copy
 
   - id: doc.window
     area: doc
@@ -1295,21 +1296,8 @@ surfaces:
     does:
       - Remove asks first
     links:
-      - to: settings.folder-remove
+      - to: doc.confirm
         via: Remove
-
-  - id: settings.folder-remove
-    area: settings
-    title: Remove this folder?
-    root: data-surface
-    reach:
-      - Remove in a folder list's row menu
-    holds:
-      - the folder's path
-      - "*Only the list changes: the folder and everything in it stay on disk.*"
-      - Remove
-    does:
-      - × or a tap outside backs out and changes nothing
 
   - id: keys.search
     area: keys

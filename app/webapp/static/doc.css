@@ -291,6 +291,7 @@
 .doc-diff-del { color: var(--danger-text); }
 .doc-diff-add { color: var(--success); }
 .doc-diff-same { color: var(--muted); }
+.doc-confirm .prose p { overflow-wrap: anywhere; }
 .doc-confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-sm); }
 
 /* --------------------------------------------------- a dropped Markdown file */

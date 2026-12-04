@@ -86,6 +86,7 @@ from typing import Any
 
 from app.cli import cut_names
 from src import config, store
+from src.com_apartment import ComUnavailableError, com_apartment
 from src.email.batch import common as batch_common
 from src.email.batch import dismiss, draft, find, send, sync
 from src.email.batch import revert as revert_verb
@@ -121,6 +122,7 @@ ERROR_CONFIG_MISSING = "config_missing"
 ERROR_BAD_INPUT = batch_common.ERROR_BAD_INPUT
 ERROR_OUTLOOK_UNAVAILABLE = "outlook_unavailable"
 ERROR_COM_UNAVAILABLE = "com_unavailable"
+_NO_COM = "pywin32 is not available, so Outlook cannot be reached"
 ERROR_SELF_ADDRESS_UNRESOLVED = "self_address_unresolved"
 ERROR_MAILBOX_REGISTRY_INVALID = "mailbox_registry_invalid"
 ERROR_MAILBOX_NOT_IN_OUTLOOK = "mailbox_not_in_outlook"
@@ -612,18 +614,14 @@ def _mailboxes(registry: MailboxRegistry) -> dict[str, Any]:
     """The ``mailboxes`` document. Attaches to a running Outlook only: one that
     is not running, or cannot be reached, makes every status ``unknown``."""
     try:
-        import pythoncom  # noqa: PLC0415
-    except ImportError:
+        with com_apartment():
+            running = process.get_active_application() is not None
+            if not running:
+                logger.info("Outlook is not running; every mailbox status is unknown.")
+            return batch.mailboxes(registry, OutlookClient if running else None)
+    except ComUnavailableError:
         logger.warning("pywin32 is not available; every mailbox status is unknown.")
         return batch.mailboxes(registry, None)
-    pythoncom.CoInitialize()
-    try:
-        running = process.get_active_application() is not None
-        if not running:
-            logger.info("Outlook is not running; every mailbox status is unknown.")
-        return batch.mailboxes(registry, OutlookClient if running else None)
-    finally:
-        pythoncom.CoUninitialize()
 
 
 def _sync(
@@ -651,31 +649,23 @@ def _sync(
         logger.warning("Sync: the session state could not be read; proceeding.")
 
     try:
-        import pythoncom  # noqa: PLC0415
-    except ImportError as exc:
-        return _fail(
-            verb, ERROR_COM_UNAVAILABLE,
-            f"pywin32 is not available, so Outlook cannot be reached: {exc}",
-        )
-
-    pythoncom.CoInitialize()
-    try:
-        try:
-            # Starts Outlook when it is closed, like plan / find: a sync right
-            # after a reboot is the case this verb is for.
-            OutlookClient(mailboxes[0]).ensure_running(timeout=args.start_timeout)
-        except OutlookUnavailableError as exc:
-            return _fail(verb, ERROR_OUTLOOK_UNAVAILABLE, str(exc))
-        try:
-            document = sync.run(OutlookClient, mailboxes, desktop=desktop, timeout=timeout)
-        except OutlookUnavailableError as exc:
-            return _fail(verb, ERROR_OUTLOOK_UNAVAILABLE, str(exc))
-        except Exception as exc:
-            # Same last-resort guard as the other verbs: one JSON document, never
-            # a traceback with nothing on stdout.
-            return _fail(verb, ERROR_COM_UNAVAILABLE, f"{type(exc).__name__}: {exc}")
-    finally:
-        pythoncom.CoUninitialize()
+        with com_apartment():
+            try:
+                # Starts Outlook when it is closed, like plan / find: a sync right
+                # after a reboot is the case this verb is for.
+                OutlookClient(mailboxes[0]).ensure_running(timeout=args.start_timeout)
+            except OutlookUnavailableError as exc:
+                return _fail(verb, ERROR_OUTLOOK_UNAVAILABLE, str(exc))
+            try:
+                document = sync.run(OutlookClient, mailboxes, desktop=desktop, timeout=timeout)
+            except OutlookUnavailableError as exc:
+                return _fail(verb, ERROR_OUTLOOK_UNAVAILABLE, str(exc))
+            except Exception as exc:
+                # Same last-resort guard as the other verbs: one JSON document, never
+                # a traceback with nothing on stdout.
+                return _fail(verb, ERROR_COM_UNAVAILABLE, f"{type(exc).__name__}: {exc}")
+    except ComUnavailableError as exc:
+        return _fail(verb, ERROR_COM_UNAVAILABLE, f"{_NO_COM}: {exc}")
     _emit(document)
     return EXIT_OK
 
@@ -752,61 +742,53 @@ def _run_in_outlook(
 ) -> int:
     """Start (or attach to) Outlook, run the verb, and print its document."""
     verb: str = args.verb
-    try:
-        import pythoncom  # noqa: PLC0415
-    except ImportError as exc:
-        return _fail(
-            verb, ERROR_COM_UNAVAILABLE,
-            f"pywin32 is not available, so Outlook cannot be reached: {exc}",
-        )
-
     # Single-threaded apartment on the one thread this process has. Every COM
     # call below happens here; nothing is handed to a worker.
-    pythoncom.CoInitialize()
     try:
-        client = OutlookClient(mailbox)
-        try:
-            client.ensure_running(timeout=args.start_timeout)
-            # Resolved up front, so a mailbox with no store stops the run
-            # before any lookup instead of failing every mail one by one.
-            client.store()
-        except MailboxNotInOutlookError as exc:
-            return _fail(verb, ERROR_MAILBOX_NOT_IN_OUTLOOK, str(exc))
-        except OutlookUnavailableError as exc:
-            return _fail(verb, ERROR_OUTLOOK_UNAVAILABLE, str(exc))
+        with com_apartment():
+            client = OutlookClient(mailbox)
+            try:
+                client.ensure_running(timeout=args.start_timeout)
+                # Resolved up front, so a mailbox with no store stops the run
+                # before any lookup instead of failing every mail one by one.
+                client.store()
+            except MailboxNotInOutlookError as exc:
+                return _fail(verb, ERROR_MAILBOX_NOT_IN_OUTLOOK, str(exc))
+            except OutlookUnavailableError as exc:
+                return _fail(verb, ERROR_OUTLOOK_UNAVAILABLE, str(exc))
 
-        try:
-            document = _dispatch(args, cfg, client, mailbox, request)
-        except _Refusal as exc:
-            return _fail(verb, exc.code, str(exc), **exc.details)
-        except (DraftUpdateError, ReplySourceError, DraftAccountError) as exc:
-            # Raised before the item was changed or saved: the caller learns
-            # which of gone / not editable / unmarked / mail not found / would
-            # not send as the mailbox it is, never a generic failure.
-            return _fail(verb, exc.code, str(exc))
-        except AccountNotInOutlookError as exc:
-            return _fail(verb, ERROR_ACCOUNT_NOT_IN_OUTLOOK, str(exc))
-        except send.SendRefused as exc:
-            # Raised before Send(): nothing went out, and the caller learns
-            # which parts no longer match what was approved.
-            return _fail(verb, exc.code, str(exc), differs=exc.differs)
-        except MailboxNotInOutlookError as exc:
-            return _fail(verb, ERROR_MAILBOX_NOT_IN_OUTLOOK, str(exc))
-        except OutlookUnavailableError as exc:
-            # Outlook was up when ensure_running() checked but quit or went
-            # unreachable partway through the walk (client._namespace()).
-            return _fail(verb, ERROR_OUTLOOK_UNAVAILABLE, str(exc))
-        except Exception as exc:
-            # Deliberately broad, mirroring the config-load guard in main: once
-            # Outlook has been reached, any other failure during the walk (a
-            # locked or corrupt database, a COM call raising something other
-            # than OutlookUnavailableError) still has to come out as this
-            # process's one JSON document, not as a traceback on stderr with
-            # nothing on stdout, which is what a spawning caller would see as
-            # a crash it cannot classify.
-            return _fail(verb, ERROR_RUN_FAILED, f"{type(exc).__name__}: {exc}")
-    finally:
-        pythoncom.CoUninitialize()
+            try:
+                document = _dispatch(args, cfg, client, mailbox, request)
+            except _Refusal as exc:
+                return _fail(verb, exc.code, str(exc), **exc.details)
+            except (DraftUpdateError, ReplySourceError, DraftAccountError) as exc:
+                # Raised before the item was changed or saved: the caller learns
+                # which of gone / not editable / unmarked / mail not found / would
+                # not send as the mailbox it is, never a generic failure.
+                return _fail(verb, exc.code, str(exc))
+            except AccountNotInOutlookError as exc:
+                return _fail(verb, ERROR_ACCOUNT_NOT_IN_OUTLOOK, str(exc))
+            except send.SendRefused as exc:
+                # Raised before Send(): nothing went out, and the caller learns
+                # which parts no longer match what was approved.
+                return _fail(verb, exc.code, str(exc), differs=exc.differs)
+            except MailboxNotInOutlookError as exc:
+                return _fail(verb, ERROR_MAILBOX_NOT_IN_OUTLOOK, str(exc))
+            except OutlookUnavailableError as exc:
+                # Outlook was up when ensure_running() checked but quit or went
+                # unreachable partway through the walk (client._namespace()).
+                return _fail(verb, ERROR_OUTLOOK_UNAVAILABLE, str(exc))
+            except Exception as exc:
+                # Deliberately broad, mirroring the config-load guard in main: once
+                # Outlook has been reached, any other failure during the walk (a
+                # locked or corrupt database, a COM call raising something other
+                # than OutlookUnavailableError) still has to come out as this
+                # process's one JSON document, not as a traceback on stderr with
+                # nothing on stdout, which is what a spawning caller would see as
+                # a crash it cannot classify.
+                return _fail(verb, ERROR_RUN_FAILED, f"{type(exc).__name__}: {exc}")
+    except ComUnavailableError as exc:
+        return _fail(verb, ERROR_COM_UNAVAILABLE, f"{_NO_COM}: {exc}")
 
     document["mailbox"] = mailbox.alias
     _emit(document)

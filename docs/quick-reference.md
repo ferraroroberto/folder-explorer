@@ -6,7 +6,7 @@ folder-explorer shows where the space on a Windows PC's drives goes, and finds f
 
 | Process | Started by | Does |
 |---|---|---|
-| Tray (`pythonw -m app.tray`) | `tray.bat`, by hand or at sign-in | starts the web app, or adopts one already answering, and respawns it if it dies; holds the menu (**Rescan now**, **Restart web app**), the Quick search window and the region screenshot |
+| Tray (`pythonw -m app.tray`) | `tray.bat`, by hand or at sign-in | starts the web app, or adopts one already answering, and respawns it if it dies (**Restart web app** replaces an adopted one too, if it runs from this checkout's `.venv`, and otherwise says it restarted nothing); holds the menu (**Rescan now**, **Restart web app**), the Quick search window and the region screenshot |
 | Web app (`python -m app.webapp`) | the tray, or `scripts\start.bat` without one | serves the page and the API, runs **Rescan** and the in-app schedule |
 | Disk scan (`python -m app.cli scan`) | a scheduler or you | walks the roots and writes their indexes; a scan started in the app or the tray runs inside that process instead |
 | Email stage (`python -m app.cli email index`) | every scan, the Scans tab, or you | indexes new and changed mail |

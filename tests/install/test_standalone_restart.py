@@ -131,6 +131,30 @@ def test_stop_with_nothing_running_ends_nothing(monkeypatch) -> None:
     assert sr.stop() == 0
 
 
+def test_stop_server_ends_this_checkouts_listener_and_no_tray_or_foreign_one(monkeypatch) -> None:
+    table = _table()
+    ended: list[int] = []
+
+    def end_tree(pid: int) -> None:
+        ended.append(pid)
+        table[:] = [p for p in table if p.pid != pid]
+
+    monkeypatch.setattr(sr, "list_processes", lambda: list(table))
+    monkeypatch.setattr(sr, "listener_pids", lambda ports: {11, 21, 40} & {p.pid for p in table})
+    monkeypatch.setattr(sr, "app_ports", lambda: [8453])
+    monkeypatch.setattr(sr, "VENV_DIR", VENV)
+    monkeypatch.setattr(sr.os, "getpid", lambda: ME)
+    monkeypatch.setattr(sr, "_end_tree", end_tree)
+    assert sr.stop_server() == 0
+    assert ended == [11]
+
+
+def test_the_console_launcher_names_its_interpreter_in_full() -> None:
+    # A relative path would leave the server unrecognisable to select_targets.
+    bat = (sr.ROOT / "scripts" / "start.bat").read_text(encoding="utf-8")
+    assert '"%SCRIPT_DIR%.venv\\Scripts\\python.exe" -m app.webapp' in bat
+
+
 def test_stop_reports_a_survivor_instead_of_success(monkeypatch, capsys) -> None:
     table = _table()
     monkeypatch.setattr(sr, "list_processes", lambda: list(table))

@@ -15,7 +15,7 @@ folder-explorer/
 │   │                           #   sheet's prepare and file, Find in mailbox), each verb in its own process
 │   ├── tray/                   # `pythonw -m app.tray`: the tray that owns the web app
 │   │   ├── tray.py             # menu (left click: Quick search or Open), adopt-or-spawn, watchdog, breadcrumbs
-│   │   ├── respawn.py          # adopt-or-spawn and the watchdog's on_wedge, every spawn through the one RespawnGuard
+│   │   ├── respawn.py          # adopt-or-spawn, the menu restart and the watchdog's on_wedge, every spawn through the one RespawnGuard
 │   │   ├── single_instance.py  # vendored: named-mutex single instance + start lock
 │   │   ├── watchdog.py         # vendored: retry-with-backoff, health watchdog, breadcrumb log
 │   │   └── snap_menu.py        # the tray's Screenshot submenu over a SnapService, and its redraw when config.json changes
@@ -127,7 +127,7 @@ folder-explorer/
 ├── scripts/                    # the gate, the fourteen vendored ratchets (the UX surface one with its map generator), this
 │                               #   repo's own readme_index_ratchet.py (README feature-bullet word count), gen_icons,
 │                               #   gen_tailscale_cert, gen_token, standalone_restart (tray.bat --restart on a PC without the shared
-│                               #   tray helper, and the owned ports tray.bat reads from the config), disposable_webapp (the throwaway
+│                               #   tray helper, and the owned ports tray.bat reads from the config; the tray's restart of a server it did not start uses its ownership rule), disposable_webapp (the throwaway
 │                               #   scanned instance on a free port that the e2e suite and the design review's synthetic run both boot) and
 │                               #   design_review_synthetic (prints that instance's URL for `/design-review --synthetic` and `measure --e2e`)
 ├── assets/                     # tray icon and Stream Deck tile from scripts/gen_icons.py, and ArchiveMacro.bas

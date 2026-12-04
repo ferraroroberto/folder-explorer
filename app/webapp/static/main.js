@@ -28,6 +28,7 @@ import { showToast } from './_vendored/toast/toast.js';
 import { emptyStateEl } from './_vendored/empty-state/empty-state.js';
 import { initUsageLog } from './_vendored/usage-log/usage-log.js';
 import { initBuildWatch } from './_vendored/build-watch/build-watch.js';
+import { startPoll } from './_vendored/poll/poll.js';
 
 const $ = (id) => document.getElementById(id);
 const PANES = { search: 'paneSearch', explore: 'paneExplore', largest: 'paneLargest', types: 'paneTypes', scans: 'paneScans' };
@@ -38,7 +39,7 @@ const POLL_MS = 2000;
 const both = (...fns) => (value) => fns.forEach((fn) => fn(value));
 
 const dirty = new Set(['explore', 'largest', 'types']);
-let pollTimer = null;
+let scanPoll = null;
 // Views stay idle until the roots are known; the nav reports its first tab before that.
 let booted = false;
 
@@ -207,9 +208,10 @@ async function refreshRoots() {
   if (wasScanning && !state.scanning) showToast('Scan finished');
 }
 
+// A fresh poll reads POLL_MS from now; it asks again after a failed read and waits while the page is hidden.
 function schedulePoll() {
-  if (pollTimer) clearTimeout(pollTimer);
-  pollTimer = state.scanning ? setTimeout(() => refreshRoots().catch(fail), POLL_MS) : null;
+  if (scanPoll) scanPoll.stop();
+  scanPoll = startPoll(() => refreshRoots().catch(fail), POLL_MS, { activeWhile: () => state.scanning });
 }
 
 async function rescan(keys) {

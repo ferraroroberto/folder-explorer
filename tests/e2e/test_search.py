@@ -258,6 +258,25 @@ def _stored_recent(page: Page, mode: str) -> list[str]:
     return json.loads(page.evaluate("(k) => localStorage.getItem(k) || '[]'", "folder-explorer.search.recent." + mode))
 
 
+@pytest.mark.desktop_only
+def test_the_card_keys_do_nothing_when_no_search_mode_is_ready(page: Page, app_url: str) -> None:
+    errors = _errors(page)
+
+    def nothing_ready(route: Route) -> None:
+        response = route.fetch()
+        body = response.json()
+        for mode in ("folders", "docs", "emails"):
+            body[mode] = {**body[mode], "ready": False, "reason": "not built yet"}
+        route.fulfill(response=response, json=body)
+
+    page.route("**/api/search/status", nothing_ready)
+    page.goto(app_url + "/#search")
+    expect(page.locator("#searchOff")).to_be_visible()
+    for key in ("a", "Escape", "Tab"):
+        page.keyboard.press(key)
+    assert errors == []
+
+
 def test_recent_searches_fold_remove_one_and_clear(page: Page, app_url: str) -> None:
     page.goto(app_url + "/#search")
     page.evaluate("localStorage.setItem('folder-explorer.search.recent.emails', JSON.stringify(['harbour 2024', 'alpha', 'beta']))")

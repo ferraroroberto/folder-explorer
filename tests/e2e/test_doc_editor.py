@@ -101,7 +101,8 @@ def test_edit_save_and_reopen_in_the_sheet(page: Page, app_url: str, browser_nam
     expect(sheet.locator(".doc-edit-status")).to_have_text("Restored your unsaved draft")
 
     # Headings and emphasis come back exactly as typed: the source pane adds no escapes and nothing else.
-    saved = "# Journal\n\n## Saved *here*\n\nSaved **from** the _sheet_.\n"
+    # Named per projection: both can share one instance, and typing the text already on disk leaves Save disabled.
+    saved = "# Journal\n\n## Saved *here*\n\nSaved **from** the _sheet_ on %s.\n" % browser_name
     source.fill(saved)
     sheet.locator("#docSave").click()
     expect(sheet.locator(".doc-edit-status")).to_have_text("Saved")
@@ -109,11 +110,11 @@ def test_edit_save_and_reopen_in_the_sheet(page: Page, app_url: str, browser_nam
     assert _source(page, app_url, loc)["text"] == saved
 
     page.keyboard.press("Escape")  # back to View, which reads the copy on disk
-    expect(sheet.locator("#docSheetBody p")).to_have_text("Saved from the sheet.")
+    expect(sheet.locator("#docSheetBody p")).to_have_text("Saved from the sheet on %s." % browser_name)
     sheet.locator("[data-close]").click()
     expect(sheet).to_be_hidden()
     _open(journal, browser_name)
-    expect(sheet.locator("#docSheetBody p")).to_have_text("Saved from the sheet.")
+    expect(sheet.locator("#docSheetBody p")).to_have_text("Saved from the sheet on %s." % browser_name)
     sheet.locator('.doc-mode [data-mode="edit"]').click()
     expect(source).to_have_value(saved)
     assert errors == []
@@ -136,7 +137,8 @@ def test_a_file_changed_underneath_shows_the_conflict_screen(page: Page, app_url
                                                                "text": theirs, "version": opened["version"]})
     assert other.ok, other.text()
 
-    source.fill("# Journal\n\nMy line.\n")
+    mine = "# Journal\n\nMy %s line.\n" % browser_name  # per projection, as in the sheet test
+    source.fill(mine)
     if browser_name == "webkit":
         page.locator("#docSave").click()
     else:
@@ -147,7 +149,7 @@ def test_a_file_changed_underneath_shows_the_conflict_screen(page: Page, app_url
     surface(page, "doc.conflict")
     conflict.locator('[data-conflict="compare"]').click()
     expect(conflict.locator(".doc-diff-del")).to_contain_text(["Their line."])
-    expect(conflict.locator(".doc-diff-add")).to_contain_text(["My line."])
+    expect(conflict.locator(".doc-diff-add")).to_contain_text(["My %s line." % browser_name])
     _themes(page)
 
     conflict.locator('[data-conflict="overwrite"]').click()
@@ -156,7 +158,7 @@ def test_a_file_changed_underneath_shows_the_conflict_screen(page: Page, app_url
     confirm.locator('[data-confirm="overwrite"]').click()
     expect(conflict).to_have_count(0)
     expect(page.locator(".doc-edit-status")).to_have_text("Saved")
-    assert _source(page, app_url, loc)["text"] == "# Journal\n\nMy line.\n"
+    assert _source(page, app_url, loc)["text"] == mine
     assert errors == []
 
 

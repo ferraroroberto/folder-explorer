@@ -9,7 +9,8 @@ and, for the shared helper's launch line in ``tray.bat``, one read-only step:
 
     python -m scripts.standalone_restart ports    # the owned ports, comma-separated, from the config
 
-Run from the repo root with this checkout's ``.venv`` interpreter. Stdlib plus ``src/`` only.
+Run from the repo root with this checkout's ``.venv`` interpreter. Stdlib plus ``src/`` only. The running tray also calls
+``stop_server()`` (``app/webapp/manager.py``): the same ownership rule, for the web app alone.
 
 **Which processes ``stop`` ends** (``select_targets``): a process is this app's only if its
 command line carries this checkout's ``.venv`` directory (a venv-launched interpreter re-execs
@@ -41,6 +42,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -156,6 +158,13 @@ def _targets_now() -> list[int]:
     return select_targets(processes, listener_pids(app_ports()), VENV_DIR, ancestors(processes, os.getpid()))
 
 
+def _server_targets_now() -> list[int]:
+    """The web app alone: what listens on this app's port from this checkout's ``.venv``, never a tray."""
+    processes = list_processes()
+    others = [p for p in processes if not TRAY_PATTERN.search(p.cmdline)]
+    return select_targets(others, listener_pids(app_ports()), VENV_DIR, ancestors(processes, os.getpid()))
+
+
 def _end_tree(pid: int) -> None:
     # A PID that already exited returns nonzero; the poll in stop() is what decides success.
     try:
@@ -171,9 +180,15 @@ def _end_tree(pid: int) -> None:
         print(f"⚠️ taskkill for PID {pid} did not finish within {STOP_TIMEOUT_S:.0f}s; the poll decides")
 
 
-def stop() -> int:
+def stop_server() -> int:
+    """``stop`` for the web app alone: the tray's **Restart web app** on a server it did not spawn."""
+    return stop(_server_targets_now)
+
+
+def stop(find: Callable[[], list[int]] | None = None) -> int:
+    find = find or _targets_now
     try:
-        targets = _targets_now()
+        targets = find()
     except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as exc:
         print(f"NOT CONFIRMED: could not read the process list, nothing was stopped ({exc})")
         return EXIT_NOT_CONFIRMED
@@ -186,7 +201,7 @@ def stop() -> int:
     deadline = time.monotonic() + STOP_TIMEOUT_S
     while True:
         try:
-            left = _targets_now()
+            left = find()
         except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as exc:
             print(f"NOT CONFIRMED: could not re-read the process list after stopping ({exc})")
             return EXIT_NOT_CONFIRMED

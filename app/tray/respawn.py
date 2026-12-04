@@ -16,6 +16,8 @@ class _Manager(Protocol):
     def healthy(self) -> bool: ...
     def port_in_use(self) -> bool: ...
     def spawn(self) -> int: ...
+    def stop(self) -> None: ...
+    def stop_adopted(self) -> None: ...
 
 
 def make_launch(manager: _Manager, guard: RespawnGuard, crumbs: Callable[[str], None]) -> Callable[[], RespawnOutcome | None]:
@@ -28,6 +30,26 @@ def make_launch(manager: _Manager, guard: RespawnGuard, crumbs: Callable[[str], 
         return guard.respawn(manager.spawn)
 
     return launch
+
+
+def make_restart(manager: _Manager, launch: Callable[[], object], crumbs: Callable[[str], None]) -> Callable[[], bool]:
+    """The menu's **Restart web app**: False when the old server still holds the port, so nothing was restarted.
+
+    A web app the tray adopted is not its child: ``stop`` leaves it serving, and ``launch`` would only adopt it again.
+    """
+
+    def restart() -> bool:
+        manager.stop()
+        if manager.port_in_use():
+            crumbs("webapp still serving after the stop; ending a server this tray did not start")
+            manager.stop_adopted()
+            if manager.port_in_use():
+                crumbs("webapp not restarted: its port is still held after the stop")
+                return False
+        launch()
+        return True
+
+    return restart
 
 
 def make_on_wedge(

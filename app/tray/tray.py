@@ -33,7 +33,7 @@ for _name in ("stdout", "stderr"):
 import pystray  # noqa: E402 -- after the stream rebind above
 from PIL import Image  # noqa: E402
 
-from app.tray.respawn import make_launch, make_on_wedge  # noqa: E402
+from app.tray.respawn import make_launch, make_on_wedge, make_restart  # noqa: E402
 from app.tray.single_instance import SingleInstance  # noqa: E402
 from app.tray.watchdog import (  # noqa: E402
     BreadcrumbLog,
@@ -114,6 +114,7 @@ def main() -> int:
     stop = threading.Event()
     guard = RespawnGuard(crumbs)
     launch = make_launch(manager, guard, crumbs)
+    restart = make_restart(manager, launch, crumbs)
 
     def start_webapp() -> None:
         crumbs("webapp start attempt")
@@ -153,8 +154,8 @@ def main() -> int:
     def on_restart(icon: "pystray.Icon", item: object) -> None:
         crumbs("webapp restart from the tray menu")
         try:
-            manager.stop()
-            launch()
+            if not restart():
+                icon.notify("The web app was not restarted: another process holds its port. Close it, then restart again.", "Folder explorer")
         except Exception as exc:  # noqa: BLE001
             crumbs("restart failed: %s" % exc)
 

@@ -3,7 +3,7 @@
 ``spawn()`` starts ``python -m app.webapp`` from this venv. The bind
 (loopback HTTP or tailnet HTTPS) is read from config at every spawn, so a
 restart picks up a changed ``remote_access`` setting. ``stop()`` only stops a process this manager
-spawned. The child writes its log to ``webapp.log`` in the runtime-data
+spawned; ``stop_adopted()`` ends one it did not, by the restart recipe's ownership rule. The child writes its log to ``webapp.log`` in the runtime-data
 folder: a ``pythonw`` tray has no console to inherit.
 """
 
@@ -19,6 +19,7 @@ import requests
 
 from app.tray.single_instance import cross_process_lock
 from app.webapp.bind import resolve_bind
+from scripts import standalone_restart
 from src import config, store
 from src.child import child_env
 from src.config import PROJECT_ROOT
@@ -103,6 +104,10 @@ class WebappManager:
         )
         logger.info("🚀 webapp spawned, pid %d", self._proc.pid)
         return self._proc.pid
+
+    def stop_adopted(self) -> None:
+        """End a server on the port that this manager did not spawn, only if it runs from this checkout's ``.venv``."""
+        standalone_restart.stop_server()
 
     def stop(self) -> None:
         proc, self._proc = self._proc, None

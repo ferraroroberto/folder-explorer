@@ -32,6 +32,8 @@ RULES: dict[str, tuple[tuple[str, ...], str, set[str]]] = {
     "a JSON request": (SCRIPTS, r"'Content-Type': 'application/json'", {"app/webapp/static/api.js"}),
     # archive.js holds the one long poll; every other repeating read goes through the vendored startPoll.
     "a page poll's own timer": (SCRIPTS, r"(?i)\bpoll\w*\s*=[^\n]*\bsetTimeout\(", {"app/webapp/static/archive.js"}),
+    "a COM apartment": (PYTHON, r"CoInitialize\(", {"src/com_apartment.py"}),
+    "a confirm sheet": (SCRIPTS, r"function confirm[A-Z]\w*\(", {"app/webapp/static/doc-confirm.js"}),
     "a code listing's copy control": (SCRIPTS, r"closest\('\.code-listing-copy'\)", set()),
 }
 

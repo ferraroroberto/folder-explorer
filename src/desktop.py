@@ -29,6 +29,7 @@ import time
 from typing import Any, Optional, Union
 
 from src import config, window_front
+from src.com_apartment import ComUnavailableError, com_apartment
 from src.explorer_window import pick_foremost, shown_tabs, top_level_z_order
 from src.no_window import NO_WINDOW
 
@@ -152,27 +153,23 @@ def reuse_window_on() -> bool:
 def _reuse_window(folder: str) -> Optional[int]:
     """Navigate the shown tab of the foremost File Explorer window to ``folder``; its handle, or None when there is none to reuse."""
     try:
-        import pythoncom  # noqa: PLC0415 - Windows only, imported where it is used
-
-        pythoncom.CoInitialize()
-    except Exception as exc:  # noqa: BLE001
+        with com_apartment():
+            try:
+                picked = pick_foremost(shown_tabs(), top_level_z_order())
+                if picked is None:
+                    logger.info("ℹ️ open: no Explorer window to reuse, opening a new one")
+                    return None
+                hwnd, window = picked
+                _navigate(window, folder)
+                return hwnd
+            except FileNotFoundError:
+                raise
+            except Exception as exc:  # noqa: BLE001 - a new window still shows the folder
+                logger.warning("⚠️ open: couldn't reuse the Explorer window, opening a new one: %s", exc)
+                return None
+    except ComUnavailableError as exc:
         logger.warning("⚠️ open: can't reach the open Explorer windows, opening a new one: %s", exc)
         return None
-    try:
-        picked = pick_foremost(shown_tabs(), top_level_z_order())
-        if picked is None:
-            logger.info("ℹ️ open: no Explorer window to reuse, opening a new one")
-            return None
-        hwnd, window = picked
-        _navigate(window, folder)
-        return hwnd
-    except FileNotFoundError:
-        raise
-    except Exception as exc:  # noqa: BLE001 - a new window still shows the folder
-        logger.warning("⚠️ open: couldn't reuse the Explorer window, opening a new one: %s", exc)
-        return None
-    finally:
-        pythoncom.CoUninitialize()
 
 
 def open_in_explorer(folder: str, started: Optional[float] = None) -> None:

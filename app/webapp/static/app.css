@@ -442,7 +442,6 @@ button.list-row .lr-name { font-weight: 600; }
 /* A coarse pointer gives the field a real 44px box (select-native), so the button keeps lockstep with it. */
 @media (pointer: coarse) { .folder-add .button-surface { height: var(--row-sm); } }
 .folder-error { color: var(--danger-text); overflow-wrap: anywhere; }
-.folder-remove-path { overflow-wrap: anywhere; }
 .switch-slot { display: inline-flex; }
 
 /* ------------------------------------------------------------- shortlist */

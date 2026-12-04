@@ -8,6 +8,7 @@
  */
 
 import { createRowMenu } from './_vendored/row-menu/row-menu.js';
+import { confirmSheet } from './doc-confirm.js';
 import { esc, glyph } from './fmt.js';
 
 // The row's title: a path's last folder, which a long path would otherwise cut off.
@@ -22,21 +23,6 @@ function surfaceMenu(ctl) {
     return menu;
   };
   return ctl;
-}
-
-/** Ask before a remove: the one confirm sheet every list shares. */
-function confirmRemove(path) {
-  const d = document.getElementById('folderRemoveDialog');
-  d.querySelector('[data-remove-path]').textContent = path;
-  return new Promise((resolve) => {
-    const ok = d.querySelector('[data-remove-ok]');
-    const done = (yes) => { ok.removeEventListener('click', onOk); d.removeEventListener('close', onClose); resolve(yes); };
-    const onOk = () => { d.close(); done(true); };
-    const onClose = () => done(false);
-    ok.addEventListener('click', onOk);
-    d.addEventListener('close', onClose, { once: true });
-    d.showModal();
-  });
 }
 
 /**
@@ -79,7 +65,14 @@ export function folderList(host, { name, label, empty, onSave }) {
       const path = paths[Number(btn.dataset.i)];
       menu.attach(path, btn, [{
         label: 'Remove', glyph: 'minus', danger: true,
-        onTap: async () => { if (await confirmRemove(path)) commit(paths.filter((x) => x !== path)); },
+        onTap: async () => {
+          const choice = await confirmSheet({
+            title: 'Remove this folder?', path, view: 'folder-remove',
+            text: 'Only the list changes: the folder and everything in it stay on disk.',
+            actions: [{ value: 'remove', label: 'Remove', kind: 'danger' }],
+          });
+          if (choice === 'remove') commit(paths.filter((x) => x !== path));
+        },
       }]);
     });
     menu.endRender();

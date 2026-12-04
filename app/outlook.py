@@ -40,6 +40,7 @@ from typing import Any, Optional
 
 from app.webapp.bind import resolve_bind
 from src import config, features, store
+from src.com_apartment import com_apartment
 from src.email import archive_sheet
 from src.email.archive import DATE_PREFIX_CHOICES
 from src.email.archive_settings import get_mailbox_archive_folder
@@ -85,13 +86,8 @@ def _apartment() -> Iterator[None]:
     if not bridge.pywin32_installed():
         yield
         return
-    import pythoncom  # noqa: PLC0415
-
-    pythoncom.CoInitialize()
-    try:
+    with com_apartment():
         yield
-    finally:
-        pythoncom.CoUninitialize()
 
 
 def _guarded(work: Callable[[], dict[str, Any]]) -> dict[str, Any]:

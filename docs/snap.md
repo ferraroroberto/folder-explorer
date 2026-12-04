@@ -14,7 +14,7 @@ By default the first click anchors a corner and releasing it changes nothing; mo
 
 ## What lands on the clipboard
 
-With **Copy to clipboard** on, a capture puts the image there (`CF_DIB`). With **Copy the file too** also on, the same clipboard open adds the saved file (`CF_HDROP`, with `Preferred DropEffect` set to copy), and each app takes the format it understands: Ctrl+V in a File Explorer folder pastes a copy of the file, an image editor or a chat box pastes the image. Some apps prefer a file when both are offered and attach it instead of showing it inline; turn **Copy the file too** off for those. A capture that could not be saved has no file to offer, so only the image goes on the clipboard and `tray.log` says why. The write retries for a moment while another app holds the clipboard open. It lives in `src/snap/clipboard.py`.
+With **Copy to clipboard** on, a capture puts the image there twice, as the registered `PNG` format and as `CF_DIB`. With **Copy the file too** also on, the same clipboard open adds the saved file (`CF_HDROP`, with `Preferred DropEffect` set to copy), and each app takes the format it understands: Ctrl+V in a File Explorer folder pastes a copy of the file; Word, Outlook, an image editor or a chat box paste the image inline. `PNG` is what keeps Outlook inline: offered only `CF_DIB` and a file, it attaches the file. It is encoded from the screen pixels, not from the saved JPEG. An app that still attaches the file gets only the image with **Copy the file too** off. A capture that could not be saved has no file to offer, so only the image goes on the clipboard and `tray.log` says why. The write retries for a moment while another app holds the clipboard open. It lives in `src/snap/clipboard.py`.
 
 ## Tray menu
 

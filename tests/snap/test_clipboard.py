@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import struct
 import sys
 from pathlib import Path
@@ -14,8 +15,10 @@ from PIL import Image
 from src.snap import overlay
 from src.snap.selection import Outcome
 
-CF_DIB, CF_HDROP, DROP_EFFECT_ID = 8, 15, 49999
-FILE_FORMATS = {CF_DIB, CF_HDROP, DROP_EFFECT_ID}
+CF_DIB, CF_HDROP, DROP_EFFECT_ID, PNG_ID = 8, 15, 49999, 49998
+REGISTERED = {"Preferred DropEffect": DROP_EFFECT_ID, "PNG": PNG_ID}
+IMAGE_FORMATS = {PNG_ID, CF_DIB}
+FILE_FORMATS = IMAGE_FORMATS | {CF_HDROP, DROP_EFFECT_ID}
 
 
 class FakeClipboard:
@@ -36,8 +39,7 @@ class FakeClipboard:
         self.data.clear()
 
     def RegisterClipboardFormat(self, name: str) -> int:
-        assert name == "Preferred DropEffect"
-        return DROP_EFFECT_ID
+        return REGISTERED[name]
 
     def SetClipboardData(self, kind: int, data: bytes) -> None:
         assert self.open
@@ -82,12 +84,15 @@ def test_a_capture_copies_the_image_and_the_saved_file_as_a_copy(clipboard: Fake
     assert dropped_files(clipboard.data[CF_HDROP]) == [str(saved)]
     assert struct.unpack("<I", clipboard.data[DROP_EFFECT_ID]) == (1,)  # DROPEFFECT_COPY: a paste never moves the capture
     assert struct.unpack_from("<Iii", clipboard.data[CF_DIB]) == (40, 8, 6)
+    # Office pastes inline, with the file still offered, only when the registered PNG format is there too.
+    png = Image.open(io.BytesIO(clipboard.data[PNG_ID]))
+    assert (png.format, png.size, png.convert("RGB").getpixel((0, 0))) == ("PNG", (8, 6), (200, 30, 30))
     assert not clipboard.open
 
 
 def test_with_copy_as_file_off_the_clipboard_holds_only_the_image(clipboard: FakeClipboard, tmp_path: Path) -> None:
     capture(tmp_path / "shots", copy_to_clipboard=True, copy_as_file=False)
-    assert set(clipboard.data) == {CF_DIB}
+    assert set(clipboard.data) == IMAGE_FORMATS
 
 
 def test_with_the_clipboard_off_nothing_is_written(clipboard: FakeClipboard, tmp_path: Path) -> None:
@@ -103,7 +108,7 @@ def test_a_capture_that_cannot_be_saved_still_copies_the_image_and_says_why(
 
     monkeypatch.setattr(overlay, "atomic_write_bytes", refuse)
     capture(tmp_path / "shots", copy_to_clipboard=True, copy_as_file=True)
-    assert set(clipboard.data) == {CF_DIB}
+    assert set(clipboard.data) == IMAGE_FORMATS
     assert "the folder is read-only" in caplog.text and "only the image" in caplog.text
 
 

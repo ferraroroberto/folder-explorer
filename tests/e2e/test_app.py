@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from playwright.sync_api import Page, expect
+import pytest
+from playwright.sync_api import Page, Route, expect
 
 from tests.e2e._filters import close_filters, open_filters
 from tests.e2e._layout_lint import assert_layout_clean
@@ -125,6 +126,24 @@ def test_type_filter_narrows_every_view(page: Page, app_url: str) -> None:
     _tab(page, "types")
     page.locator("#clearFilter").click()
     expect(page.locator("#typesFilterLine")).to_be_hidden()
+
+
+@pytest.mark.desktop_only
+def test_the_scan_progress_poll_outlives_a_failed_read(page: Page, app_url: str) -> None:
+    reads: list[int] = []
+
+    def roots(route: Route) -> None:
+        reads.append(len(reads))
+        if len(reads) == 2:  # the first poll: the connection drops mid-scan
+            route.abort()
+            return
+        response = route.fetch()
+        route.fulfill(response=response, json={**response.json(), "scanning": True})
+
+    page.route("**/api/roots", roots)
+    with page.expect_event("requestfailed", timeout=10_000):
+        page.goto(app_url + "/")
+    page.wait_for_event("request", predicate=lambda r: r.url.endswith("/api/roots"), timeout=10_000)
 
 
 def test_scans_lists_each_root_once_and_rescans(page: Page, app_url: str, roots_count: int) -> None:

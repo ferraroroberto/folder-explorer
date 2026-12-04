@@ -30,6 +30,8 @@ RULES: dict[str, tuple[tuple[str, ...], str, set[str]]] = {
     "the token's variable name": (PYTHON, r"= \"FOLDER_EXPLORER_TOKEN\"", {"src/secrets_env.py"}),
     "the this-PC-only refusal": (PYTHON, r"\"this works on the PC only\"", {"app/webapp/auth.py"}),
     "a JSON request": (SCRIPTS, r"'Content-Type': 'application/json'", {"app/webapp/static/api.js"}),
+    # archive.js holds the one long poll; every other repeating read goes through the vendored startPoll.
+    "a page poll's own timer": (SCRIPTS, r"(?i)\bpoll\w*\s*=[^\n]*\bsetTimeout\(", {"app/webapp/static/archive.js"}),
     "a code listing's copy control": (SCRIPTS, r"closest\('\.code-listing-copy'\)", set()),
 }
 

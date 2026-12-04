@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from app.tray.respawn import make_launch, make_on_wedge
+import pytest
+
+from app.tray.respawn import make_launch, make_on_wedge, make_restart
 from app.tray.watchdog import HealthWatchdog, RespawnGuard, RespawnOutcome
 
 
@@ -50,6 +52,42 @@ def _tray(world: _World) -> tuple[RespawnGuard, HealthWatchdog, list[str]]:
     watchdog = HealthWatchdog(world.healthy, on_wedge, guard.mark_healthy, failures_to_alert=3)
     make_launch(manager, guard, crumbs.append)()  # the boot spawn
     return guard, watchdog, crumbs
+
+
+class _Adopted:
+    """A web app that already holds the port when the tray starts: this tray spawned nothing, so ``stop`` ends nothing."""
+
+    def __init__(self, ours: bool) -> None:
+        self.ours = ours
+        self.serving: str | None = "old"
+
+    def healthy(self) -> bool:
+        return self.serving is not None
+
+    def port_in_use(self) -> bool:
+        return self.serving is not None
+
+    def stop(self) -> None:
+        pass
+
+    def stop_adopted(self) -> None:
+        if self.ours:
+            self.serving = None
+
+    def spawn(self) -> int:
+        assert self.serving is None, "a second copy on one port"
+        self.serving = "new"
+        return 101
+
+
+@pytest.mark.parametrize(("ours", "done", "serving"), [(True, True, "new"), (False, False, "old")])
+def test_the_menu_restart_replaces_an_adopted_web_app_or_says_it_did_not(ours: bool, done: bool, serving: str) -> None:
+    manager = _Adopted(ours)
+    guard = RespawnGuard(lambda _line: None, identity=lambda pid: pid, stop_tree=lambda _pid: None, clock=lambda: 0.0)
+    launch = make_launch(manager, guard, lambda _line: None)
+    launch()  # the boot adopts it
+    assert make_restart(manager, launch, lambda _line: None)() is done
+    assert manager.serving == serving
 
 
 def test_a_slow_boot_never_gets_a_second_child() -> None:

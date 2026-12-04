@@ -22,4 +22,5 @@ if not exist ".venv\Scripts\python.exe" (
     )
 )
 
-".venv\Scripts\python.exe" -m app.webapp %*
+REM  By full path: the restarts find this app's processes by the .venv directory in their command line.
+"%SCRIPT_DIR%.venv\Scripts\python.exe" -m app.webapp %*

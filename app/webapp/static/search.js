@@ -380,7 +380,7 @@ function onKey(ev) {
   if (k === 'j' || k === 'ArrowDown') { ev.preventDefault(); select(S.selected + 1, false); }
   else if (k === 'k' || k === 'ArrowUp') { ev.preventDefault(); select(S.selected - 1, false); }
   else if (k === 'Enter' && t.classList.contains('result-row')) { ev.preventDefault(); openPreviewSheet(); }
-  else if (RESULT_KEYS[mode][k]) previewAction(RESULT_KEYS[mode][k]);
+  else if (RESULT_KEYS[mode]?.[k]) previewAction(RESULT_KEYS[mode][k]);
   else if (k === 'Escape' && !$('previewDialog').open) box().focus();
 }
 

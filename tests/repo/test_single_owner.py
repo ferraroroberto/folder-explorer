@@ -34,6 +34,7 @@ RULES: dict[str, tuple[tuple[str, ...], str, set[str]]] = {
     "a page poll's own timer": (SCRIPTS, r"(?i)\bpoll\w*\s*=[^\n]*\bsetTimeout\(", {"app/webapp/static/archive.js"}),
     "a COM apartment": (PYTHON, r"CoInitialize\(", {"src/com_apartment.py"}),
     "a confirm sheet": (SCRIPTS, r"function confirm[A-Z]\w*\(", {"app/webapp/static/doc-confirm.js"}),
+    "a filename stem's length cap": (PYTHON, r"ATTACHMENT_STEM_MAX = \d|_filename\([^\n]*max_len=\d", {"src/email/archive.py"}),
     "a code listing's copy control": (SCRIPTS, r"closest\('\.code-listing-copy'\)", set()),
 }
 

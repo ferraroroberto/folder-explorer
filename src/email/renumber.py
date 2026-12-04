@@ -58,6 +58,7 @@ from typing import Any
 
 from src.email import reader
 from src.email.archive import (
+    ATTACHMENT_STEM_MAX,
     SequencePrefix,
     legacy_ascii_filename,
     split_sequence_prefix,
@@ -281,7 +282,7 @@ def _match_key(stem: str) -> str:
     Unicode letters, so ``canci_n`` archived back then still meets the mail's
     ``canción`` (and an accented name on disk meets either).
     """
-    return legacy_ascii_filename(stem, max_len=60).casefold().rstrip("._ ")
+    return legacy_ascii_filename(stem, max_len=ATTACHMENT_STEM_MAX).casefold().rstrip("._ ")
 
 
 # Below this, a shared prefix says nothing: "re" and "report.pdf" are not the

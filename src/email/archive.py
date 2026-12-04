@@ -89,6 +89,9 @@ _RE_NOT_LEGACY_SAFE = re.compile(r"[^A-Za-z0-9 \-_.()]")
 # attachments already saved) degrades to a logged, skipped attachment instead
 # of hanging the caller's thread forever.
 _MAX_DEDUPE_ATTEMPTS = 100
+# The longest attachment name stem written to disk; renumber cuts the mail's own names to it before comparing,
+# so a shared number's attachments only match while both use this one value.
+ATTACHMENT_STEM_MAX = 60
 
 
 # ----------------------------------------------------------------- types ----
@@ -566,7 +569,7 @@ class EmailArchiver:
                 continue
             try:
                 original_name = attachment.FileName or f"attachment_{att_index}"
-                stem = sanitize_filename(Path(original_name).stem, max_len=60)
+                stem = sanitize_filename(Path(original_name).stem, max_len=ATTACHMENT_STEM_MAX)
                 suffix = Path(original_name).suffix.lower()
 
                 att_filename = _fit_filename_to_path(

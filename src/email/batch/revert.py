@@ -4,7 +4,7 @@ The ``revert`` verb: undo an ``apply`` -- delete its files and put each mail bac
 Only the listed files are touched, and only those inside the email folders;
 anything else is refused per file with its reason. Deleting a ``.msg`` drops
 its index row in the same step, so ``plan`` stops reporting the mail as
-archived before the next scan.
+archived before the next scan, and its filing-log row (``src/email/filed_log.py``).
 """
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ import logging
 import os
 from typing import Any
 
+from src.email import filed_log
 from src.email.archive_paths import archive_roots as _archive_roots
 from src.email.archive_paths import resolve_under_roots as _resolve_under_roots
 from src.email.archive_settings import get_mailbox_archive_folder, get_outlook_category
@@ -55,7 +56,7 @@ def _delete_files(paths: list[Any], roots: list[Any], repo: EmailRepository, res
     ``file_errors`` (the OS said no). A deleted ``.msg`` drops its index row
     in the same step, or ``plan`` would report the mail archived at a path
     that no longer exists until the next scan; a failed delete keeps its row,
-    since the file is still there.
+    since the file is still there. The filing log drops its row the same way.
     """
     for raw_path in paths:
         resolved, refusal = _resolve_under_roots(str(raw_path), roots)
@@ -72,6 +73,7 @@ def _delete_files(paths: list[Any], roots: list[Any], repo: EmailRepository, res
             continue
         if resolved.suffix.lower() == ".msg":
             result["index_rows_removed"] += repo.delete_by_path(str(resolved))
+            filed_log.forget(str(resolved))
 
 
 def revert(

@@ -97,6 +97,21 @@ CREATE TABLE IF NOT EXISTS shortlist (
     added_at REAL NOT NULL,
     UNIQUE (root_key, rel)
 );
+CREATE TABLE IF NOT EXISTS filed_mails (
+    id INTEGER PRIMARY KEY,
+    filed_at REAL NOT NULL,
+    day TEXT NOT NULL,
+    path TEXT NOT NULL,
+    path_key TEXT NOT NULL,
+    message_id TEXT NOT NULL,
+    subject TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS filed_mails_day ON filed_mails(day, filed_at);
+CREATE INDEX IF NOT EXISTS filed_mails_path ON filed_mails(path_key);
+CREATE TABLE IF NOT EXISTS filed_since (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    day TEXT NOT NULL
+);
 """
 
 # Recent documents kept; the sidebar shows fewer, so one that left the scan still leaves a full list.

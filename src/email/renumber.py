@@ -46,6 +46,8 @@ Design decisions:
 - **Only files that actually change are touched.** A OneDrive-backed folder is
   listed once and a bundle whose number does not move is not renamed, not
   re-read, and not re-indexed.
+- **The filing log follows.** A renamed ``.msg`` is listed under its new name
+  (``src/email/filed_log.py``).
 """
 from __future__ import annotations
 
@@ -56,7 +58,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from src.email import reader
+from src.email import filed_log, reader
 from src.email.archive import (
     ATTACHMENT_STEM_MAX,
     SequencePrefix,
@@ -644,6 +646,9 @@ def renumber_folder(
 
     if moves:
         _rename(normalised, moves)
+        # Before the index follows, so an index write that fails leaves the filing log right.
+        filed_log.move([(os.path.join(normalised, m.old), os.path.join(normalised, m.new))
+                        for m in moves if m.is_msg])
         result.index_rows_updated, result.index_rows_dropped = _reindex(
             moves, indexed, repo
         )

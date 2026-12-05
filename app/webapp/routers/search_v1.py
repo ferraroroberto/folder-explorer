@@ -1,4 +1,4 @@
-"""The versioned read API for other apps: ``/api/v1/search/{status,folders,emails}`` and ``/api/v1/mail/flagged``, shapes in ``docs/service-api.md``.
+"""The versioned read API for other apps: ``/api/v1/search/{status,folders,emails}`` and ``/api/v1/mail/{flagged,filed}``, shapes in ``docs/service-api.md``.
 
 Thin over the same searches the Search tab runs; ``src.search_api`` owns the
 states and the hit shapes. A caller on this PC needs no sign-in (the
@@ -10,14 +10,15 @@ from __future__ import annotations
 import logging
 import sqlite3
 from contextlib import ExitStack
+from datetime import date
 from typing import Any, Optional
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import JSONResponse
 
 from app.webapp.state import EMAILS, POOL
 from src import config, folder_search, scan_runner, search_api, store
-from src.email import indexer
+from src.email import filed_log, indexer
 from src.email.search import SORTS
 from src.email.settings import EmailPart, email_part
 from src.roots import Root, resolve_roots
@@ -30,6 +31,7 @@ router = APIRouter(prefix="/api/v1/search")
 mail_router = APIRouter(prefix="/api/v1/mail")
 
 _SORT_PATTERN = "^(" + "|".join(SORTS) + ")$"
+_DAY_PATTERN = r"^\d{4}-\d{2}-\d{2}$"
 
 
 def _answer(body: dict[str, Any]) -> JSONResponse:
@@ -148,3 +150,30 @@ def flagged(offset: int = Query(0, ge=0), limit: int = Query(MAX_LIMIT, ge=1, le
         logger.warning("⚠️ v1 flagged mail failed: %s", exc)
         return _answer(doc(search_api.ERROR, "the email index could not be read: " + str(exc), **empty))
     return _answer(doc(OK, **found))
+
+
+def _parse_day(name: str, text: str) -> date:
+    try:
+        return date.fromisoformat(text)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="%s is not a day (YYYY-MM-DD): %s" % (name, text)) from exc
+
+
+@mail_router.get("/filed")
+def filed(first_day: str = Query(..., alias="from", pattern=_DAY_PATTERN),
+          last_day: str = Query(..., alias="to", pattern=_DAY_PATTERN), offset: int = Query(0, ge=0),
+          limit: int = Query(MAX_LIMIT, ge=1, le=MAX_LIMIT)) -> JSONResponse:
+    """One page of the mails filed between two local days, both inclusive, oldest filing first.
+
+    ``since`` is the first fully recorded day. A log that cannot answer for those days is an ``error``,
+    never an empty or shorter list.
+    """
+    first, last = _parse_day("from", first_day), _parse_day("to", last_day)
+    if first > last:
+        raise HTTPException(status_code=422, detail="from is after to")
+    try:
+        found = filed_log.filed_between(first, last, offset, limit)
+    except filed_log.FiledLogError as exc:
+        logger.warning("⚠️ v1 filed mail: %s", exc)
+        return _answer(doc(search_api.ERROR, str(exc), mails=[], total=0, since=filed_log.since()))
+    return _answer(doc(OK, mails=found.mails, total=found.total, since=found.since))

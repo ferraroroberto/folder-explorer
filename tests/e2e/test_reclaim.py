@@ -48,6 +48,18 @@ def _open_reclaim(page: Page, url: str) -> None:
     expect(page.locator("#reclaimMeta")).to_contain_text("can be moved")
 
 
+def _assert_over_column(page: Page, dialog: str, *, as_wide: bool = False) -> None:
+    """The sheet's middle is the page column's, which a wide window's rail pushes off the window's own."""
+    sheet = page.locator(dialog).bounding_box()
+    column = page.locator("#paneLargest").bounding_box()
+    assert sheet and column
+    assert abs((sheet["x"] + sheet["width"] / 2) - (column["x"] + column["width"] / 2)) <= 1, (dialog, sheet, column)
+    size = page.viewport_size
+    assert size
+    if as_wide and size["width"] >= 1100:
+        assert abs(sheet["width"] - column["width"]) <= 1, (dialog, sheet, column)
+
+
 def test_matches_by_rule_and_a_confirmed_move(page: Page, app_url: str, tmp_path: Path) -> None:
     listing = _listing(tmp_path, "pc")
     asked: list[dict[str, Any]] = []
@@ -67,8 +79,9 @@ def test_matches_by_rule_and_a_confirmed_move(page: Page, app_url: str, tmp_path
     sheet = page.locator("#reclaimDialog")
     expect(sheet.locator("details")).to_have_count(len(listing["rules"]))
     surface(page, "largest.reclaim")
+    _assert_over_column(page, "#reclaimDialog", as_wide=True)
 
-    caches = sheet.locator('details[data-rule="%s"]' % rules.PYTHON_CACHES)
+    caches =sheet.locator('details[data-rule="%s"]' % rules.PYTHON_CACHES)
     caches.locator("summary").click()
     held = caches.locator("li.is-held")
     expect(held).to_contain_text(rules.IN_ONEDRIVE)
@@ -85,6 +98,7 @@ def test_matches_by_rule_and_a_confirmed_move(page: Page, app_url: str, tmp_path
     expect(confirm.locator("#reclaimConfirmText")).to_contain_text("2 items, 4.00 MB on disk")
     expect(confirm).to_contain_text("only when you empty the Recycle Bin")
     surface(page, "largest.reclaim-confirm")
+    _assert_over_column(page, "#reclaimConfirm")
     assert asked == []  # nothing is sent before the confirm
     confirm.locator("#reclaimConfirmMove").click()
     expect(page.locator("#reclaimResults")).to_contain_text(".pytest_cache not moved")

@@ -279,14 +279,6 @@ button.list-row .lr-name { font-weight: 600; }
 .chip { display: inline-block; padding: 2px var(--space-sm); border-radius: var(--radius-pill); background: var(--neutral-soft); color: var(--ink); font-size: var(--font-caption); font-weight: 600; margin-left: var(--space-xs); vertical-align: 1px; }
 
 /* ----------------------------------------------------------------- dialogs */
-/* A modal sits in the top layer, which ignores the padding the wide layout's rail puts on the body: without this a sheet centres on the window, half a rail left of the column it covers. The Settings page covers the rail, so a sheet over it stays on the window's centre. */
-@media (min-width: 1100px) and (pointer: fine) {
-  body:has(> .tabs):not(:has(.settings-page[open])) .detail-dialog {
-    left: var(--layout-rail);
-    /* A percentage here is of the whole window, so the cap takes the rail off itself: else the widest sheet (the editor's) runs past the right edge. */
-    max-width: calc(100% - var(--layout-rail) - 2 * var(--gap));
-  }
-}
 /* A list sheet is as wide as the cards behind it. */
 .detail-dialog.contents-dialog { width: min(calc(var(--layout-measure) - 2 * var(--gap)), 92vw); }
 .contents-dialog .detail-header h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

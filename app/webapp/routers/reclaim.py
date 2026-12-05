@@ -168,7 +168,7 @@ def move_to_bin(request: Request, body: dict[str, Any] = Body(...)) -> dict[str,
         except KeyError:
             path = None
         paths.append(path)
-        names.append(path.rstrip("\\/").replace("/", "\\").rpartition("\\")[2] if path else "")
+        names.append(os.path.basename(path) if path else "")
     try:
         done = move.run(items, paths, roots, onedrive_folders())
     except ScanBusy as exc:

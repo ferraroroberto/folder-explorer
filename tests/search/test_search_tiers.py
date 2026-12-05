@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import ntpath
 import random
-import statistics
 import time
 from pathlib import Path
 from typing import Iterator
@@ -96,8 +95,10 @@ def test_a_word_start_matches_and_a_root_word_matches_everything(tmp_path: Path)
 # The synthetic index: about 110,000 folders named from 20,000 invented words, and the caps it must stay inside.
 SYNTH_TOP, SYNTH_MID, SYNTH_LEAF = 20, 60, 90
 SYNTH_WORDS = 20_000
-# A full four-tier query on this PC; docs/folder-search.md gives the caps that bound it on a slower one.
+# CPU time of a full four-tier query on this PC; docs/folder-search.md gives the caps that bound it on a slower one.
 BUDGET_MS = 100
+# Runs a query's figure is the mean of: Windows counts CPU time in 15.6 ms steps, so ten give it to about 2 ms.
+BUDGET_RUNS = 10
 
 
 def _synthetic_lister(base: str) -> tuple["winfs.Lister", list[str]]:
@@ -133,16 +134,21 @@ def synthetic(tmp_path_factory: pytest.TempPathFactory) -> tuple[Root, Path, lis
     return Root("syn", "Synthetic", base, "local"), index_path, words
 
 
-def _median_ms(root: Root, index_path: Path, query: str) -> tuple[float, dict]:
-    """The median of three runs, each on a freshly opened index so its vocabulary is read every time."""
-    times, result = [], {}
-    for _ in range(3):
+def _cpu_ms(root: Root, index_path: Path, query: str) -> tuple[float, dict]:
+    """A query's mean CPU milliseconds, each run on a freshly opened index so its vocabulary is read every time.
+
+    CPU time, not wall time: on a busy PC a query waits for a core, which says
+    nothing about the query. The search runs on this thread alone and never
+    sleeps, so its thread's CPU time is the work it does.
+    """
+    spent, result = 0.0, {}
+    for _ in range(BUDGET_RUNS):
         ix = Index(open_index(index_path))
-        start = time.perf_counter()
+        start = time.thread_time()
         result = search([(root, ix)], query, prune=True, skip=0)
-        times.append((time.perf_counter() - start) * 1000)
+        spent += time.thread_time() - start
         ix.conn.close()
-    return statistics.median(times), result
+    return spent * 1000 / BUDGET_RUNS, result
 
 
 def test_every_tier_stays_inside_its_budget_on_a_large_index(synthetic: tuple[Root, Path, list[str]]) -> None:
@@ -159,7 +165,7 @@ def test_every_tier_stays_inside_its_budget_on_a_large_index(synthetic: tuple[Ro
         "closest": "xyxyxy wvwvwv",
     }
     for want, query in queries.items():
-        ms, result = _median_ms(root, index_path, query)
+        ms, result = _cpu_ms(root, index_path, query)
         assert result["results"], query
         assert result["results"][0]["tier"] == want, (query, result["results"][0])
-        assert ms < BUDGET_MS, "%s query %r took %.0f ms" % (want, query, ms)
+        assert ms < BUDGET_MS, "%s query %r took %.0f ms of CPU" % (want, query, ms)

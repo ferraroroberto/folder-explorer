@@ -370,6 +370,14 @@ safe_calls = ["data_dir", "index_dir", "state_path", "runtime_data_dir"]
 test_budget = 117
 junit_xml   = ".pytest_cache/e2e-junit.xml"
 
+# [ci.nightly] -- this repo is not on the Mac nightly: skip_reason keeps the nightly and
+# /issue-finish's pre-merge Mac check off. /issue-finish's load run still reads e2e, and leaves
+# those tests out: under its CPU burn the disposable app does not boot in time. The gate runs them.
+# Schema: project-scaffolding docs/mac-runner.md.
+[ci.nightly]
+skip_reason = "a Windows app: its tests are not set up for the Mac run"
+e2e         = ["tests/e2e"]
+
 # [usage_track_ratchet] -- every web control carries a constant data-track id and
 # every <dialog> a data-track-view; usage-log-wired holds the app to its usage log.
 [usage_track_ratchet]

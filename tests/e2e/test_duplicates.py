@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+import pytest
 from playwright.sync_api import Page, Route, expect
 
 from src.duplicates import groups
@@ -104,6 +105,7 @@ def test_keeping_one_copy_asks_first_and_names_both_sides(page: Page, app_url: s
     assert errors == []
 
 
+@pytest.mark.desktop_only  # no geometry and no engine branch
 def test_a_device_that_cannot_move_is_told_why_and_offered_nothing(page: Page, app_url: str) -> None:
     why = "To move from this device, add a passkey for it in Settings, under Remote access"
     page.route("**/api/duplicates", lambda route: _json(route, listing("off", why)))
@@ -122,12 +124,14 @@ def test_the_scans_card_shows_a_runs_progress(page: Page, app_url: str) -> None:
     expect(shown.locator("#dupesProgress")).to_contain_text("Reading matching files in full: 3.00 GB of 12.0 GB")
     expect(shown.locator("#findDupes")).to_be_disabled()
     surface(page, "scans.duplicates")
+    assert_layout_clean(page, allow=FOOT_UNDER_SCROLLED_ROWS)
     # The process died: its row still says running, and the card goes by the state derived from the free lock.
     answer[0] = card(state="interrupted", reason="the run stopped before it finished", running=False, attention=True)
     expect(shown.locator("#dupesCardNote")).to_have_text("Last run: the run stopped before it finished.")
     expect(shown.locator("#findDupes")).to_be_enabled()
 
 
+@pytest.mark.desktop_only  # no geometry and no engine branch
 def test_find_duplicates_runs_its_own_process_and_reports(page: Page, app_url: str) -> None:
     page.goto(app_url + "/")
     page.locator('.tab[data-tab="scans"]').click()

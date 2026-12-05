@@ -22,7 +22,7 @@ The checklist of everything a person can see and do in folder-explorer: every ta
 | Narrow or mid window | a mouse below 1100px, or a touch device wider than 520px | an inline tab bar | a sheet over the tab |
 | Wide | 1100px and up with a mouse | a left rail | a pane beside the list (Search) or the tree (Explore) |
 
-Search and Explore span the window on a wide desktop; Largest, Types and Scans keep a single column.
+Search and Explore span the window on a wide desktop; Largest, Types and Scans keep a single column. On a wide desktop a sheet is centred in the space right of the rail, over the column behind it; a sheet over Settings, which covers the rail, is centred in the window.
 
 **Input modes.** A mouse gets the keyboard hints (the `/` badge, the keys line under the results, the keyboard button) and a double-click on an Explore row. A touch screen has none of those: a tap opens a Markdown or HTML row, and everything else is in the row's kebab. Dropping a Markdown or HTML file on the window opens it on every device that can drag.
 

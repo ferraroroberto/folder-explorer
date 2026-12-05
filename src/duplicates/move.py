@@ -16,6 +16,7 @@ from typing import Iterator, Optional
 
 from src import winfs
 from src.duplicates import check, groups, hasher, repository, stage
+from src.duplicates.candidates import path_key
 from src.reclaim import move as reclaim_move
 from src.reclaim import rules, verify
 from src.roots import Root
@@ -37,8 +38,7 @@ class Ref:
 
 
 def _key(path: str) -> str:
-    """The path as the hash store spells it."""
-    return "\\".join(rules.split(path)).casefold()
+    return path_key(rules.split(path))
 
 
 def run(keep_path: Optional[str], others: list[Ref], paths: list[Optional[str]], roots: list[Root],

@@ -18,6 +18,11 @@ from src.reclaim import find, rules
 from src.roots import Root
 
 
+def path_key(parts: list[str] | tuple[str, ...]) -> str:
+    """How one file is named in the hash store and compared by path: its names from the drive down, case-folded."""
+    return "\\".join(parts).casefold()
+
+
 @dataclass(frozen=True)
 class Candidate:
     """One indexed file another file has the exact size of."""
@@ -32,7 +37,7 @@ class Candidate:
 
     @property
     def key(self) -> str:
-        return "\\".join(self.parts).casefold()
+        return path_key(self.parts)
 
 
 def excluded_by_name(parts: list[str], protected: list[list[str]]) -> bool:

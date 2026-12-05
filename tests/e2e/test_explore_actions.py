@@ -86,6 +86,14 @@ def test_hidden_items_switch_and_opening_items_on_and_off_the_pc(page: Page, app
     expect(menu.locator(".row-menu-label")).to_have_text(["Copy path"])
 
 
+def _invented_roots(route: Route) -> None:
+    """The roots under invented paths: the menu prints the full path, and a capture must not show this machine's."""
+    body = route.fetch().json()
+    for root in body["roots"]:
+        root["path"] = "X:\\Invented\\" + root["name"]
+    route.fulfill(status=200, content_type="application/json", body=json.dumps(body))
+
+
 def test_a_largest_row_menu_copies_the_path_and_opens_only_on_the_pc(page: Page, app_url: str) -> None:
     asked: list[dict[str, Any]] = []
 
@@ -94,6 +102,7 @@ def test_a_largest_row_menu_copies_the_path_and_opens_only_on_the_pc(page: Page,
         route.fulfill(status=200, content_type="application/json", body='{"status": "opened"}')
 
     page.route("**/api/open", fake_open)
+    page.route("**/api/roots", _invented_roots)
     # No clipboard API, so the copy takes its fallback; what the fallback selected is what gets recorded.
     page.add_init_script("""
         Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
@@ -102,9 +111,8 @@ def test_a_largest_row_menu_copies_the_path_and_opens_only_on_the_pc(page: Page,
     page.goto(app_url + "/")
     page.locator('.tab[data-tab="largest"]').click()
     entry = page.locator("#topList .row-item", has_text="river-01.mp4")
-    title = entry.locator(".list-row").get_attribute("title") or ""
-    full_path = title.split("\n")[0]
-    assert full_path.endswith("\\drone-footage\\river-01.mp4")
+    full_path = "X:\\Invented\\Cloud drive\\Videos\\drone-footage\\river-01.mp4"
+    expect(entry.locator(".list-row")).to_have_attribute("title", re.compile("^" + re.escape(full_path) + "\n"))
     expect(entry.locator(".row-mark")).to_have_count(0)
 
     menu = page.locator(".row-menu")

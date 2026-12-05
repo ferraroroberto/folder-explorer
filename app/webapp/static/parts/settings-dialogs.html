@@ -206,6 +206,12 @@
           <span class="settings-row-value" id="valRemote"></span>
           <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
         </button>
+        <button type="button" class="settings-row" aria-haspopup="dialog" data-open="passkeys" data-track="open-setting-passkeys">
+          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-shield-check"></use></svg>
+          <span class="settings-row-label">Passkeys</span>
+          <span class="settings-row-value" id="valPasskeys"></span>
+          <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+        </button>
       </section>
       <h3 class="settings-group-label" id="groupDataStructure">Data structure</h3>
       <section class="card settings-group" id="dataStructure" aria-labelledby="groupDataStructure" data-surface="settings.data-structure"></section>
@@ -455,6 +461,16 @@
         </label>
       </section>
       <p class="settings-footnote" id="remoteNote"></p>
+    </div>
+
+    <div data-setting="passkeys" data-title="Passkeys" data-surface="settings.passkeys" hidden>
+      <p class="row-note setting-intro">Another device answers a passkey, such as Face ID, each time it moves something to the Recycle Bin. This PC never needs one.</p>
+      <section class="card settings-group" id="passkeyDevices" hidden></section>
+      <div class="passkey-actions">
+        <button type="button" class="button-tint" id="passkeyWindow" data-track="passkey-window" hidden>Allow a new device for 5 minutes</button>
+        <button type="button" class="button-tint" id="passkeyAdd" data-track="passkey-add" hidden>Add a passkey for this device</button>
+      </div>
+      <p class="settings-footnote" id="passkeyNote" role="status" aria-live="polite"></p>
     </div>
     </div>
     <div class="detail-actions"><button type="button" class="button-primary detail-save-btn" data-close data-track="setting-done">Done</button></div>

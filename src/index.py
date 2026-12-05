@@ -529,6 +529,41 @@ class Index:
         return {"types": out, "count": len(rows), "whole": whole}
 
 
+class ManyNames:
+    """The ids :meth:`Index.find_by_names` would give, for very many items at once: each folder's names are read once.
+
+    One folder can hold very many of the items asked for, and a lookup by name reads all of it each time.
+    Ids are as first read: one removed since is still answered, so the caller asks whether its row is there.
+    """
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self.conn = conn
+        self._folders: dict[int, dict[str, int]] = {}
+        self._files: dict[int, dict[str, int]] = {}
+
+    def _held(self, cache: dict[int, dict[str, int]], sql: str, fid: int) -> dict[str, int]:
+        if fid not in cache:
+            cache[fid] = {str(row[1]).casefold(): int(row[0]) for row in self.conn.execute(sql, (fid,))}
+        return cache[fid]
+
+    def folder(self, names: list[str]) -> Optional[int]:
+        """The id of the folder ``names`` leads to from the root, any case; None when there is none."""
+        current: Optional[int] = 0
+        for name in names:
+            current = self._held(self._folders, "SELECT id, name FROM folders WHERE parent = ?", current).get(name.casefold())
+            if current is None:
+                return None
+        return current
+
+    def file(self, names: list[str]) -> tuple[Optional[int], Optional[int]]:
+        """``(folder id, file id)`` of the file ``names`` spells; each None when the index doesn't have it."""
+        above, name = names[:-1], names[-1]
+        folder = self.folder(above)
+        if folder is None:
+            return None, None
+        return folder, self._held(self._files, "SELECT rowid, name FROM files WHERE folder_id = ?", folder).get(name.casefold())
+
+
 class IndexPool:
     """One open :class:`Index` per index file, shared by every request.
 

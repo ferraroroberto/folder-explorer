@@ -526,6 +526,7 @@ surfaces:
     holds:
       - the header and the toolbar
       - a Cleanup shortlist row with its count and size
+      - a Reclaimable row
       - Top 10 files for the selected folder, each with its rank, path, share, size and a bookmark
       - Top percentile with a Top 1% / 5% / 10% switch, the share of the space they hold and where they are
     does:
@@ -537,6 +538,8 @@ surfaces:
         via: toolbar
       - to: largest.shortlist
         via: Cleanup shortlist
+      - to: largest.reclaim
+        via: Reclaimable
       - to: largest.empty
         via: no scan
       - to: settings.sheet
@@ -571,6 +574,45 @@ surfaces:
     links:
       - to: explore.tab
         via: Show in Explore
+
+  - id: largest.reclaim
+    area: largest
+    title: Reclaimable
+    root: data-surface
+    reach:
+      - the Reclaimable row on Largest
+    holds:
+      - the size on disk that can be moved and how many items, across every scanned drive
+      - "one disclosure per rule with matches, with its count and size on disk: Python caches, node_modules, pip and npm caches, build and dist, Temp files and crash dumps, Old installers and archives in Downloads, Older Playwright browsers, Recycle Bin, Model files held twice"
+      - inside a rule, why it is safe, then its matches heaviest first, each with its folder and size on disk
+      - a move button on each match that can move, and Move all on rules that move together
+      - "*A moved item stays in the Recycle Bin, where it can be restored. Space is freed only when you empty the Recycle Bin.*"
+    does:
+      - a move button or Move all asks first; the totals everywhere follow the move, with no rescan
+    states:
+      - "*Looking through the scan indexes…* while it loads, *Moving N items…* and *Updating the totals…* during a move"
+      - "*Nothing to reclaim in the latest scans.*, *Nothing here can be moved.* or *No scan has finished yet.*"
+      - an online-only or OneDrive match stays listed with the reason and no button
+      - Recycle Bin and Model files held twice only report a size
+      - what did not move, or is not confirmed, is listed above the rules with the reason
+      - on a device that cannot move, a line says why and no move button shows
+      - "*The N heaviest are listed* when a rule's list is cut"
+    why: a move is only ever to the Recycle Bin, and each is checked again on disk first
+    links:
+      - to: largest.reclaim-confirm
+        via: a move button or Move all
+
+  - id: largest.reclaim-confirm
+    area: largest
+    title: Move to Recycle Bin confirm
+    root: data-surface
+    reach:
+      - a move button or Move all in Reclaimable
+    holds:
+      - how many items and their size on disk, the first names with their folders, and that space is freed only when the bin is emptied
+    does:
+      - Move to Recycle Bin moves them; on another device it asks for the passkey first
+      - × or a tap outside backs out and changes nothing
 
   - id: types.tab
     area: types
@@ -797,6 +839,7 @@ surfaces:
       - Discard in the editor (*Discard your changes?*)
       - Overwrite theirs… on the conflict screen (*Overwrite the copy on disk?*)
       - "Remove in a folder list's row menu in Settings (*Remove this folder?*, with the folder's path and *Only the list changes: the folder and everything in it stay on disk.*)"
+      - Remove beside a device in Passkeys (*Remove this passkey?*)
     holds:
       - one question, its choices and ×
     does:
@@ -1075,9 +1118,12 @@ surfaces:
     root: data-surface
     holds:
       - Remote access, showing On or Off
+      - Passkeys, showing None or the number of devices
     links:
       - to: settings.remote
         via: Remote access
+      - to: settings.passkeys
+        via: Passkeys
 
   - id: settings.data-structure
     area: settings
@@ -1284,6 +1330,25 @@ surfaces:
       - Settings, Remote access
     holds:
       - a Remote access switch and a note on the address and sign-in it opens
+
+  - id: settings.passkeys
+    area: settings
+    title: Passkeys
+    root: data-surface
+    reach:
+      - Settings, Passkeys
+    holds:
+      - what a passkey is needed for, one row per enrolled device with when it was added or last used, and a note
+      - on the PC, Allow a new device for 5 minutes and Remove beside each device
+      - on another device while that window is open, Add a passkey for this device
+    does:
+      - adding asks the device for Face ID, a fingerprint or its PIN
+      - Remove asks first
+    states:
+      - on another device with the window closed, a note says to open it on the PC; with no certificate or HTTPS, a note says what is missing
+    links:
+      - to: doc.confirm
+        via: Remove
 
   - id: settings.folder-menu
     area: settings

@@ -259,6 +259,12 @@
               <span class="action-row-meta" data-shortlist-meta></span>
             </button>
           </li>
+          <li class="action-row shortlist-row">
+            <button type="button" class="action-row-main" id="reclaimOpen" data-track="largest-reclaimable">
+              <span class="action-row-title"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"></use></svg>Reclaimable</span>
+              <span class="action-row-meta">Caches and temp data on every drive</span>
+            </button>
+          </li>
         </ul>
       </div>
       <div class="card">
@@ -572,6 +578,41 @@
     <p class="contents-note" id="shortlistMeta"></p>
     <ul class="rows shortlist-rows" id="shortlistList"></ul>
     <p class="contents-note">Marking a file only lists it here. Nothing is moved or deleted.</p>
+  </div>
+</dialog>
+
+<dialog class="detail-dialog contents-dialog" id="reclaimDialog" data-surface="largest.reclaim" data-track-view="reclaim-sheet" aria-labelledby="reclaimTitle">
+  <div class="detail-card">
+    <div class="detail-header">
+      <h2 tabindex="-1" id="reclaimTitle">Reclaimable</h2>
+      <button type="button" class="icon-button detail-close" aria-label="Close" data-track="reclaim-close" data-close>
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <p class="contents-note" id="reclaimMeta" role="status" aria-live="polite"></p>
+    <p class="contents-note" id="reclaimHow"></p>
+    <ul class="reclaim-results" id="reclaimResults" hidden></ul>
+    <div id="reclaimRules"></div>
+    <p class="contents-note">A moved item stays in the Recycle Bin, where it can be restored. Space is freed only when you empty the Recycle Bin.</p>
+  </div>
+</dialog>
+
+<dialog class="detail-dialog" id="reclaimConfirm" data-surface="largest.reclaim-confirm" data-track-view="reclaim-confirm-sheet" aria-labelledby="reclaimConfirmTitle">
+  <div class="detail-card">
+    <div class="detail-header">
+      <h2 tabindex="-1" id="reclaimConfirmTitle">Move to Recycle Bin?</h2>
+      <button type="button" class="icon-button detail-close" aria-label="Close" data-track="reclaim-confirm-close" data-close>
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="prose">
+      <p id="reclaimConfirmText"></p>
+      <ul class="reclaim-confirm-list" id="reclaimConfirmList"></ul>
+      <p>Space is freed only when you empty the Recycle Bin.</p>
+    </div>
+    <div class="detail-actions">
+      <button type="button" class="button-primary detail-save-btn" id="reclaimConfirmMove" data-track="reclaim-confirm-move">Move to Recycle Bin</button>
+    </div>
   </div>
 </dialog>
 

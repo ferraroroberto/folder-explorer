@@ -47,7 +47,7 @@ Folder search looks each word up in `folder_words` by key (the words starting wi
 
 `hidden` is 0 for a visible item, 1 for one with the hidden or system attribute (both come with the listing, so nothing extra is read), and 2 for anything inside a hidden folder. Explore leaves out every nonzero row unless its Hidden items switch is on. The totals count every row either way. An index from before the column lists everything, and Explore says a rescan would tell hidden items apart.
 
-The index is built as `<name>.part` and renamed into place only when the walk finishes. `state.sqlite3` records each scan (root, trigger, live counters while it runs, status, index file); a root's current index is its newest scan that finished `ok`. A failed or interrupted scan leaves the previous index in place, and the page flags the root. Replaced index files are deleted once no reader has them open.
+The index is built as `<name>.part` and renamed into place only when the walk finishes. `state.sqlite3` records each scan (root, trigger, live counters while it runs, status, index file); a root's current index is its newest scan that finished `ok`. A failed or interrupted scan leaves the previous index in place, and the page flags the root. Replaced index files are deleted once no reader has them open. A Reclaimable move is the one other thing that changes a root's current index: it points the same scan at a corrected copy ([reclaim.md](reclaim.md#totals-after-a-move)).
 
 ## The email stage
 

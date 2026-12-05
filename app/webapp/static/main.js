@@ -7,6 +7,7 @@ import { initExplore, loadExplore, resetExplore, selectFolder, setMode, setShowH
 import { loadLargest } from './largest.js';
 import { loadTypes, typeOptions } from './types.js';
 import { initShortlist } from './shortlist.js';
+import { initReclaim } from './reclaim/reclaim.js';
 import { loadRoots, renderRoots, scansStatus } from './scans.js';
 import { initEmailScans, loadEmailScans } from './email-scans.js';
 import { initSettings, openSettings } from './settings.js';
@@ -364,6 +365,8 @@ async function boot() {
   initSearch({ nav, showInExplore: (root, folder) => showInExplore(nav, root, folder) });
   initExplore({ onSelect: onFolderSelected });
   initShortlist({ showInExplore: (root, folder) => showInExplore(nav, root, folder) });
+  // A move corrects the indexes in place (same scan), so the views reload from the top rather than waiting for a new scan.
+  initReclaim({ onMoved: async () => { await loadRoots(); await resetRoot(); updateHeads(); } });
   initEmailScans();
   initArchive();
   initDrop({ open: openIndexed, show: openDropped, ownWindow: true });

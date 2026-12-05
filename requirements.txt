@@ -8,3 +8,7 @@ mdit-py-plugins>=0.4
 pygments>=2.17
 # Folder search's similar and closest tiers (src/search_tiers.py); the email part's suggester uses it too.
 rapidfuzz>=3.0
+# Reclaimable: the passkey another device proves itself with (src/reclaim/passkey.py), and the shell call that
+# moves to the Recycle Bin (src/reclaim/recycle.py).
+webauthn>=3.0
+pywin32>=306; sys_platform == "win32"

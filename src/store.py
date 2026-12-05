@@ -5,7 +5,8 @@ while it runs, and the totals and index file once it finishes. Each finished
 scan writes its own index file (``index/<root>-<scan id>.sqlite3``); the
 root's current index is the newest scan that finished ``ok``. A failed or
 interrupted scan therefore never replaces a good index, and a browser
-reading the previous index is never pulled out from under.
+reading the previous index is never pulled out from under. A Reclaimable move
+points the same scan at a corrected copy (:func:`replace_index`).
 """
 
 from __future__ import annotations
@@ -216,6 +217,17 @@ def finish_scan(scan_id: int, status: str, counters: dict[str, int], index_file:
             + ", ".join(c + " = ?" for c in _COUNTERS) + " WHERE id = ?",
             [status, time.time(), index_file, message] + [int(counters.get(c, 0)) for c in _COUNTERS] + [scan_id],
         )
+
+
+def replace_index(scan_id: int, index_file: str, gone: dict[str, int]) -> None:
+    """Point a finished scan at its corrected index and take what left it off the scan's totals.
+
+    The scan's id and times stay: no scan ran, so the schedule and "Scanned ... ago" are unchanged.
+    """
+    columns = [c for c in _COUNTERS if c in gone]
+    with connect() as conn:
+        conn.execute("UPDATE scans SET index_file = ?, " + ", ".join(c + " = MAX(" + c + " - ?, 0)" for c in columns) + " WHERE id = ?",
+                     [index_file] + [int(gone[c]) for c in columns] + [scan_id])
 
 
 def settle_interrupted() -> int:

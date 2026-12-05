@@ -1,8 +1,9 @@
 """The FastAPI app: the browse, search, scan and settings API, sign-in, and the static PWA.
 
-It is not read-only: it saves documents and files mail. What it may read,
-write and open on disk, and the one module allowed to do each, is set by the
-hard rules in ``CLAUDE.md``, which are the single statement of that surface.
+It is not read-only: it saves documents, files mail and moves Reclaimable's
+matches to the Recycle Bin. What it may read, write and open on disk, and the
+one module allowed to do each, is set by the hard rules in ``CLAUDE.md``, which
+are the single statement of that surface.
 Start it with ``python -m app.webapp`` (which picks the bind from the
 ``remote_access`` setting) or from the tray.
 """
@@ -32,6 +33,7 @@ from app.webapp.routers import (
     docs,
     emails,
     explorer_v1,
+    reclaim,
     scans,
     search,
     search_v1,
@@ -116,6 +118,7 @@ def create_app() -> FastAPI:
     app.include_router(emails.router)
     app.include_router(archive.router)
     app.include_router(shortlist.router)
+    app.include_router(reclaim.router)
     app.include_router(data_structure.router)
     # Local-only view/tap log, under the same sign-in rule as every other route.
     app.include_router(usage_router(store.data_dir() / store.USAGE_DB))

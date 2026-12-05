@@ -6,7 +6,8 @@ only to keep it true about files they just changed: filing a mail records the
 row of the ``.msg`` it saved (``record_filed``, from the live mail's own facts,
 so no file is opened), ``revert`` drops the row of a ``.msg`` it deleted, and
 ``renumber`` points a row at the name it gave the file. The stage stays the
-one reader of a ``.msg`` and completes a filed row on its next run.
+one reader of a ``.msg`` and completes a filed row on its next run. When a mail
+was filed is not kept here but in ``src/email/filed_log.py``.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Optional, TypeVar
 
+from src.email import filed_log
 from src.email.archive_settings import index_path
 from src.email.query import FTS_BM25
 from src.email.schema import open_writer
@@ -84,11 +86,13 @@ def _build_fts_query(text: str) -> str:
 
 
 def record_filed_mail(repo: EmailRepository, mail: Any, email_path: str) -> bool:
-    """Put the ``.msg`` just saved from ``mail`` in the index, so it reads as archived at once; False when that failed.
+    """Log the filing of the ``.msg`` just saved from ``mail`` and index it, so it reads as archived at once.
 
-    Filing has already succeeded by now, so a failure here is logged and reported, never raised: the
-    email stage would index the file on its next run.
+    False when no index row was written. Filing has already succeeded by now, so a failure here is logged
+    and reported, never raised: the email stage would index the file on its next run.
     """
+    # Before the Message-ID check: the filing log lists a mail that carries none.
+    filed_log.record(email_path, mail.message_id, mail.subject)
     if not mail.message_id:
         logger.info("ℹ️ archive: %s has no Message-ID, so no index row was written", os.path.basename(email_path))
         return False

@@ -5,7 +5,7 @@ Before the reply-prefix rule required its colon, "Recibo de pago" was filed as
 ``cibo de pago``. ``email subjects`` lists those files; this verb renames them
 to the full subject (``subject_audit`` decides which, reading each mail's
 subject through the one reader under the email stage's budget and lock), keeps
-the date and sequence prefix, and follows the rename in the index.
+the date and sequence prefix, and follows the rename in the index and the filing log.
 
 - **Dry run by default.** ``apply=False`` reports the renames and touches nothing.
 - **Nothing is overwritten.** A name already taken is a clash: that file is left
@@ -32,7 +32,7 @@ from typing import Any, Callable, Optional
 
 from src import store
 from src.atomic_write import atomic_write_text
-from src.email import indexer, subject_audit
+from src.email import filed_log, indexer, subject_audit
 from src.email.archive_paths import archive_roots as _archive_roots
 from src.email.archive_paths import resolve_under_roots
 from src.email.batch.common import header
@@ -60,7 +60,7 @@ def _inside(roots: list[Path], *paths: str) -> bool:
 
 
 def _move(repo: EmailRepository, roots: list[Path], old: str, new: str) -> tuple[str, int]:
-    """Rename ``old`` to ``new`` and point the index row at it; returns ``(outcome, rows updated)``."""
+    """Rename ``old`` to ``new`` and point the index row and the filing log at it; returns ``(outcome, rows updated)``."""
     if not _inside(roots, old, new):
         return OUTCOME_OUTSIDE_ROOTS, 0
     if not os.path.lexists(old):
@@ -74,6 +74,7 @@ def _move(repo: EmailRepository, roots: list[Path], old: str, new: str) -> tuple
     except OSError as exc:
         logger.warning("⚠️ fix-cut-names: %s not renamed: %s", os.path.basename(old), exc)
         return OUTCOME_FAILED, 0
+    filed_log.move([(old, new)])
     # Nothing was on disk at `new`, so a row there is stale; `file_path` is UNIQUE and would refuse the update.
     try:
         repo.delete_by_path(new)

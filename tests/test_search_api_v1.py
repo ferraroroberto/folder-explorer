@@ -1,9 +1,10 @@
-"""The versioned search API another app calls: its states, shapes, scoping and sign-in, on an invented tree and mailbox."""
+"""The versioned read API another app calls: its states, shapes, scoping and sign-in, on an invented tree and mailbox."""
 
 from __future__ import annotations
 
 import sqlite3
 import time
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -12,8 +13,8 @@ from fastapi.testclient import TestClient
 from app.webapp.routers import search_v1
 from app.webapp.server import app
 from app.webapp.state import EMAILS
-from src import scan_runner, search_api
-from src.email import indexer
+from src import scan_runner, search_api, store
+from src.email import filed_log, indexer
 from src.email.query import compile_query
 from tests.conftest import write_config
 from tests.email_fixture import build_email_index
@@ -241,3 +242,65 @@ def test_an_unreadable_index_is_an_error_for_flagged_mail(drive: Path, monkeypat
 def test_flagged_mail_needs_the_token_off_this_pc(drive: Path) -> None:
     with TestClient(app, client=REMOTE) as c:
         assert c.get("/api/v1/mail/flagged").status_code == 401
+
+
+TODAY = date.today().isoformat()
+TOMORROW = (date.today() + timedelta(days=1)).isoformat()
+
+
+def _filed(c: TestClient, first: str = TODAY, last: str = TODAY, **params: object):
+    return c.get("/api/v1/mail/filed", params={"from": first, "to": last, **params})
+
+
+def test_filed_mail_answers_in_the_documented_shape(isolated: Path) -> None:
+    with TestClient(app, client=LOCAL) as c:
+        saved = str(isolated / "Mail" / "001 - Q4 budget draft.msg")
+        filed_log.record(saved, "q4@example.invalid", "Q4 budget draft")
+        res = _filed(c)
+    body = res.json()
+    assert res.status_code == 200 and set(body) == STATE_KEYS | {"mails", "total", "since"}
+    assert (body["schema_version"], body["state"], body["total"], body["since"]) == (1, "ok", 1, TOMORROW)
+    mail = body["mails"][0]
+    assert datetime.fromisoformat(mail.pop("filed_at")).utcoffset() is not None
+    assert mail == {"path": saved, "filename": "001 - Q4 budget draft.msg", "folder": str(isolated / "Mail"),
+                    "message_id": "q4@example.invalid", "subject": "Q4 budget draft"}
+
+
+def test_a_day_with_nothing_filed_is_ok_and_since_is_the_day_after_the_log_starts(isolated: Path) -> None:
+    with TestClient(app, client=LOCAL) as c:
+        res = _filed(c, "2020-01-01", "2020-01-01")
+        assert res.status_code == 200
+        assert res.json() == {"schema_version": 1, "state": "ok", "reason": None, "mails": [], "total": 0,
+                              "since": TOMORROW}
+        assert _filed(c, "0001-01-01", "9999-12-31").json()["state"] == "ok"
+
+
+@pytest.mark.parametrize("params", [
+    {}, {"from": TODAY}, {"to": TODAY}, {"from": "yesterday", "to": TODAY}, {"from": "2026-02-30", "to": TODAY},
+    {"from": "20260101", "to": TODAY}, {"from": "2026-03-02", "to": "2026-03-01"},
+    {"from": TODAY, "to": TODAY, "limit": 0}, {"from": TODAY, "to": TODAY, "limit": 201},
+    {"from": TODAY, "to": TODAY, "offset": -1},
+])
+def test_a_missing_or_impossible_window_of_filed_mail_is_422(isolated: Path, params: dict) -> None:
+    with TestClient(app, client=LOCAL) as c:
+        assert c.get("/api/v1/mail/filed", params=params).status_code == 422
+
+
+def test_unreadable_filing_records_are_an_error_never_an_empty_list(
+        isolated: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def broken() -> None:
+        raise sqlite3.DatabaseError("file is not a database")
+
+    with TestClient(app, client=LOCAL) as c:
+        monkeypatch.setattr(store, "connect", broken)
+        res = _filed(c)
+    body = res.json()
+    assert res.status_code == 500 and body["state"] == "error" and "not a database" in body["reason"]
+    assert body["mails"] == [] and body["total"] == 0 and body["since"] is None
+
+
+def test_filed_mail_needs_no_sign_in_on_this_pc_and_the_token_elsewhere(isolated: Path) -> None:
+    with TestClient(app, client=LOCAL) as c:
+        assert _filed(c).status_code == 200
+    with TestClient(app, client=REMOTE) as c:
+        assert _filed(c).status_code == 401

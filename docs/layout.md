@@ -31,7 +31,7 @@ folder-explorer/
 │       ├── serve.py            # vendored HTTP/2 launch module (hypercorn, uvicorn fallback)
 │       ├── routers/            # browse (tree, folder, top, percentile, types, summary), docs (the document viewer), search, emails, scans, settings,
 │       │                       #   archive (the Archive sheet and the macro's hand-off), search_v1 (the
-│       │                       #   versioned search and flagged-mail API other apps call, docs/service-api.md), archive_v1 (the archive
+│       │                       #   versioned search, flagged-mail and filed-mail API other apps call, docs/service-api.md), archive_v1 (the archive
 │       │                       #   verbs over HTTP, each run as the CLI's child), explorer_v1 (the front File Explorer folder, for a caller on this PC), shortlist (the cleanup shortlist: files marked in Largest, in state.sqlite3), data_structure (Settings > Data structure's GET /api/schema)
 │       └── static/             # the PWA: index.html, one ES module per view, app.css, tokens.css, icons;
 │                           #   state.js also holds the page's view of the feature blocks (`isOn`, and `data-features-off` on `<html>`, which app.css reads to hide a block's `[data-feature]` parts);
@@ -81,7 +81,8 @@ folder-explorer/
 │   │   │                       #   match, docs/email-search.md), sanitize, body, schema (emails.sqlite3), manifest, stage, indexer (lock + history),
 │   │   │                       #   and the archive: naming, archive (the .msg writer), archive_paths
 │   │   │                       #   (the email-folder guard), archive_settings, mailboxes, repository,
-│   │   │                       #   suggester, renumber, archive_sheet (the Archive sheet's suggest and file)
+│   │   │                       #   suggester, renumber, archive_sheet (the Archive sheet's suggest and file),
+│   │   │                       #   filed_log (which mails were filed on which day, in state.sqlite3)
 │   │   ├── subject_audit.py    # `email subjects`: the read-only dry run for names cut by the old reply-prefix rule (`fix-cut-names` renames from it)
 │   │   ├── batch/              # the archive verbs: verbs (plan, apply, mailboxes, renumber), fix_cut_names, revert,
 │   │   │                       #   dismiss, draft, send, find, sync, move, common (the envelope)

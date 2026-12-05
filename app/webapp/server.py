@@ -41,6 +41,7 @@ from app.webapp.routers import (
 from app.webapp.state import EMAILS, POOL, REQUEST_STATS, refresh_pool
 from src import config, scan_runner, store
 from src.compression import StreamSafeGZipMiddleware
+from src.email import filed_log
 from src.js_bundle import BUNDLE_DIR, JsBundleHost
 from src.request_timing import RequestTimingMiddleware
 from src.roots import resolve_roots
@@ -84,6 +85,7 @@ class CachingStaticFiles(StaticFiles):
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     scan_runner.settle_if_idle()
+    filed_log.start()
     refresh_pool(resolve_roots(config.load()["roots"]))
     scheduler = scan_runner.Scheduler()
     scheduler.start()

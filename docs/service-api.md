@@ -1,12 +1,12 @@
 # Service API (v1)
 
-folder-explorer is the fleet's one folder and email search and its one archive. Another app on this PC calls it over HTTP instead of keeping its own index or spawning its CLI. Search comes first, then the flagged-mail list and the front File Explorer folder; the archive verbs follow, under [Archive](#archive). The contract below is version 1: a field is only ever added to it, never renamed or removed, while `schema_version` stays 1. `src/search_api.py` owns the states and hit shapes; `tests/test_search_api_v1.py` pins them, flagged mail included.
+folder-explorer is the fleet's one folder and email search and its one archive. Another app on this PC calls it over HTTP instead of keeping its own index or spawning its CLI. Search comes first, then the flagged-mail and filed-mail lists and the front File Explorer folder; the archive verbs follow, under [Archive](#archive). The contract below is version 1: a field is only ever added to it, never renamed or removed, while `schema_version` stays 1. `src/search_api.py` owns the states and hit shapes; `tests/test_search_api_v1.py` pins them, flagged and filed mail included.
 
 ## Calling it
 
 - Base: `http(s)://127.0.0.1:8453` (HTTPS when remote access is on; the certificate names the tailnet host, so a loopback caller skips verification or calls the tailnet name).
 - A caller on this PC (loopback, or this PC's own tailnet or LAN address) needs no sign-in, as long as its request names this PC: an address, `localhost`, the computer's name or the certificate's name. A request over loopback that names any other host signs in like another device. Any other device sends `Authorization: Bearer <token>` from `/api/login`, like the page.
-- The search routes are reads: none writes the index, the email database or a user file. The archive routes write, and answer a caller on this PC only.
+- The search and mail routes are reads: none writes the index, the email database or a user file. The archive routes write, and answer a caller on this PC only.
 - folder-explorer down shows as a failed request (connection refused, timeout). A search answer always says which case it is through `state`; an empty list with `state: "ok"` really is "no match".
 
 ## The search envelope
@@ -147,6 +147,42 @@ Mails come oldest first (`date_sent`, then `id`), so a backlog drains in arrival
 | `preview` | the full indexed text preview, not the 200-character snippet the search hits carry |
 
 An index with no `flag_status` column (one built before flags were read) answers `not-configured` with that in `reason`, never an empty list; re-indexing the email folders adds the column.
+
+## `GET /api/v1/mail/filed`
+
+The mails filed between two days, for an app that reports on a period. A filing is a `.msg` this app saved: from the Archive sheet, window or macro, or by `apply`. A mail copied into an email folder by hand is not one. It answers in the [search envelope](#the-search-envelope) with only two states, `ok` and `error`: it reads this app's own filing log (`src/email/filed_log.py`, in `state.sqlite3`), never the email index, so an index owned by another app or being rebuilt changes nothing. Sign-in is the flagged list's: none on this PC, the token elsewhere.
+
+| Parameter | Default | |
+| --- | --- | --- |
+| `from` | required | first day, `YYYY-MM-DD`, local |
+| `to` | required | last day, `YYYY-MM-DD`, local, included |
+| `offset` | 0 | for the next page |
+| `limit` | 200 | 1 to 200 |
+
+A `from` or `to` that is missing or not a day, or `from` after `to`, answers 422.
+
+```json
+{"schema_version": 1, "state": "ok", "reason": null, "total": 1, "since": "2026-02-01",
+ "mails": [{"path": "D:\\Mail\\Clients\\Northwind\\001 - Q4 budget draft.msg", "filename": "001 - Q4 budget draft.msg",
+            "folder": "D:\\Mail\\Clients\\Northwind", "message_id": "q4-draft@example.com",
+            "subject": "Q4 budget draft", "filed_at": "2026-02-03T09:12:00+01:00"}]}
+```
+
+| Field | |
+| --- | --- |
+| `since` | the first fully recorded day, `YYYY-MM-DD`; `null` only on an `error` where the log can't be read |
+| `total` | every mail filed in the window, before paging |
+| `mails` | oldest filing first |
+| `path`, `filename`, `folder` | where the `.msg` is. `path` is spelled as `apply`'s result spells it in `files` |
+| `message_id` | the Internet Message-ID without angle brackets, as `apply` spells it; `""` for a mail that carries none |
+| `subject` | the mail's subject when it was filed |
+| `filed_at` | when it was filed, ISO 8601 with the local offset |
+
+**A window that starts before `since` is incomplete.** Mail filed before the log started has no record, and nothing is backfilled, so `ok` with `total` 0 there means "not recorded", never "nothing was filed". `since` is the day after the log's first use, because that first day was recorded only in part; its mails are still listed.
+
+A listed mail follows what this app does to its file: `revert` removes it, and `renumber` and `email subjects fix-cut-names` (with its undo) give it the new path. `filed_at` never changes, and the email stage never touches the log. A file moved or deleted outside this app stays listed where it was filed.
+
+`error` (500, `reason` says which) means the list can't be trusted for those days, so it is empty and must not be counted. Either the log can't be read, or a write to it failed. A failed write never fails the filing, revert or rename that caused it; it is noted in `filed-gaps.jsonl` in the runtime-data folder. A filing that could not be recorded puts its own day in doubt; a removal or rename that could not be recorded puts that day and every earlier one in doubt. The note stays until its line is deleted from that file.
 
 ## `GET /api/v1/explorer/folder`
 

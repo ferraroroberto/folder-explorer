@@ -22,8 +22,8 @@ from src.email.batch import fix_cut_names
 from src.email.batch import verbs as batch
 from src.email.batch.revert import revert
 from src.email.manifest import Manifest, MsgFile
-from src.email.repository import EmailRepository, open_index
 from src.email.renumber import MsgFacts, renumber_folder
+from src.email.repository import EmailRepository, open_index
 from src.email.stage import Stage
 from tests.archive.batch_support import (  # noqa: F401 - fixtures are used by name
     FakeOutlookClient,

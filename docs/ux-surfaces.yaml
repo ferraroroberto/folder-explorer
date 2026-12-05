@@ -528,15 +528,17 @@ surfaces:
       - a Cleanup shortlist row with its count and size
       - a Reclaimable row
       - a Duplicates row
-      - Top 10 files for the selected folder, each with its rank, path, share, size and a bookmark
+      - Top 10 files for the selected folder, each with its rank, path, share, size, a bookmark sign when it is on the shortlist, and a kebab
       - Top percentile with a Top 1% / 5% / 10% switch, the share of the space they hold and where they are
     does:
-      - the bookmark marks or unmarks a file for the shortlist
+      - hovering a row shows the file's full path and exact sizes
     states:
       - "*No files in this folder.* or *No files match the type filter.*"
     links:
       - to: chrome.toolbar
         via: toolbar
+      - to: largest.row-menu
+        via: a row's kebab
       - to: largest.shortlist
         via: Cleanup shortlist
       - to: largest.reclaim
@@ -547,6 +549,21 @@ surfaces:
         via: no scan
       - to: settings.sheet
         via: gear
+
+  - id: largest.row-menu
+    area: largest
+    title: Largest row menu
+    root: data-surface
+    reach:
+      - the kebab on a Top 10 files row
+    holds:
+      - the file's full path
+      - Copy path, Open file, Open folder, and Bookmark or Remove bookmark
+    does:
+      - Open file opens it in its default app and Open folder shows it selected in File Explorer, both on the PC only
+      - Copy path and the bookmark work on every device
+    states:
+      - "off the PC the two open actions are left out and a line under the path says *Opening files and folders works on the PC*"
 
   - id: largest.empty
     area: largest

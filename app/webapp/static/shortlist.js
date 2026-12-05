@@ -1,4 +1,4 @@
-/* The cleanup shortlist: Largest's bookmark marks a file, and the sheet lists every marked file with its size
+/* The cleanup shortlist: Bookmark in a Largest row's menu marks a file, and the sheet lists every marked file with its size
  * now, Show in Explore and Remove.
  *
  * The list lives on the server (state.sqlite3), so the phone and the PC share it, and an entry is kept by its
@@ -27,7 +27,7 @@ function fail(e) {
 function take(body) {
   list = body;
   marked = new Map(body.items.filter((i) => i.file).map((i) => [markKey(i.root, i.scan_id, i.file.id), i.id]));
-  document.querySelectorAll('.row-mark').forEach(paintMark);
+  document.querySelectorAll('[data-mark]').forEach(paintMark);
   renderOpeners();
   if ($('shortlistDialog').open) renderSheet();
 }
@@ -36,35 +36,36 @@ export async function loadShortlist() {
   take(await getJSON('/api/shortlist'));
 }
 
-// One name in both states: aria-pressed carries on or off, so a screen reader hears a toggle, not an Add or Remove action.
-const markLabel = (name) => 'Shortlist ' + name;
+const isMarked = (fileId) => entryFor(fileId) !== undefined;
 
-function paintMark(btn) {
-  const on = entryFor(Number(btn.dataset.id)) !== undefined;
-  btn.setAttribute('aria-pressed', String(on));
-  btn.setAttribute('aria-label', markLabel(btn.dataset.name));
+function paintMark(sign) {
+  sign.hidden = !isMarked(Number(sign.dataset.mark));
 }
 
-/** The bookmark toggle a Largest row ends with. */
-export function markButton(f) {
-  const on = entryFor(f.id) !== undefined;
-  return '<button type="button" class="icon-button row-mark" data-id="' + f.id + '" data-name="' + esc(f.name) + '" aria-pressed="' + on +
-    '" aria-label="' + esc(markLabel(f.name)) + '" title="Shortlist" data-track="largest-review">' +
-    glyph('bookmark') + '</button>';
+/** The sign a Largest row's name carries while its file is on the shortlist. */
+export function markSign(f) {
+  return '<span class="lr-marked" role="img" aria-label="On the shortlist" title="On the shortlist" data-mark="' + f.id + '"' +
+    (isMarked(f.id) ? '' : ' hidden') + '>' + glyph('bookmark') + '</span>';
 }
 
-async function toggle(btn) {
-  const fileId = Number(btn.dataset.id);
+async function toggle(fileId) {
   const entry = entryFor(fileId);
-  btn.disabled = true;
   try {
     take(entry !== undefined ? await deleteJSON('/api/shortlist/' + entry)
       : await postJSON('/api/shortlist', { root: state.root, scan_id: state.scanId, id: fileId }));
   } catch (e) {
     fail(e);
-  } finally {
-    btn.disabled = false;
   }
+}
+
+/** The row menu's entry that puts the file on the shortlist or takes it off; its label follows the list. */
+export function bookmarkItem(fileId) {
+  return {
+    label: () => (isMarked(fileId) ? 'Remove bookmark' : 'Bookmark'),
+    glyph: 'bookmark',
+    dataset: { track: 'largest-review' },
+    onTap: () => toggle(fileId),
+  };
 }
 
 /** The shortlist's line as words plus the figures that end it, so a row can keep the figures whole at phone width. */
@@ -99,7 +100,7 @@ function entryRow(i) {
 function renderSheet() {
   $('shortlistMeta').textContent = summary();
   $('shortlistList').innerHTML = list.items.length ? list.items.map(entryRow).join('')
-    : '<li class="rows-note">Nothing on the shortlist yet. Tap the bookmark on a file in Largest to add it.</li>';
+    : '<li class="rows-note">Nothing on the shortlist yet. Choose Bookmark in a Largest row\'s menu to add a file.</li>';
 }
 
 async function openSheet() {
@@ -108,13 +109,9 @@ async function openSheet() {
   try { await loadShortlist(); } catch (e) { fail(e); }
 }
 
-/** Wire the row bookmarks, the openers and the sheet; ``opts.showInExplore(root, folderId)`` jumps to Explore. */
+/** Wire the openers and the sheet; ``opts.showInExplore(root, folderId)`` jumps to Explore. */
 export function initShortlist(opts) {
   showInExplore = opts.showInExplore;
-  $('topList').addEventListener('click', (e) => {
-    const btn = e.target.closest('.row-mark');
-    if (btn && !btn.disabled) toggle(btn);
-  });
   document.querySelectorAll('[data-shortlist-open]').forEach((b) => b.addEventListener('click', openSheet));
   $('shortlistList').addEventListener('click', async (e) => {
     const show = e.target.closest('[data-show]');

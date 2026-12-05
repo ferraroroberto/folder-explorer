@@ -147,6 +147,25 @@ def test_open_says_why_nothing_opened(scanned: dict[str, Any], monkeypatch: pyte
         assert _ask(c, scanned, "file", "notes.txt", "open").status_code == 410
 
 
+def test_a_largest_row_gets_its_full_place_and_can_reveal_only_on_this_pc(
+        scanned: dict[str, Any], launched: list[tuple[str, Any]], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("FOLDER_EXPLORER_PASSWORD", "invented-password")
+    monkeypatch.setenv("FOLDER_EXPLORER_TOKEN", "invented-token")
+    auth = {"Authorization": "Bearer invented-token"}
+    for client, here in ((REMOTE, False), (LOCAL, True)):
+        with TestClient(app, client=client) as c:
+            body = c.get("/api/top", params={"root": scanned["root"], "n": 1}, headers=auth).json()
+        assert body["can_open"] is here
+        # The folders from the root down to the selected one, then the file's own folders below it.
+        below = [step["name"] for step in body["path"][1:]] + body["files"][0]["path"]
+        assert os.path.isfile(os.path.join(scanned["path"], *below, body["files"][0]["name"]))
+    with TestClient(app, client=LOCAL) as c:
+        r = c.post("/api/open", json={"root": scanned["root"], "scan_id": body["scan_id"], "kind": "file",
+                                      "id": body["files"][0]["id"], "verb": "reveal"})
+    assert r.status_code == 200
+    assert launched[0][0] == "spawn" and "/select," in launched[0][1] and body["files"][0]["name"] in launched[0][1]
+
+
 def test_an_offered_archive_folder_opens_by_its_place_in_the_scan(scanned: dict[str, Any], launched: list[tuple[str, Any]]) -> None:
     roots = resolve_roots(config.load()["roots"])
     # The separator the stored path uses does not matter: Windows paths mix them.

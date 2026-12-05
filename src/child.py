@@ -1,4 +1,4 @@
-"""Run one of this app's own modules as a child: windowless, from the repo root, in UTF-8 and unbuffered, with no stdin."""
+"""Run one of this app's own modules as a child: windowless, from the repo root, in UTF-8 and unbuffered."""
 
 from __future__ import annotations
 
@@ -15,10 +15,11 @@ def child_env() -> dict[str, str]:
     return dict(os.environ, PYTHONUTF8="1", PYTHONUNBUFFERED="1")
 
 
-def run_child(cmd: list[str], timeout: float) -> "subprocess.CompletedProcess[str]":
-    """Run ``cmd`` to its end, its stdout and stderr captured as UTF-8."""
+def run_child(cmd: list[str], timeout: float, stdin_text: Optional[str] = None) -> "subprocess.CompletedProcess[str]":
+    """Run ``cmd`` to its end, its stdout and stderr captured as UTF-8; it reads ``stdin_text``, or has no stdin."""
+    source: dict[str, Any] = {"stdin": subprocess.DEVNULL} if stdin_text is None else {"input": stdin_text}
     return subprocess.run(cmd, cwd=str(PROJECT_ROOT), env=child_env(), capture_output=True, text=True,
-                          encoding="utf-8", timeout=timeout, creationflags=NO_WINDOW, stdin=subprocess.DEVNULL)
+                          encoding="utf-8", timeout=timeout, creationflags=NO_WINDOW, **source)
 
 
 def start_child(cmd: list[str], log: Optional[IO[bytes]] = None) -> "subprocess.Popen[Any]":

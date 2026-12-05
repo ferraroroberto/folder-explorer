@@ -193,8 +193,6 @@ body {
 .row-item > .row-kebab, .row-item > .row-mark { flex: none; }
 /* The kebab's box is the full hit square, so its target ends where the row button's begins. */
 .row-item > .row-kebab, .row-item > .row-mark { --icon-btn-box: var(--hit-min); }
-/* A shortlist bookmark that is on takes the accent tint, so a marked file reads at a glance. */
-.row-mark[aria-pressed="true"] { color: var(--accent-text); background: var(--accent-soft); }
 /* A double-click opens the file, so it must not also select its name. */
 .list-row[data-open="file"] { -webkit-user-select: none; user-select: none; }
 .list-row {
@@ -222,6 +220,12 @@ button.list-row { cursor: pointer; }
 .lr-name > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 button.list-row .lr-name { font-weight: 600; }
 .lr-name .icon { flex: none; width: var(--icon-inline); height: var(--icon-inline); color: var(--muted); }
+/* A bookmarked file's sign takes the accent, so it reads at a glance. */
+.lr-name .lr-marked { display: inline-flex; flex: none; }
+.lr-name .lr-marked[hidden] { display: none; }
+.lr-name .lr-marked .icon { color: var(--accent-text); }
+/* The header holds the full path, then the off-PC line on its own row. */
+.largest-menu .row-menu-head { white-space: pre-line; }
 .lr-size { grid-area: size; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lr-meta { grid-area: meta; font-size: var(--font-body-sm); color: var(--muted); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lr-type, .lr-date, .lr-share { display: none; }

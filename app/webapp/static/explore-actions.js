@@ -5,6 +5,7 @@
  *
  * Opening asks the server, which looks the item up by its id in the scan the
  * page shows and refuses any caller but this PC; the page never sends a path.
+ * Largest's row menu takes its open, copy and full-path pieces from here.
  */
 
 import { postJSON } from './api.js';
@@ -22,7 +23,7 @@ const DOUBLE_MS = 800;
 const DONE = { explore: 'Opened in File Explorer', open: 'Opening', edit: 'Opening to edit', reveal: 'Shown in File Explorer' };
 
 // The one line a menu opens with when this device can't open anything, so Copy path isn't alone without a reason.
-const NOT_HERE = 'Opening files and folders works on the PC';
+export const NOT_HERE = 'Opening files and folders works on the PC';
 const DOC_EXTS = new Set(['md', 'markdown', 'html', 'htm']);
 // A touch screen has no double-click, so one tap opens a document row there.
 const TOUCH = window.matchMedia('(pointer: coarse)');
@@ -75,33 +76,42 @@ function viewDoc(id, edit) {
   if (source()) openDoc(docLoc(id), edit);
 }
 
-export async function openItem(kind, id, verb) {
-  const c = source();
-  if (!c) return;
+/** Ask the server to open the item with this id in that scan, and say how it went. */
+export async function askOpen(root, scanId, kind, id, verb) {
   try {
-    await postJSON('/api/open', { root: state.root, scan_id: c.scan_id, kind, id, verb });
+    await postJSON('/api/open', { root, scan_id: scanId, kind, id, verb });
     showToast(DONE[verb]);
   } catch (e) {
     showToast(e.message, 'error');
   }
 }
 
-/** The item's full path on disk: the root's path, the folders down to it, then its name. */
+export async function openItem(kind, id, verb) {
+  const c = source();
+  if (c) await askOpen(state.root, c.scan_id, kind, id, verb);
+}
+
+/** An item's full path on disk: the root's path, the folder names below it, then the item's own name. */
+export const diskPath = (rootPath, folders, name) => [rootPath.replace(/[\\/]+$/, ''), ...folders, name].join('\\');
+
+/** The menu row that copies ``path``; ``extra`` adds to it. */
+export const copyPathItem = (path, extra) => ({
+  label: 'Copy path', glyph: 'copy',
+  onTap: async () => showToast((await copyText(path)) ? 'Path copied' : 'Copy isn\'t allowed here'),
+  ...extra,
+});
+
 function itemPath(it) {
   const c = source();
-  const r = rootInfo();
   const below = c.path.slice(1).map((x) => x.name);
   const nested = it.kind === 'file' && c.mode === 'nested' ? it.path || [] : [];
-  return [r.path.replace(/[\\/]+$/, ''), ...below, ...nested, it.name].join('\\');
+  return diskPath(rootInfo().path, [...below, ...nested], it.name);
 }
 
 function menuItems(it) {
   const off = () => !canOpen();
   const run = (verb) => () => openItem(it.kind, it.id, verb);
-  const copy = {
-    label: 'Copy path', glyph: 'copy',
-    onTap: async () => showToast((await copyText(itemPath(it))) ? 'Path copied' : 'Copy isn\'t allowed here'),
-  };
+  const copy = copyPathItem(itemPath(it));
   if (it.kind === 'folder') {
     return [{ label: 'Open in File Explorer', glyph: 'folder-open', hidden: off, onTap: run('explore') }, copy];
   }

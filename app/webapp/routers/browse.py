@@ -138,11 +138,11 @@ def open_item(body: dict[str, Any] = Body(...)) -> dict[str, str]:
 
 
 @router.get("/top")
-def top(root: str, folder: int = 0, basis: str = DEFAULT_BASIS, type: Optional[str] = None,
+def top(request: Request, root: str, folder: int = 0, basis: str = DEFAULT_BASIS, type: Optional[str] = None,
         n: int = Query(10, ge=1, le=100)) -> dict[str, Any]:
     ext = _ext(type)
-    return _query(root, lambda ix: {"folder": ix.node(ix.folder(folder), ext),
-                                    "files": ix.largest(folder, n, _basis(basis), ext)})
+    return _query(root, lambda ix: {"folder": ix.node(ix.folder(folder), ext), "path": ix.path(folder),
+                                    "can_open": is_pc_itself(request), "files": ix.largest(folder, n, _basis(basis), ext)})
 
 
 @router.get("/percentile")

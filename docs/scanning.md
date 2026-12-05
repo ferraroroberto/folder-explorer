@@ -103,7 +103,7 @@ The document editor is the one writer of a user's file outside the email folders
 
 **Find duplicates** is the one other reader: `src/duplicates/hasher.py` reads files of the same size to hash them, in a run you start and again just before a move, never an online-only one ([duplicates.md](duplicates.md)).
 
-Nothing else opens or writes a scanned file. Filing mail (the Archive sheet, the macro, the archive verbs) writes only inside `email.roots`: [archive.md](archive.md). Explore's open actions read nothing; they hand a path to Windows.
+Nothing else opens or writes a scanned file. Filing mail (the Archive sheet, the macro, the archive verbs) writes only inside `email.roots`: [archive.md](archive.md). The open actions of Explore and Largest read nothing; they hand a path to Windows.
 
 ## One scan at a time
 

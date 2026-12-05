@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import logging
 import time
+from contextlib import nullcontext
 from dataclasses import dataclass
-from typing import Callable, Optional
+from typing import Callable, ContextManager, Optional
 
 from src import roots as roots_mod
 from src import scan_runner, store
@@ -35,6 +36,8 @@ class Item:
 
 
 Mover = Callable[[list[str]], list[dict[str, str]]]
+# Asked of item ``i`` at its path just before the move; raises ``verify.Refused`` to keep it where it is.
+Check = Callable[[int, str], None]
 
 
 def _correct(roots: list[Root], moved: list[tuple[str, str]]) -> list[str]:
@@ -53,41 +56,54 @@ def _correct(roots: list[Root], moved: list[tuple[str, str]]) -> list[str]:
     return stale
 
 
-def run(items: list[Item], paths: list[Optional[str]], roots: list[Root], onedrive: list[str], *,
-        now: Optional[float] = None, mover: Optional[Mover] = None) -> dict[str, object]:
-    """Move ``items`` (each with its path, None when it no longer resolves); raises ``ScanBusy`` while a scan runs.
+def run_checked(paths: list[Optional[str]], kinds: list[str], roots: list[Root], checking: Callable[[], ContextManager[Check]],
+                mover: Optional[Mover] = None) -> dict[str, object]:
+    """Under the scan lock: check each item, move what passes, correct the indexes; raises ``ScanBusy`` while a scan runs.
 
+    The one way to the Recycle Bin. ``checking`` is entered once the lock is held and left after the move, so what it
+    holds open stays held while the items move. A path of None no longer resolves.
     Returns ``{results: [{status, reason}], stale_roots}``, the results in the items' order.
     """
-    now = time.time() if now is None else now
     mover = recycle.move if mover is None else mover
-    synced = {r.key for r in roots if r.kind == "synced"}
-    results: list[dict[str, str]] = [{"status": recycle.REFUSED, "reason": verify.GONE} for _ in items]
+    results: list[dict[str, str]] = [{"status": recycle.REFUSED, "reason": verify.GONE} for _ in paths]
     guard = scan_runner.lock()
     guard.acquire()
     try:
         passed: list[int] = []
-        listings = verify.Listings()
-        for i, (item, path) in enumerate(zip(items, paths)):
-            if path is None:
-                continue
-            try:
-                if item.root in synced:
-                    raise verify.Refused(rules.IN_ONEDRIVE)
-                verify.check(item.rule, path, item.kind, now, onedrive, listings=listings)
-            except verify.Refused as exc:
-                results[i] = {"status": recycle.REFUSED, "reason": str(exc)}
-                continue
-            passed.append(i)
-        outcomes = mover([str(paths[i]) for i in passed])
+        with checking() as check:
+            for i, path in enumerate(paths):
+                if path is None:
+                    continue
+                try:
+                    check(i, path)
+                except verify.Refused as exc:
+                    results[i] = {"status": recycle.REFUSED, "reason": str(exc)}
+                    continue
+                passed.append(i)
+            outcomes = mover([str(paths[i]) for i in passed])
         for i, outcome in zip(passed, outcomes):
             results[i] = outcome
-        moved = [(str(paths[i]), items[i].kind) for i in passed if results[i]["status"] == recycle.MOVED]
+        moved = [(str(paths[i]), kinds[i]) for i in passed if results[i]["status"] == recycle.MOVED]
         stale = _correct(roots, moved) if moved else []
     finally:
         guard.release()
     counts: dict[str, int] = {}
     for result in results:
         counts[result["status"]] = counts.get(result["status"], 0) + 1
-    logger.info("ℹ️ reclaim: move request of %d item(s): %s", len(items), ", ".join("%s %d" % kv for kv in sorted(counts.items())))
+    logger.info("ℹ️ reclaim: move request of %d item(s): %s", len(paths), ", ".join("%s %d" % kv for kv in sorted(counts.items())))
     return {"results": results, "stale_roots": stale}
+
+
+def run(items: list[Item], paths: list[Optional[str]], roots: list[Root], onedrive: list[str], *,
+        now: Optional[float] = None, mover: Optional[Mover] = None) -> dict[str, object]:
+    """Move Reclaimable's ``items`` (each with its path), each checked again against its rule: see :func:`run_checked`."""
+    now = time.time() if now is None else now
+    synced = {r.key for r in roots if r.kind == "synced"}
+    listings = verify.Listings()
+
+    def check(i: int, path: str) -> None:
+        if items[i].root in synced:
+            raise verify.Refused(rules.IN_ONEDRIVE)
+        verify.check(items[i].rule, path, items[i].kind, now, onedrive, listings=listings)
+
+    return run_checked(paths, [item.kind for item in items], roots, lambda: nullcontext(check), mover)

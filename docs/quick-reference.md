@@ -10,10 +10,11 @@ folder-explorer shows where the space on a Windows PC's drives goes, and finds f
 | Web app (`python -m app.webapp`) | the tray, or `scripts\start.bat` without one | serves the page and the API, runs **Rescan** and the in-app schedule |
 | Disk scan (`python -m app.cli scan`) | a scheduler or you | walks the roots and writes their indexes; a scan started in the app or the tray runs inside that process instead |
 | Email stage (`python -m app.cli email index`) | every scan, the Scans tab, or you | indexes new and changed mail |
+| Duplicates run (`python -m app.cli duplicates run`) | the Scans tab, or you | hashes files of the same size ([duplicates.md](duplicates.md)) |
 | Per-request children | the web app | one mail read (**Show all**), one Outlook step (`python -m app.outlook`) or one archive verb (`python -m app.cli email batch`) each |
 | Markdown launcher (`pythonw -m app.launcher`) | File Explorer's **Open with** | opens one file in a `/doc` window |
 
-One lock lets only one scan run at a time, and another does the same for the email stage ([run-state.md](run-state.md)).
+One lock lets only one scan run at a time, and the email stage and the duplicates run each have one of their own ([run-state.md](run-state.md)).
 
 ## Ports
 
@@ -46,7 +47,7 @@ The **runtime-data folder** is outside the repository, in a folder named `folder
 | Certificate | `webapp\certificates\` | yes |
 | Mailbox registry | `mailboxes.json`, only with more than one mailbox | yes |
 | Passkeys another device moves with (public keys only) | `passkeys.json` in the runtime-data folder | no: add the phone again |
-| Scan history, saved searches, recent documents, cleanup shortlist, filing log | `state.sqlite3` in the runtime-data folder (`filed-gaps.jsonl` beside it after a failed log write) | yes |
+| Scan history, saved searches, recent documents, cleanup shortlist, filing log, duplicate hashes and runs | `state.sqlite3` in the runtime-data folder (`filed-gaps.jsonl` beside it after a failed log write) | yes |
 | Disk and folder-search indexes, one per finished scan | `index\` in the runtime-data folder | yes, rebuilt by a scan |
 | Email index | `emails.sqlite3` in the runtime-data folder, unless `email.index_path` names another app's | yes, rebuilding reads every mail again |
 | Logs, locks, view log, page bundle, replaced document copies | the runtime-data folder | yes |
@@ -72,7 +73,7 @@ The one restart command restarts the tray and the web app, and fails unless a ne
 | The screenshot hotkey or the Screenshot block | the tray, with the restart command |
 | Other settings, the password or the token | nothing |
 
-A restart ends a scan or email run that the app or the tray started, and it then shows as interrupted. One started by a scheduler or from a terminal keeps running on the code it started with.
+A restart ends a scan or email run that the app or the tray started, and it then shows as interrupted. A duplicates run is its own process and keeps going. One started by a scheduler or from a terminal keeps running on the code it started with.
 
 The running build is at `GET /api/version` and in the page footer. Compare it with `git rev-parse --short HEAD` before calling a change live. The app also checks for updates when it starts ([Update](install.md#update)).
 

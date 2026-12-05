@@ -89,8 +89,16 @@ function ask(matches) {
   $('reclaimConfirm').showModal();
 }
 
-/** What did not move, and why, kept above the list until the sheet is opened again. */
-function showResults(answer) {
+/** Ask for the move at ``base`` (``/api/reclaim`` or ``/api/duplicates``), answering a passkey first from another device. */
+export async function sendMove(base, body, mode) {
+  if (mode === 'passkey') body.passkey = await assertWith(await postJSON(base + '/challenge', body));
+  return postJSON(base + '/move', body);
+}
+
+export const moveFailure = (e) => (e.name === 'NotAllowedError' ? 'The passkey check was cancelled' : e.message || 'Could not move');
+
+/** What did not move, and why, kept in ``list`` above the sheet's rows until the sheet is opened again. */
+export function showResults(answer, list) {
   const held = answer.results.filter((r) => r.status !== 'moved');
   const moved = answer.results.length - held.length;
   if (moved) showToast('Moved ' + plural(moved, 'item') + ' to the Recycle Bin');
@@ -98,8 +106,8 @@ function showResults(answer) {
   const lines = held.map((r) => '<li>' + glyph('triangle-alert') + '<span><strong>' + esc(r.name || 'An item') + '</strong> ' +
     (r.status === 'not_confirmed' ? 'not confirmed: ' : 'not moved: ') + esc(r.reason) + '</span></li>');
   answer.stale_roots.forEach((name) => lines.push('<li>' + glyph('triangle-alert') + '<span>The totals of ' + esc(name) + ' are right after its next scan.</span></li>'));
-  $('reclaimResults').innerHTML = lines.join('');
-  $('reclaimResults').hidden = !lines.length;
+  list.innerHTML = lines.join('');
+  list.hidden = !lines.length;
 }
 
 async function move() {
@@ -110,13 +118,11 @@ async function move() {
   render();
   $('reclaimMeta').textContent = 'Moving ' + plural(items.length, 'item') + '…';
   try {
-    const body = { items };
-    if (mode === 'passkey') body.passkey = await assertWith(await postJSON('/api/reclaim/challenge', { items }));
-    showResults(await postJSON('/api/reclaim/move', body));
+    showResults(await sendMove('/api/reclaim', { items }, mode), $('reclaimResults'));
     $('reclaimMeta').textContent = 'Updating the totals…';
     await onMoved();
   } catch (e) {
-    showToast(e.name === 'NotAllowedError' ? 'The passkey check was cancelled' : e.message || 'Could not move', 'error');
+    showToast(moveFailure(e), 'error');
   } finally {
     moving = false;
     await load();

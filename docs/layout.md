@@ -5,7 +5,7 @@ Shape `webapp-tray` (see `.fleet.toml`).
 ```
 folder-explorer/
 ├── app/                        # entry points and the web layer
-│   ├── cli/__main__.py         # `python -m app.cli scan|roots|email|folders`: scans and the email index with no app running
+│   ├── cli/__main__.py         # `python -m app.cli scan|roots|email|folders|duplicates`: scans, the email index and duplicate finding with no app running
 │   ├── cli/email_batch.py      # `email batch <verb>`: the archive verbs' flags, JSON document and exit codes
 │   ├── cli/archive_gate.py     # `email batch` with the Outlook archive block off: one JSON refusal, exit 2, before any Outlook code loads
 │   ├── cli/folders.py          # `folders search --json`: folder search for another app, one JSON document
@@ -32,7 +32,7 @@ folder-explorer/
 │       ├── routers/            # browse (tree, folder, top, percentile, types, summary), docs (the document viewer), search, emails, scans, settings,
 │       │                       #   archive (the Archive sheet and the macro's hand-off), search_v1 (the
 │       │                       #   versioned search, flagged-mail and filed-mail API other apps call, docs/service-api.md), archive_v1 (the archive
-│       │                       #   verbs over HTTP, each run as the CLI's child), explorer_v1 (the front File Explorer folder, for a caller on this PC), shortlist (the cleanup shortlist: files marked in Largest, in state.sqlite3), reclaim (Reclaimable's list and move, and the passkey routes), data_structure (Settings > Data structure's GET /api/schema)
+│       │                       #   verbs over HTTP, each run as the CLI's child), explorer_v1 (the front File Explorer folder, for a caller on this PC), shortlist (the cleanup shortlist: files marked in Largest, in state.sqlite3), reclaim (Reclaimable's list and move, and the passkey routes), duplicates (the identical files' list, the run button and keeping one copy), data_structure (Settings > Data structure's GET /api/schema)
 │       └── static/             # the PWA: index.html, one ES module per view, app.css, tokens.css, icons;
 │                           #   state.js also holds the page's view of the feature blocks (`isOn`, and `data-features-off` on `<html>`, which app.css reads to hide a block's `[data-feature]` parts);
                           #   parts/icon-sprite.html is the inline icon sprite and parts/settings-dialogs.html the Settings page and its setting sheet, each spliced into index.html where its include line stands;
@@ -45,6 +45,7 @@ folder-explorer/
 │           ├── dochost/        # doc-host.js: the View/Edit lifecycle the sheet and the /doc window share (mode, editor, a dropped file's handle, the race guard); a test holds it to one copy
 │           ├── localdoc/       # local-doc.js: a dropped file no scan covers, read and saved through the browser's file handle (the only page-side writer of a
 │           │                   #   user file); local-text.js its DOM-free text shape: byte-order mark, line ends, version
+│           ├── duplicates/     # duplicates.js (the sheet and keeping one copy) and duplicates-scans.js (the Scans card)
 │           ├── filters/        # filter-trigger.js: the Filters & sort button's count badge and accessible name, shared by the Explore and Search sheets
 │           └── _vendored/      # fleet UI components, byte-for-byte from project-scaffolding
 ├── src/                        # logic, never imports app/
@@ -70,6 +71,9 @@ folder-explorer/
 │   │                           #   launch (the launcher's path to root, scan, folder id and name, read from the index);
 │   │                           #   listing (Search's Documents mode: every indexed Markdown and HTML file across the roots, and the match of a dropped file by name, size and time, from the index; no disk),
 │   │                           #   dropmatch (the file a dropped one is when the scan lacks it exactly: edited or new, found by its SHA-256 through the reader, one time and folder budget)
+│   ├── duplicates/             # byte-identical files (docs/duplicates.md): candidates (from the index, with the exclusions), check (the fresh
+│   │                           #   listing before a read or a move), hasher (the only reader), stage (the run, its lock and history), repository
+│   │                           #   (hashes and runs in state.sqlite3), groups (the view's list), move (keep one, through reclaim/move.py)
 │   ├── snap/                   # the tray's region screenshot (docs/snap.md): core (geometry, hotkey and filename rules, no Tk), settings (the snap block of
 │   │                           #   config.json), hotkey (RegisterHotKey thread, DPI context), selection (the click-click and press-drag-release state machine, no Tk), overlay (the Tk overlay, loupe and save), clipboard, folder (show the save folder in File Explorer: the tray menu and Settings), service (the Tk thread the tray starts)
 │   ├── com_apartment.py        # the one COM apartment set-up (com_apartment()), used by every module that starts COM
@@ -124,6 +128,7 @@ folder-explorer/
 │                               #   tests/harness the e2e harness's own checks (the port-pool failure naming),
 │                               #   tests/search folder search: matching, accents and near words, the tiers and their timing on a large synthetic index,
 │                               #   tests/repo checks over the repo's own source (each shared rule spelled in one module),
+│                               #   tests/duplicates runs and moves over an invented drive whose files hold bytes in memory, and the reader on temp files,
 │                               #   tests/e2e/_surface.py (vendored) is the `surface(page, id)` hook: a no-op in the gate, and under the design review's capture a test that calls it records that open surface in light and dark,
 │                               #   tests/js the front-end state tables under Node (run by tests/test_body_state_js.py)
 ├── scripts/                    # the gate, the fourteen vendored ratchets (the UX surface one with its map generator), this

@@ -480,6 +480,16 @@ button.list-row .lr-name { font-weight: 600; }
 .passkey-actions { display: flex; flex-direction: column; gap: var(--space-sm); margin: var(--space-sm) 0 var(--gap); }
 .passkey-actions > [hidden] { display: none; }
 
+/* ------------------------------------------------------------ duplicates */
+/* A group reuses Reclaimable's disclosure; a copy is the row you tap to keep, with the verb at its end. */
+.dupe-copies .list-row { grid-template-areas: "glyph name size" ". meta meta"; width: 100%; min-height: var(--hit-min); text-align: left; }
+/* The folder is what tells the copies apart, so it wraps whole. */
+.dupe-copies .lr-meta { white-space: normal; overflow-wrap: anywhere; }
+.dupe-keep { color: var(--accent-text); }
+.dupes-note { margin: var(--space-sm) 0; }
+.run-progress { font-size: var(--font-body-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
+.run-progress .share-bar { margin: 0 0 var(--space-xs); }
+
 /* ------------------------------------------------------------- shortlist */
 .shortlist-row .action-row-title { display: inline-flex; align-items: center; gap: var(--space-sm); }
 .shortlist-row .action-row-title > .icon { flex: none; width: var(--icon-inline); height: var(--icon-inline); color: var(--accent-text); }

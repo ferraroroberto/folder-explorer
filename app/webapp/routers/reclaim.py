@@ -44,7 +44,8 @@ def _json_only(request: Request) -> None:
         raise HTTPException(status_code=415, detail="send JSON")
 
 
-_JSON = Depends(_json_only)
+# Every POST that changes or reads files takes this: here and in Duplicates.
+JSON_ONLY = Depends(_json_only)
 
 
 def relying_party(request: Request) -> Optional[passkey.RelyingParty]:
@@ -70,7 +71,7 @@ def _passkey_problem(request: Request) -> str:
     return ""
 
 
-def _how_to_move(request: Request) -> dict[str, str]:
+def how_to_move(request: Request) -> dict[str, str]:
     """``{mode, reason}``: ``pc`` moves at once, ``passkey`` asks for one, ``off`` says why it cannot."""
     if desktop.desktop_off():
         return {"mode": "off", "reason": "Moving is off for this instance"}
@@ -104,7 +105,7 @@ def reclaimable(request: Request) -> dict[str, Any]:
         for match in rule["matches"]:
             match["scan_id"] = scans[match["root"]]
     logger.info("ℹ️ reclaim: %d match(es) in %.0f ms", len(matches), (time.perf_counter() - started) * 1000)
-    return {**body, "move": _how_to_move(request), "scanned_roots": len(opened)}
+    return {**body, "move": how_to_move(request), "scanned_roots": len(opened)}
 
 
 def _int(value: object) -> bool:
@@ -132,11 +133,11 @@ def _digest(items: list[move.Item]) -> str:
     return passkey.digest([item.key() for item in items])
 
 
-@router.post("/reclaim/challenge", dependencies=[_JSON])
+@router.post("/reclaim/challenge", dependencies=[JSON_ONLY])
 def challenge(request: Request, body: dict[str, Any] = Body(...)) -> dict[str, Any]:
     """The passkey challenge for moving exactly these items."""
     items = _items(body)
-    how = _how_to_move(request)
+    how = how_to_move(request)
     if how["mode"] != "passkey":
         raise HTTPException(status_code=403, detail=how["reason"] or "this PC needs no passkey")
     try:
@@ -145,11 +146,11 @@ def challenge(request: Request, body: dict[str, Any] = Body(...)) -> dict[str, A
         raise HTTPException(status_code=403, detail=str(exc)) from exc
 
 
-@router.post("/reclaim/move", dependencies=[_JSON])
+@router.post("/reclaim/move", dependencies=[JSON_ONLY])
 def move_to_bin(request: Request, body: dict[str, Any] = Body(...)) -> dict[str, Any]:
     """Move the named matches to the Recycle Bin of this PC and correct the indexes."""
     items = _items(body)
-    how = _how_to_move(request)
+    how = how_to_move(request)
     if how["mode"] == "off":
         raise HTTPException(status_code=403, detail=how["reason"])
     if how["mode"] == "passkey":
@@ -195,14 +196,14 @@ def passkey_status(request: Request) -> dict[str, Any]:
             "problem": "" if pc else _passkey_problem(request)}
 
 
-@router.post("/passkey/window", dependencies=[Depends(require_this_pc), _JSON])
+@router.post("/passkey/window", dependencies=[Depends(require_this_pc), JSON_ONLY])
 def passkey_window(request: Request) -> dict[str, Any]:
     """Let one new device enrol in the next minutes; asked on this PC only."""
     GATE.open_window()
     return passkey_status(request)
 
 
-@router.post("/passkey/enroll/begin", dependencies=[_JSON])
+@router.post("/passkey/enroll/begin", dependencies=[JSON_ONLY])
 def passkey_begin(request: Request, body: dict[str, Any] = Body(...)) -> dict[str, Any]:
     label = str(body.get("label") or "").strip()[:40] or "Phone"
     try:
@@ -211,7 +212,7 @@ def passkey_begin(request: Request, body: dict[str, Any] = Body(...)) -> dict[st
         raise HTTPException(status_code=403, detail=str(exc)) from exc
 
 
-@router.post("/passkey/enroll/finish", dependencies=[_JSON])
+@router.post("/passkey/enroll/finish", dependencies=[JSON_ONLY])
 def passkey_finish(request: Request, body: dict[str, Any] = Body(...)) -> dict[str, Any]:
     try:
         return GATE.finish_enrolment(_required_rp(request), body)

@@ -14,6 +14,7 @@ from __future__ import annotations
 import bisect
 import os
 from dataclasses import dataclass
+from functools import cached_property
 from typing import Any, Optional
 
 from src import winfs
@@ -73,7 +74,7 @@ class _Below:
     newest: int = 0
 
 
-class _Tree:
+class Tree:
     """The lookups one index answers while its candidates are checked."""
 
     def __init__(self, root: Root, index: Index) -> None:
@@ -82,9 +83,12 @@ class _Tree:
         self.head = tuple(rules.split(root.path))
         self._folders: dict[int, _Folder] = {}
         self._marked: dict[int, bool] = {}
+
+    @cached_property
+    def candidates(self) -> list[Any]:
+        """Every folder whose name a rule can start from: one pass over the folders serves every rule."""
         names = sorted(rules.CANDIDATE_NAMES)
-        # One pass over the folders serves every rule.
-        self.candidates = self.conn.execute(
+        return self.conn.execute(
             "SELECT " + _FOLDER_COLS + " FROM folders WHERE name COLLATE NOCASE IN (%s)" % ",".join("?" * len(names)), names).fetchall()
 
     def row(self, fid: int) -> Any:
@@ -172,7 +176,7 @@ class _Candidate:
 class _Search:
     """One root's candidates, then the checks each must pass."""
 
-    def __init__(self, tree: _Tree, now: float, protected: list[list[str]], onedrive: list[str]) -> None:
+    def __init__(self, tree: Tree, now: float, protected: list[list[str]], onedrive: list[str]) -> None:
         self.tree = tree
         self.now = now
         self.protected = protected
@@ -287,12 +291,12 @@ class _Search:
         return None
 
 
-def _recycle_bins(tree: _Tree) -> list[Match]:
+def _recycle_bins(tree: Tree) -> list[Match]:
     return [Match(rules.RECYCLE_BIN, tree.root, "folder", int(r["id"]), tree.folder(r["id"]).parts, int(r["size"]), int(r["alloc"]),
                   int(r["files"])) for r in tree.candidates if r["name"].casefold() == "$recycle.bin" and r["files"]]
 
 
-def _model_files(tree: _Tree) -> list[tuple[tuple[str, int], tuple[str, ...], Match]]:
+def _model_files(tree: Tree) -> list[tuple[tuple[str, int], tuple[str, ...], Match]]:
     """``((name, size), cache folder, match)`` of every weight-sized model file in a model cache."""
     exts = sorted(rules.MODEL_EXTS)
     ends = {place[-1] for place in rules.MODEL_CACHE_PLACES}
@@ -323,7 +327,7 @@ def find(sources: list[tuple[Root, Index]], now: float, onedrive: list[str],
     models: dict[tuple[str, ...], tuple[tuple[str, int], tuple[str, ...], Match]] = {}
     # A synced root first, so a OneDrive file two roots reach is listed with its cloud reason.
     for root, index in sorted(sources, key=lambda s: s[0].kind != "synced"):
-        tree = _Tree(root, index)
+        tree = Tree(root, index)
         search = _Search(tree, now, protected, onedrive)
         search.collect()
         for match in search.matches() + _recycle_bins(tree):

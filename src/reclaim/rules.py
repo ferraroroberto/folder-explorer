@@ -74,7 +74,7 @@ MANIFESTS = frozenset({"package.json", "pyproject.toml", "setup.py", "setup.cfg"
 # The file a node_modules, build or dist folder must have beside it to match.
 BESIDE = {NODE_MODULES: frozenset({"package.json"}), BUILD_OUTPUT: MANIFESTS}
 # A node_modules, build or dist under one of these (or under a dot-folder) belongs to an installed program, not a project.
-_INSTALLED_UNDER = frozenset({"windows", "program files", "program files (x86)", "programdata", "appdata", "node_modules",
+INSTALLED_UNDER = frozenset({"windows", "program files", "program files (x86)", "programdata", "appdata", "node_modules",
                               "site-packages"})
 # What is already deleted, or Windows' own: no rule looks inside.
 _NEVER_WITHIN = frozenset({"$recycle.bin", "system volume information"})
@@ -129,7 +129,7 @@ def folder_rule(parts: list[str]) -> Optional[str]:
         return PACKAGE_CACHES
     if name not in ("node_modules", "build", "dist"):
         return None
-    if any(p in _INSTALLED_UNDER or p.startswith(".") for p in low[1:-1]):
+    if any(p in INSTALLED_UNDER or p.startswith(".") for p in low[1:-1]):
         return None
     return NODE_MODULES if name == "node_modules" else BUILD_OUTPUT
 

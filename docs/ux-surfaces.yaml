@@ -527,6 +527,7 @@ surfaces:
       - the header and the toolbar
       - a Cleanup shortlist row with its count and size
       - a Reclaimable row
+      - a Duplicates row
       - Top 10 files for the selected folder, each with its rank, path, share, size and a bookmark
       - Top percentile with a Top 1% / 5% / 10% switch, the share of the space they hold and where they are
     does:
@@ -540,6 +541,8 @@ surfaces:
         via: Cleanup shortlist
       - to: largest.reclaim
         via: Reclaimable
+      - to: largest.duplicates
+        via: Duplicates
       - to: largest.empty
         via: no scan
       - to: settings.sheet
@@ -648,6 +651,42 @@ surfaces:
     holds:
       - a message, and Scan now when a scan can start
 
+  - id: largest.duplicates
+    area: largest
+    title: Duplicates
+    root: data-surface
+    reach:
+      - the Duplicates row on Largest
+    holds:
+      - how many groups of identical files there are, what keeping one of each could free, and when they were last checked
+      - one disclosure per group, largest reclaim first, with the file name, the number of copies, the size of each and what the group frees
+      - inside a group, each copy with its folder, and why a copy cannot move
+      - the smallest size compared
+    does:
+      - tapping a copy keeps it and asks about moving the others
+    states:
+      - "*Looking through the scan indexes…* while it loads, *Reading the copies in full, then moving…* and *Updating the totals…* during a move"
+      - "*Not checked yet: use Find duplicates on the Scans tab.*, *No identical files of N MB or more*, *A duplicates run is going* or *No scan has finished yet.*"
+      - an online-only file is never listed; a OneDrive or hard-linked copy is listed with the reason and can only be kept
+      - what did not move, or is not confirmed, is listed above the groups with its folder and the reason
+      - on a device that cannot move, a line says why and no copy is tappable
+    why: a group always keeps a copy, and each file moved is read again and proven identical to it first
+    links:
+      - to: largest.duplicates-confirm
+        via: a copy
+
+  - id: largest.duplicates-confirm
+    area: largest
+    title: Keep this copy confirm
+    root: data-surface
+    reach:
+      - a tap on a copy in Duplicates
+    holds:
+      - the copy that stays, the copies that will move with their size on disk, how many others stay, and that each is read again first
+    does:
+      - Move to Recycle Bin moves the others; on another device it asks for the passkey first
+      - × or a tap outside backs out and changes nothing
+
   - id: scans.tab
     area: scans
     title: Scans tab
@@ -659,6 +698,7 @@ surfaces:
       - Scan roots, with a help button and one row per root (its kind, status line and a refresh button)
       - Rescan all roots
       - the Email index card (Email block on)
+      - the Duplicate files card
       - a line naming the roots being scanned
     does:
       - a root row opens that root in Explore; its refresh button rescans it
@@ -671,6 +711,8 @@ surfaces:
         via: help button
       - to: scans.email
         via: Email index
+      - to: scans.duplicates
+        via: Duplicate files
       - to: explore.tab
         via: a root row
       - to: settings.sheet
@@ -728,6 +770,23 @@ surfaces:
       - the newest failed files with each reason, and how many there are in all
     states:
       - "*No failed reads.*"
+
+  - id: scans.duplicates
+    area: scans
+    title: Duplicate files card
+    root: data-surface
+    reach:
+      - the Duplicate files card on Scans
+    holds:
+      - when files were last checked, a line on what is compared or what the last run found, and Find duplicates
+      - a progress bar and its line while a run is going
+    does:
+      - Find duplicates starts a run in its own process
+      - the card polls while a run is going and the Scans tab is on screen
+    states:
+      - "*Not checked yet* before the first run"
+      - "*Comparing the start and end* then *Reading matching files in full* while it runs"
+      - "*Last run:* and why it failed or stopped, or *Cannot tell whether a run is going*; the button is disabled while a run goes or its state is unknown"
 
   - id: doc.sheet
     area: doc

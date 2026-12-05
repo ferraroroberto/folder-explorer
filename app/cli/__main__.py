@@ -4,6 +4,8 @@
     python -m app.cli scan --root c     scan one root (repeat --root for more)
     python -m app.cli scan --no-email   scan only, leave the email index as it is
     python -m app.cli roots             list the roots and their last scan
+    python -m app.cli duplicates run    find byte-identical files among the indexed ones (docs/duplicates.md):
+                                        0 done, 1 the run failed, 2 another run is going
     python -m app.cli email index [--root FOLDER] [--wait S] [--fresh]
                                         index the email folders (or one folder below one);
                                         --fresh lists them now instead of using the last scan
@@ -42,6 +44,7 @@ from pathlib import Path
 from typing import Optional
 
 from src import config, scan_runner, store
+from src.duplicates import stage as duplicates
 from src.email import indexer, subject_audit
 from src.email.schema import import_index, own_index_path
 from src.email.settings import email_part
@@ -141,6 +144,15 @@ def cmd_scan(keys: list[str], email: bool = True) -> int:
     return EXIT_FAILED if failed else EXIT_OK
 
 
+def cmd_duplicates_run(trigger: str) -> int:
+    try:
+        result = duplicates.run(trigger)
+    except ScanBusy:
+        logger.warning("⚠️ another duplicates run is going; nothing read")
+        return EXIT_BUSY
+    return EXIT_OK if result["status"] == store.STATUS_OK else EXIT_FAILED
+
+
 def cmd_roots() -> int:
     for root in resolve_roots(config.load()["roots"]):
         cur = store.current_index(root.key)
@@ -177,6 +189,8 @@ def main(argv: list[str] | None = None) -> int:
     scan.add_argument("--root", action="append", default=[], help="root key (default: all roots)")
     scan.add_argument("--no-email", action="store_true", help="leave the email index as it is")
     sub.add_parser("roots", help="list roots and their last scan")
+    dupes = sub.add_parser("duplicates", help="byte-identical files").add_subparsers(dest="verb", required=True)
+    dupes.add_parser("run", help="find them now").add_argument("--trigger", default="cli", help=argparse.SUPPRESS)
     email = sub.add_parser("email", help="the email index").add_subparsers(dest="verb", required=True)
     index = email.add_parser("index", help="index the email folders now")
     index.add_argument("--root", default=None, help="one folder inside an email folder (default: every email folder)")
@@ -197,6 +211,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "scan":
         return cmd_scan(args.root, email=not args.no_email)
+    if args.command == "duplicates":
+        return cmd_duplicates_run(args.trigger)
     if args.command == "email":
         if args.verb == "index":
             return cmd_email_index(args.root, args.wait, args.trigger, args.fresh)

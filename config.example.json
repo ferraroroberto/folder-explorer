@@ -20,6 +20,9 @@
   "explore": {
     "show_hidden": false
   },
+  "duplicates": {
+    "min_mb": 50
+  },
   "search": {
     "markdown": true
   },

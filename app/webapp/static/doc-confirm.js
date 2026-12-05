@@ -16,7 +16,7 @@ export function confirmSheet({ title, text, path, actions, view }) {
   const d = document.createElement('dialog');
   d.className = 'detail-dialog doc-confirm';
   d.dataset.surface = 'doc.confirm';
-  // dynamic-id-exempt: every caller passes one fixed literal (doc-leave, doc-overwrite, doc-discard, folder-remove), so each sheet's id is constant
+  // dynamic-id-exempt: every caller passes one fixed literal (doc-leave, doc-overwrite, doc-discard, folder-remove, passkey-remove), so each sheet's id is constant
   d.dataset.trackView = view;
   d.setAttribute('aria-labelledby', view + '-title');
   const cls = { primary: 'button-primary', surface: 'button-surface', danger: 'button-tint danger' };

@@ -444,6 +444,42 @@ button.list-row .lr-name { font-weight: 600; }
 .folder-error { color: var(--danger-text); overflow-wrap: anywhere; }
 .switch-slot { display: inline-flex; }
 
+/* ----------------------------------------------------------- reclaimable */
+/* One disclosure per rule: its title and total stay in view, its matches open below. */
+.reclaim-rule { border-top: 1px solid var(--line-muted); }
+.reclaim-rule > summary {
+  display: grid;
+  grid-template-columns: var(--icon-inline) minmax(0, 1fr) auto;
+  grid-template-areas: "chevron title size" ". count size";
+  align-items: center;
+  column-gap: var(--space-sm);
+  min-height: var(--row-lg);
+  list-style: none;
+  cursor: pointer;
+}
+.reclaim-rule > summary::-webkit-details-marker { display: none; }
+.reclaim-rule > summary > .icon { grid-area: chevron; width: var(--icon-inline); height: var(--icon-inline); color: var(--muted); transition: transform 0.15s ease; }
+.reclaim-rule[open] > summary > .icon { transform: rotate(90deg); }
+.reclaim-title { grid-area: title; font-weight: 600; overflow-wrap: anywhere; }
+.reclaim-count { grid-area: count; font-size: var(--font-body-sm); color: var(--muted); }
+.reclaim-size { grid-area: size; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reclaim-rule > .row-note { margin-bottom: var(--space-sm); }
+.reclaim-all { margin-bottom: var(--space-sm); }
+.reclaim-rows .list-row { grid-template-areas: "glyph name size" ". meta meta"; }
+.reclaim-rows .lr-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A held row's reason is what the reader needs, so it wraps whole. */
+.reclaim-rows .is-held .lr-meta { white-space: normal; overflow-wrap: anywhere; }
+/* A held row has no button: its size still lines up with the rows that do. */
+.reclaim-rows .is-held > .list-row { padding-right: var(--hit-min); }
+.reclaim-results { list-style: none; margin: 0 0 var(--space-sm); padding: 0; font-size: var(--font-body-sm); }
+.reclaim-results > li { display: flex; gap: var(--space-sm); padding: 6px 0; overflow-wrap: anywhere; }
+.reclaim-results .icon { flex: none; width: var(--icon-inline); height: var(--icon-inline); color: var(--attention-text); }
+.reclaim-confirm-list { margin: 0 0 var(--space-sm); padding: 0; list-style: none; font-size: var(--font-body-sm); }
+.reclaim-confirm-list > li { padding: 4px 0; border-top: 1px solid var(--line-muted); overflow-wrap: anywhere; }
+.reclaim-where { display: block; color: var(--muted); }
+.passkey-actions { display: flex; flex-direction: column; gap: var(--space-sm); margin: var(--space-sm) 0 var(--gap); }
+.passkey-actions > [hidden] { display: none; }
+
 /* ------------------------------------------------------------- shortlist */
 .shortlist-row .action-row-title { display: inline-flex; align-items: center; gap: var(--space-sm); }
 .shortlist-row .action-row-title > .icon { flex: none; width: var(--icon-inline); height: var(--icon-inline); color: var(--accent-text); }

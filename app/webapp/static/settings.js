@@ -9,6 +9,7 @@ import { folderList } from './folder-list.js';
 import { initDataStructure } from './_vendored/data-structure/data-structure.js';
 import { copyText } from './search-state.js';
 import { DEFAULTS, loadFailureText, serverSentence, settingsBody } from './config-defaults.js';
+import { initPasskeys, loadPasskeys } from './reclaim/passkey.js';
 
 const $ = (id) => document.getElementById(id);
 let remoteSwitch = null;
@@ -426,6 +427,7 @@ export function initSettings(opts) {
   });
   $('rootsAutoSlot').appendChild(autoSwitch);
   buildFolderLists();
+  initPasskeys();
   $('emailBudget').addEventListener('change', (e) => save(withEmail({ download_budget_mb: e.target.value === '' ? null : Number(e.target.value) })));
   $('scheduleSelect').addEventListener('change', (e) => save({ schedule: e.target.value }));
   $('scheduleTime').addEventListener('change', (e) => { if (e.target.value) save({ schedule_time: e.target.value }); });
@@ -446,6 +448,7 @@ function openSetting(name) {
     if (shown) $('settingTitle').textContent = section.dataset.title;
   });
   dialog.showModal();
+  if (name === 'passkeys') loadPasskeys();
 }
 
 /** The server's build for the load-failure sentence, '' when it can't say. */
@@ -470,4 +473,5 @@ export async function openSettings() {
   }
   if (!d.open) d.showModal();
   dataStructure.refresh();
+  loadPasskeys();
 }

@@ -69,12 +69,12 @@ Walked 2026-11-17 against build `62c8fc0`, at widths 390, 1440, themes light, da
 | [Chrome](#chrome) | 9 |
 | [Search](#search) | 7 |
 | [Explore](#explore) | 6 |
-| [Largest](#largest) | 3 |
+| [Largest](#largest) | 5 |
 | [Types](#types) | 2 |
 | [Scans](#scans) | 5 |
 | [Documents](#documents) | 9 |
 | [Archive and Outlook macro](#archive-and-outlook-macro) | 3 |
-| [Settings](#settings) | 28 |
+| [Settings](#settings) | 29 |
 | [Keys and gestures](#keys-and-gestures) | 4 |
 
 ## Chrome
@@ -95,24 +95,24 @@ flowchart LR
   s9(["Search tab · Search"])
   s16(["Explore tab · Explore"])
   s22(["Largest tab · Largest"])
-  s25(["Types tab · Types"])
-  s27(["Scans tab · Scans"])
+  s27(["Types tab · Types"])
+  s29(["Scans tab · Scans"])
   s21(["Size and On disk · Explore"])
-  s38(["Document window · Documents"])
-  s75(["Drop a file · Keys and gestures"])
+  s40(["Document window · Documents"])
+  s78(["Drop a file · Keys and gestures"])
   s0 -->|"Search"| s9
   s0 -->|"Explore"| s16
   s0 -->|"Largest"| s22
-  s0 -->|"Types"| s25
-  s0 -->|"Scans"| s27
+  s0 -->|"Types"| s27
+  s0 -->|"Scans"| s29
   s1 -->|"the Filters & sort button"| s2
   s1 -->|"Scope pill"| s16
   s2 -->|"the info button beside Totals by"| s21
-  s8 -->|"a drop"| s38
+  s8 -->|"a drop"| s40
   s16 -->|"toolbar"| s1
   s22 -->|"toolbar"| s1
-  s25 -->|"toolbar"| s1
-  s75 -->|"the drag"| s8
+  s27 -->|"toolbar"| s1
+  s78 -->|"the drag"| s8
 ```
 
 ### `chrome.nav` Nav
@@ -228,32 +228,32 @@ flowchart LR
   s14["Preview"]
   s15["Keyboard sheet"]
   s0(["Nav · Chrome"])
-  s41(["Archive card · Archive and Outlook macro"])
-  s44(["Settings page · Settings"])
-  s32(["Document sheet · Documents"])
-  s72(["Search keys · Keys and gestures"])
-  s38(["Document window · Documents"])
+  s43(["Archive card · Archive and Outlook macro"])
+  s46(["Settings page · Settings"])
+  s34(["Document sheet · Documents"])
+  s75(["Search keys · Keys and gestures"])
+  s40(["Document window · Documents"])
   s16(["Explore tab · Explore"])
-  s42(["Archive sheet · Archive and Outlook macro"])
-  s39(["Nav in the document window · Documents"])
+  s44(["Archive sheet · Archive and Outlook macro"])
+  s41(["Nav in the document window · Documents"])
   s0 -->|"Search"| s9
   s9 -->|"no mode ready"| s10
   s9 -->|"an empty box"| s11
   s9 -->|"the Filters & sort button"| s12
   s9 -->|"results"| s13
   s9 -->|"keyboard button"| s15
-  s9 -->|"Emails on the PC"| s41
-  s9 -->|"gear"| s44
-  s10 -->|"Open Settings"| s44
+  s9 -->|"Emails on the PC"| s43
+  s9 -->|"gear"| s46
+  s10 -->|"Open Settings"| s46
   s13 -->|"a result"| s14
-  s13 -->|"a Documents row on a phone, or View"| s32
-  s13 -->|"keys line"| s72
-  s14 -->|"View or Edit here"| s32
-  s14 -->|"Open in new window"| s38
+  s13 -->|"a Documents row on a phone, or View"| s34
+  s13 -->|"keys line"| s75
+  s14 -->|"View or Edit here"| s34
+  s14 -->|"Open in new window"| s40
   s14 -->|"Show in Explore or Show folder"| s16
-  s14 -->|"the Archive card"| s42
-  s15 -->|"the table"| s72
-  s39 -->|"Search"| s9
+  s14 -->|"the Archive card"| s44
+  s15 -->|"the table"| s75
+  s41 -->|"Search"| s9
 ```
 
 ### `search.tab` Search tab
@@ -392,13 +392,13 @@ flowchart LR
   s1(["Toolbar · Chrome"])
   s2(["Filters and sort · Chrome"])
   s14(["Preview · Search"])
-  s44(["Settings page · Settings"])
-  s27(["Scans tab · Scans"])
-  s32(["Document sheet · Documents"])
-  s38(["Document window · Documents"])
+  s46(["Settings page · Settings"])
+  s29(["Scans tab · Scans"])
+  s34(["Document sheet · Documents"])
+  s40(["Document window · Documents"])
   s24(["Cleanup shortlist · Largest"])
-  s34(["Why a document can't show · Documents"])
-  s39(["Nav in the document window · Documents"])
+  s36(["Why a document can't show · Documents"])
+  s41(["Nav in the document window · Documents"])
   s0 -->|"Explore"| s16
   s1 -->|"Scope pill"| s16
   s2 -->|"the info button beside Totals by"| s21
@@ -407,17 +407,17 @@ flowchart LR
   s16 -->|"Folders"| s18
   s16 -->|"a folder"| s19
   s16 -->|"no scan"| s17
-  s16 -->|"gear"| s44
-  s17 -->|"a running scan"| s27
+  s16 -->|"gear"| s46
+  s17 -->|"a running scan"| s29
   s18 -->|"a row"| s19
   s19 -->|"a row's kebab"| s20
-  s19 -->|"a Markdown or HTML row"| s32
-  s20 -->|"View or Edit here"| s32
-  s20 -->|"Open in new window"| s38
+  s19 -->|"a Markdown or HTML row"| s34
+  s20 -->|"View or Edit here"| s34
+  s20 -->|"Open in new window"| s40
   s24 -->|"Show in Explore"| s16
-  s27 -->|"a root row"| s16
-  s34 -->|"Open Explore"| s16
-  s39 -->|"Explore"| s16
+  s29 -->|"a root row"| s16
+  s36 -->|"Open Explore"| s16
+  s41 -->|"Explore"| s16
 ```
 
 ### `explore.tab` Explore tab
@@ -511,18 +511,22 @@ flowchart LR
   s22["Largest tab"]
   s23["Largest with nothing to show"]
   s24["Cleanup shortlist"]
+  s25["Reclaimable"]
+  s26["Move to Recycle Bin confirm"]
   s0(["Nav · Chrome"])
   s1(["Toolbar · Chrome"])
-  s44(["Settings page · Settings"])
+  s46(["Settings page · Settings"])
   s16(["Explore tab · Explore"])
-  s25(["Types tab · Types"])
+  s27(["Types tab · Types"])
   s0 -->|"Largest"| s22
   s22 -->|"toolbar"| s1
   s22 -->|"Cleanup shortlist"| s24
+  s22 -->|"Reclaimable"| s25
   s22 -->|"no scan"| s23
-  s22 -->|"gear"| s44
+  s22 -->|"gear"| s46
   s24 -->|"Show in Explore"| s16
-  s25 -->|"Cleanup shortlist"| s24
+  s25 -->|"a move button or Move all"| s26
+  s27 -->|"Cleanup shortlist"| s24
 ```
 
 ### `largest.tab` Largest tab
@@ -532,6 +536,7 @@ flowchart LR
 - **Holds:**
   - the header and the toolbar
   - a Cleanup shortlist row with its count and size
+  - a Reclaimable row
   - Top 10 files for the selected folder, each with its rank, path, share, size and a bookmark
   - Top percentile with a Top 1% / 5% / 10% switch, the share of the space they hold and where they are
 - **Does:** the bookmark marks or unmarks a file for the shortlist
@@ -539,6 +544,7 @@ flowchart LR
 - **Leads to:**
   - [Toolbar](#chrometoolbar-toolbar) (toolbar)
   - [Cleanup shortlist](#largestshortlist-cleanup-shortlist) (Cleanup shortlist)
+  - [Reclaimable](#largestreclaim-reclaimable) (Reclaimable)
   - [Largest with nothing to show](#largestempty-largest-with-nothing-to-show) (no scan)
   - [Settings page](#settingssheet-settings-page) (gear)
 
@@ -565,21 +571,52 @@ flowchart LR
 - **Why:** the list lives on the server so the phone and the PC share it, and it is a list only
 - **Leads to:** [Explore tab](#exploretab-explore-tab) (Show in Explore)
 
+### `largest.reclaim` Reclaimable
+
+- **Root:** `data-surface`
+- **Reach:** the Reclaimable row on Largest
+- **Holds:**
+  - the size on disk that can be moved and how many items, across every scanned drive
+  - one disclosure per rule with matches, with its count and size on disk: Python caches, node_modules, pip and npm caches, build and dist, Temp files and crash dumps, Old installers and archives in Downloads, Older Playwright browsers, Recycle Bin, Model files held twice
+  - inside a rule, why it is safe, then its matches heaviest first, each with its folder and size on disk
+  - a move button on each match that can move, and Move all on rules that move together
+  - *A moved item stays in the Recycle Bin, where it can be restored. Space is freed only when you empty the Recycle Bin.*
+- **Does:** a move button or Move all asks first; the totals everywhere follow the move, with no rescan
+- **States:**
+  - *Looking through the scan indexes…* while it loads, *Moving N items…* and *Updating the totals…* during a move
+  - *Nothing to reclaim in the latest scans.*, *Nothing here can be moved.* or *No scan has finished yet.*
+  - an online-only or OneDrive match stays listed with the reason and no button
+  - Recycle Bin and Model files held twice only report a size
+  - what did not move, or is not confirmed, is listed above the rules with the reason
+  - on a device that cannot move, a line says why and no move button shows
+  - *The N heaviest are listed* when a rule's list is cut
+- **Why:** a move is only ever to the Recycle Bin, and each is checked again on disk first
+- **Leads to:** [Move to Recycle Bin confirm](#largestreclaim-confirm-move-to-recycle-bin-confirm) (a move button or Move all)
+
+### `largest.reclaim-confirm` Move to Recycle Bin confirm
+
+- **Root:** `data-surface`
+- **Reach:** a move button or Move all in Reclaimable
+- **Holds:** how many items and their size on disk, the first names with their folders, and that space is freed only when the bin is emptied
+- **Does:**
+  - Move to Recycle Bin moves them; on another device it asks for the passkey first
+  - × or a tap outside backs out and changes nothing
+
 ## Types
 
 ```mermaid
 flowchart LR
-  s25["Types tab"]
-  s26["Types with nothing to show"]
+  s27["Types tab"]
+  s28["Types with nothing to show"]
   s0(["Nav · Chrome"])
   s1(["Toolbar · Chrome"])
   s24(["Cleanup shortlist · Largest"])
-  s44(["Settings page · Settings"])
-  s0 -->|"Types"| s25
-  s25 -->|"toolbar"| s1
-  s25 -->|"Cleanup shortlist"| s24
-  s25 -->|"no scan"| s26
-  s25 -->|"gear"| s44
+  s46(["Settings page · Settings"])
+  s0 -->|"Types"| s27
+  s27 -->|"toolbar"| s1
+  s27 -->|"Cleanup shortlist"| s24
+  s27 -->|"no scan"| s28
+  s27 -->|"gear"| s46
 ```
 
 ### `types.tab` Types tab
@@ -609,23 +646,23 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s27["Scans tab"]
-  s28["How scanning works"]
-  s29["Email index card"]
-  s30["What the email stage reads"]
-  s31["Failed reads"]
+  s29["Scans tab"]
+  s30["How scanning works"]
+  s31["Email index card"]
+  s32["What the email stage reads"]
+  s33["Failed reads"]
   s0(["Nav · Chrome"])
   s17(["Explore with nothing to show · Explore"])
   s16(["Explore tab · Explore"])
-  s44(["Settings page · Settings"])
-  s0 -->|"Scans"| s27
-  s17 -->|"a running scan"| s27
-  s27 -->|"help button"| s28
-  s27 -->|"Email index"| s29
-  s27 -->|"a root row"| s16
-  s27 -->|"gear"| s44
+  s46(["Settings page · Settings"])
+  s0 -->|"Scans"| s29
+  s17 -->|"a running scan"| s29
   s29 -->|"help button"| s30
-  s29 -->|"Failed reads"| s31
+  s29 -->|"Email index"| s31
+  s29 -->|"a root row"| s16
+  s29 -->|"gear"| s46
+  s31 -->|"help button"| s32
+  s31 -->|"Failed reads"| s33
 ```
 
 ### `scans.tab` Scans tab
@@ -695,15 +732,15 @@ The Markdown and HTML viewer and editor, in a sheet over the app and in its own 
 
 ```mermaid
 flowchart LR
-  s32["Document sheet"]
-  s33["Outline popover"]
-  s34["Why a document can't show"]
-  s35["Document editor"]
-  s36["Changed on disk"]
-  s37["Confirm sheet"]
-  s38["Document window"]
-  s39["Nav in the document window"]
-  s40["Outline and recent documents"]
+  s34["Document sheet"]
+  s35["Outline popover"]
+  s36["Why a document can't show"]
+  s37["Document editor"]
+  s38["Changed on disk"]
+  s39["Confirm sheet"]
+  s40["Document window"]
+  s41["Nav in the document window"]
+  s42["Outline and recent documents"]
   s8(["Drop overlay · Chrome"])
   s13(["Results · Search"])
   s14(["Preview · Search"])
@@ -711,37 +748,39 @@ flowchart LR
   s20(["Row menu · Explore"])
   s16(["Explore tab · Explore"])
   s9(["Search tab · Search"])
-  s71(["Folder row menu · Settings"])
-  s73(["Document keys · Keys and gestures"])
-  s74(["Open a row · Keys and gestures"])
-  s75(["Drop a file · Keys and gestures"])
-  s8 -->|"a drop"| s38
-  s13 -->|"a Documents row on a phone, or View"| s32
-  s14 -->|"View or Edit here"| s32
-  s14 -->|"Open in new window"| s38
-  s19 -->|"a Markdown or HTML row"| s32
-  s20 -->|"View or Edit here"| s32
-  s20 -->|"Open in new window"| s38
-  s32 -->|"outline button"| s33
-  s32 -->|"Edit"| s35
-  s32 -->|"a refusal"| s34
-  s32 -->|"closing with unsaved changes"| s37
-  s32 -->|"Open in new window"| s38
-  s34 -->|"Open Explore"| s16
-  s35 -->|"Save on a changed file"| s36
-  s35 -->|"Discard"| s37
-  s36 -->|"Overwrite theirs…"| s37
-  s38 -->|"nav"| s39
-  s38 -->|"outline and recent"| s40
-  s38 -->|"Edit"| s35
-  s38 -->|"a refusal"| s34
-  s38 -->|"leaving with unsaved changes"| s37
-  s39 -->|"Search"| s9
-  s39 -->|"Explore"| s16
-  s71 -->|"Remove"| s37
-  s73 -->|"Edit"| s35
-  s74 -->|"a Markdown or HTML row"| s32
-  s75 -->|"the drop"| s38
+  s73(["Passkeys · Settings"])
+  s74(["Folder row menu · Settings"])
+  s76(["Document keys · Keys and gestures"])
+  s77(["Open a row · Keys and gestures"])
+  s78(["Drop a file · Keys and gestures"])
+  s8 -->|"a drop"| s40
+  s13 -->|"a Documents row on a phone, or View"| s34
+  s14 -->|"View or Edit here"| s34
+  s14 -->|"Open in new window"| s40
+  s19 -->|"a Markdown or HTML row"| s34
+  s20 -->|"View or Edit here"| s34
+  s20 -->|"Open in new window"| s40
+  s34 -->|"outline button"| s35
+  s34 -->|"Edit"| s37
+  s34 -->|"a refusal"| s36
+  s34 -->|"closing with unsaved changes"| s39
+  s34 -->|"Open in new window"| s40
+  s36 -->|"Open Explore"| s16
+  s37 -->|"Save on a changed file"| s38
+  s37 -->|"Discard"| s39
+  s38 -->|"Overwrite theirs…"| s39
+  s40 -->|"nav"| s41
+  s40 -->|"outline and recent"| s42
+  s40 -->|"Edit"| s37
+  s40 -->|"a refusal"| s36
+  s40 -->|"leaving with unsaved changes"| s39
+  s41 -->|"Search"| s9
+  s41 -->|"Explore"| s16
+  s73 -->|"Remove"| s39
+  s74 -->|"Remove"| s39
+  s76 -->|"Edit"| s37
+  s77 -->|"a Markdown or HTML row"| s34
+  s78 -->|"the drop"| s40
 ```
 
 ### `doc.sheet` Document sheet
@@ -827,6 +866,7 @@ flowchart LR
   - Discard in the editor (*Discard your changes?*)
   - Overwrite theirs… on the conflict screen (*Overwrite the copy on disk?*)
   - Remove in a folder list's row menu in Settings (*Remove this folder?*, with the folder's path and *Only the list changes: the folder and everything in it stay on disk.*)
+  - Remove beside a device in Passkeys (*Remove this passkey?*)
 - **Holds:** one question, its choices and ×
 - **Does:** × or a tap outside backs out and changes nothing
 - **Why:** it is built on demand and opens above an open sheet, so every confirmation shares one copy
@@ -882,17 +922,17 @@ Behind the Outlook archive feature block; the card shows on the PC only.
 
 ```mermaid
 flowchart LR
-  s41["Archive card"]
-  s42["Archive sheet"]
-  s43["Outlook macro sheet"]
+  s43["Archive card"]
+  s44["Archive sheet"]
+  s45["Outlook macro sheet"]
   s9(["Search tab · Search"])
   s14(["Preview · Search"])
-  s50(["Outlook archive group · Settings"])
-  s9 -->|"Emails on the PC"| s41
-  s14 -->|"the Archive card"| s42
-  s41 -->|"the row"| s42
-  s42 -->|"the macro info button"| s43
-  s50 -->|"Outlook macro"| s43
+  s52(["Outlook archive group · Settings"])
+  s9 -->|"Emails on the PC"| s43
+  s14 -->|"the Archive card"| s44
+  s43 -->|"the row"| s44
+  s44 -->|"the macro info button"| s45
+  s52 -->|"Outlook macro"| s45
 ```
 
 ### `archive.card` Archive card
@@ -948,79 +988,82 @@ The gear in every tab's header opens one sheet of groups; a row that holds a cho
 
 ```mermaid
 flowchart LR
-  s44["Settings page"]
-  s45["Set up folder-explorer"]
-  s46["Display group"]
-  s47["Available features group"]
-  s48["Scanning group"]
-  s49["Email group"]
-  s50["Outlook archive group"]
-  s51["Files and documents group"]
-  s52["Tray and screenshot group"]
-  s53["Remote access group"]
-  s54["Data structure group"]
-  s55["Data structure sheet"]
-  s56["Setting sheet"]
-  s57["Scan schedule"]
-  s58["Folders to scan"]
-  s59["Skipped folders"]
-  s60["Email folders"]
-  s61["Left out of the email index"]
-  s62["Mail downloads per run"]
-  s63["Outlook archiving"]
-  s64["Documents search"]
-  s65["Block remote content in HTML"]
-  s66["Reuse an open Explorer window"]
-  s67["Associate Markdown files with this app"]
-  s68["Tray click opens Quick search"]
-  s69["Screenshot"]
-  s70["Remote access"]
-  s71["Folder row menu"]
+  s46["Settings page"]
+  s47["Set up folder-explorer"]
+  s48["Display group"]
+  s49["Available features group"]
+  s50["Scanning group"]
+  s51["Email group"]
+  s52["Outlook archive group"]
+  s53["Files and documents group"]
+  s54["Tray and screenshot group"]
+  s55["Remote access group"]
+  s56["Data structure group"]
+  s57["Data structure sheet"]
+  s58["Setting sheet"]
+  s59["Scan schedule"]
+  s60["Folders to scan"]
+  s61["Skipped folders"]
+  s62["Email folders"]
+  s63["Left out of the email index"]
+  s64["Mail downloads per run"]
+  s65["Outlook archiving"]
+  s66["Documents search"]
+  s67["Block remote content in HTML"]
+  s68["Reuse an open Explorer window"]
+  s69["Associate Markdown files with this app"]
+  s70["Tray click opens Quick search"]
+  s71["Screenshot"]
+  s72["Remote access"]
+  s73["Passkeys"]
+  s74["Folder row menu"]
   s9(["Search tab · Search"])
   s10(["Search not set up · Search"])
   s16(["Explore tab · Explore"])
   s22(["Largest tab · Largest"])
-  s25(["Types tab · Types"])
-  s27(["Scans tab · Scans"])
-  s43(["Outlook macro sheet · Archive and Outlook macro"])
-  s37(["Confirm sheet · Documents"])
-  s9 -->|"gear"| s44
-  s10 -->|"Open Settings"| s44
-  s16 -->|"gear"| s44
-  s22 -->|"gear"| s44
-  s25 -->|"gear"| s44
-  s27 -->|"gear"| s44
-  s44 -->|"no config.json"| s45
-  s44 -->|"Display"| s46
-  s44 -->|"Available features"| s47
-  s44 -->|"Scanning"| s48
-  s44 -->|"Email"| s49
-  s44 -->|"Outlook archive"| s50
-  s44 -->|"Files and documents"| s51
-  s44 -->|"Tray and screenshot"| s52
-  s44 -->|"Remote access"| s53
-  s44 -->|"Data structure"| s54
-  s48 -->|"Scan schedule"| s57
-  s48 -->|"Folders to scan"| s58
-  s48 -->|"Skipped folders"| s59
-  s49 -->|"Email folders"| s60
-  s49 -->|"Left out of the index"| s61
-  s49 -->|"Mail downloads"| s62
-  s50 -->|"Outlook archiving"| s63
-  s50 -->|"Outlook macro"| s43
-  s51 -->|"Documents search"| s64
-  s51 -->|"Remote content"| s65
-  s51 -->|"Explorer window"| s66
-  s51 -->|"Markdown files"| s67
-  s52 -->|"Tray click"| s68
-  s52 -->|"Screenshot"| s69
-  s53 -->|"Remote access"| s70
-  s54 -->|"a database row"| s55
-  s58 -->|"a row's kebab"| s71
-  s59 -->|"a row's kebab"| s71
-  s60 -->|"a row's kebab"| s71
-  s61 -->|"a row's kebab"| s71
-  s71 -->|"Remove"| s37
+  s27(["Types tab · Types"])
+  s29(["Scans tab · Scans"])
+  s45(["Outlook macro sheet · Archive and Outlook macro"])
+  s39(["Confirm sheet · Documents"])
+  s9 -->|"gear"| s46
+  s10 -->|"Open Settings"| s46
+  s16 -->|"gear"| s46
+  s22 -->|"gear"| s46
+  s27 -->|"gear"| s46
+  s29 -->|"gear"| s46
+  s46 -->|"no config.json"| s47
+  s46 -->|"Display"| s48
+  s46 -->|"Available features"| s49
+  s46 -->|"Scanning"| s50
+  s46 -->|"Email"| s51
+  s46 -->|"Outlook archive"| s52
+  s46 -->|"Files and documents"| s53
+  s46 -->|"Tray and screenshot"| s54
+  s46 -->|"Remote access"| s55
+  s46 -->|"Data structure"| s56
+  s50 -->|"Scan schedule"| s59
+  s50 -->|"Folders to scan"| s60
+  s50 -->|"Skipped folders"| s61
+  s51 -->|"Email folders"| s62
+  s51 -->|"Left out of the index"| s63
+  s51 -->|"Mail downloads"| s64
+  s52 -->|"Outlook archiving"| s65
+  s52 -->|"Outlook macro"| s45
+  s53 -->|"Documents search"| s66
+  s53 -->|"Remote content"| s67
+  s53 -->|"Explorer window"| s68
+  s53 -->|"Markdown files"| s69
+  s54 -->|"Tray click"| s70
+  s54 -->|"Screenshot"| s71
+  s55 -->|"Remote access"| s72
+  s55 -->|"Passkeys"| s73
+  s56 -->|"a database row"| s57
+  s60 -->|"a row's kebab"| s74
+  s61 -->|"a row's kebab"| s74
+  s62 -->|"a row's kebab"| s74
+  s63 -->|"a row's kebab"| s74
+  s73 -->|"Remove"| s39
+  s74 -->|"Remove"| s39
 ```
 
 ### `settings.sheet` Settings page
@@ -1129,8 +1172,12 @@ flowchart LR
 ### `settings.remote-group` Remote access group
 
 - **Root:** `data-surface`
-- **Holds:** Remote access, showing On or Off
-- **Leads to:** [Remote access](#settingsremote-remote-access) (Remote access)
+- **Holds:**
+  - Remote access, showing On or Off
+  - Passkeys, showing None or the number of devices
+- **Leads to:**
+  - [Remote access](#settingsremote-remote-access) (Remote access)
+  - [Passkeys](#settingspasskeys-passkeys) (Passkeys)
 
 ### `settings.data-structure` Data structure group
 
@@ -1280,6 +1327,20 @@ flowchart LR
 - **Reach:** Settings, Remote access
 - **Holds:** a Remote access switch and a note on the address and sign-in it opens
 
+### `settings.passkeys` Passkeys
+
+- **Root:** `data-surface`
+- **Reach:** Settings, Passkeys
+- **Holds:**
+  - what a passkey is needed for, one row per enrolled device with when it was added or last used, and a note
+  - on the PC, Allow a new device for 5 minutes and Remove beside each device
+  - on another device while that window is open, Add a passkey for this device
+- **Does:**
+  - adding asks the device for Face ID, a fingerprint or its PIN
+  - Remove asks first
+- **States:** on another device with the window closed, a note says to open it on the PC; with no certificate or HTTPS, a note says what is missing
+- **Leads to:** [Confirm sheet](#docconfirm-confirm-sheet) (Remove)
+
 ### `settings.folder-menu` Folder row menu
 
 - **Root:** `data-surface`
@@ -1292,22 +1353,22 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s72["Search keys"]
-  s73["Document keys"]
-  s74["Open a row"]
-  s75["Drop a file"]
+  s75["Search keys"]
+  s76["Document keys"]
+  s77["Open a row"]
+  s78["Drop a file"]
   s13(["Results · Search"])
   s15(["Keyboard sheet · Search"])
-  s35(["Document editor · Documents"])
-  s32(["Document sheet · Documents"])
+  s37(["Document editor · Documents"])
+  s34(["Document sheet · Documents"])
   s8(["Drop overlay · Chrome"])
-  s38(["Document window · Documents"])
-  s13 -->|"keys line"| s72
-  s15 -->|"the table"| s72
-  s73 -->|"Edit"| s35
-  s74 -->|"a Markdown or HTML row"| s32
-  s75 -->|"the drag"| s8
-  s75 -->|"the drop"| s38
+  s40(["Document window · Documents"])
+  s13 -->|"keys line"| s75
+  s15 -->|"the table"| s75
+  s76 -->|"Edit"| s37
+  s77 -->|"a Markdown or HTML row"| s34
+  s78 -->|"the drag"| s8
+  s78 -->|"the drop"| s40
 ```
 
 ### `keys.search` Search keys
@@ -1393,9 +1454,11 @@ flowchart LR
 | [Row menu](#explorerow-menu-row-menu) | Open in new window | [Document window](#docwindow-document-window) |
 | [Largest tab](#largesttab-largest-tab) | toolbar | [Toolbar](#chrometoolbar-toolbar) |
 | [Largest tab](#largesttab-largest-tab) | Cleanup shortlist | [Cleanup shortlist](#largestshortlist-cleanup-shortlist) |
+| [Largest tab](#largesttab-largest-tab) | Reclaimable | [Reclaimable](#largestreclaim-reclaimable) |
 | [Largest tab](#largesttab-largest-tab) | no scan | [Largest with nothing to show](#largestempty-largest-with-nothing-to-show) |
 | [Largest tab](#largesttab-largest-tab) | gear | [Settings page](#settingssheet-settings-page) |
 | [Cleanup shortlist](#largestshortlist-cleanup-shortlist) | Show in Explore | [Explore tab](#exploretab-explore-tab) |
+| [Reclaimable](#largestreclaim-reclaimable) | a move button or Move all | [Move to Recycle Bin confirm](#largestreclaim-confirm-move-to-recycle-bin-confirm) |
 | [Types tab](#typestab-types-tab) | toolbar | [Toolbar](#chrometoolbar-toolbar) |
 | [Types tab](#typestab-types-tab) | Cleanup shortlist | [Cleanup shortlist](#largestshortlist-cleanup-shortlist) |
 | [Types tab](#typestab-types-tab) | no scan | [Types with nothing to show](#typesempty-types-with-nothing-to-show) |
@@ -1449,11 +1512,13 @@ flowchart LR
 | [Tray and screenshot group](#settingstray-tray-and-screenshot-group) | Tray click | [Tray click opens Quick search](#settingstray-click-tray-click-opens-quick-search) |
 | [Tray and screenshot group](#settingstray-tray-and-screenshot-group) | Screenshot | [Screenshot](#settingsscreenshot-screenshot) |
 | [Remote access group](#settingsremote-group-remote-access-group) | Remote access | [Remote access](#settingsremote-remote-access) |
+| [Remote access group](#settingsremote-group-remote-access-group) | Passkeys | [Passkeys](#settingspasskeys-passkeys) |
 | [Data structure group](#settingsdata-structure-data-structure-group) | a database row | [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) |
 | [Folders to scan](#settingsroots-folders-to-scan) | a row's kebab | [Folder row menu](#settingsfolder-menu-folder-row-menu) |
 | [Skipped folders](#settingsexclude-skipped-folders) | a row's kebab | [Folder row menu](#settingsfolder-menu-folder-row-menu) |
 | [Email folders](#settingsemail-roots-email-folders) | a row's kebab | [Folder row menu](#settingsfolder-menu-folder-row-menu) |
 | [Left out of the email index](#settingsemail-exclude-left-out-of-the-email-index) | a row's kebab | [Folder row menu](#settingsfolder-menu-folder-row-menu) |
+| [Passkeys](#settingspasskeys-passkeys) | Remove | [Confirm sheet](#docconfirm-confirm-sheet) |
 | [Folder row menu](#settingsfolder-menu-folder-row-menu) | Remove | [Confirm sheet](#docconfirm-confirm-sheet) |
 | [Document keys](#keysdoc-document-keys) | Edit | [Document editor](#doceditor-document-editor) |
 | [Open a row](#keysdouble-click-open-a-row) | a Markdown or HTML row | [Document sheet](#docsheet-document-sheet) |

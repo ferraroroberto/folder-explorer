@@ -32,6 +32,7 @@ from typing import Any, Optional
 
 from src import desktop, winfs
 from src.child import run_child
+from src.com_apartment import ComUnavailableError, com_apartment
 from src.reclaim import verify
 
 logger = logging.getLogger(__name__)
@@ -229,8 +230,7 @@ def _recycle_one(path: str) -> tuple[str, str]:
         PreCopyItem = PostCopyItem = PreNewItem = PostNewItem = _quiet
         UpdateProgress = ResetTimer = PauseTimer = ResumeTimer = _quiet
 
-    pythoncom.CoInitialize()
-    try:
+    with com_apartment():
         sink = _Sink()
         operation = pythoncom.CoCreateInstance(shell.CLSID_FileOperation, None, pythoncom.CLSCTX_ALL, shell.IID_IFileOperation)
         # Silent, with no dialog to answer; FOFX_RECYCLEONDELETE, FOFX_ADDUNDORECORD, FOFX_EARLYFAILURE.
@@ -251,8 +251,6 @@ def _recycle_one(path: str) -> tuple[str, str]:
         if not sink.binned or sink.refused:
             return UNCONFIRMED, GONE_UNBINNED
         return MOVED, ""
-    finally:
-        pythoncom.CoUninitialize()
 
 
 def main() -> int:
@@ -264,6 +262,8 @@ def main() -> int:
         try:
             why = SKIPPED if lost else blocked(path, listings)
             status, reason = (REFUSED, why) if why else _recycle_one(path)
+        except ComUnavailableError:
+            status, reason = FAILED, "Windows' shell could not be reached"
         except Exception as exc:  # noqa: BLE001 -- one item's trouble must not silence the rest
             status, reason = FAILED, "the move failed: " + type(exc).__name__
         lost = lost or reason == GONE_UNBINNED

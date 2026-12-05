@@ -21,6 +21,7 @@ from typing import Any, Optional
 
 from src import atomic_write, runtime_files, store, winfs
 from src.folder_match import IDS_TYPE, fold, name_words, unpack_ids
+from src.index import ManyNames
 from src.scanner import PERSON_FOLDER_RE
 from src.scanner import extension as ext_of
 
@@ -53,35 +54,21 @@ class _Patch:
 
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
-        self._folders: dict[int, dict[str, int]] = {}
-        self._files: dict[int, dict[str, int]] = {}
+        self.names = ManyNames(conn)
         self._ranges: list[tuple[int, int]] = []
         self._words: set[str] = set()
         self.gone = {c: 0 for c in (*_TOTALS, "folders")}
 
-    def _find_folder(self, names: list[str]) -> Optional[int]:
-        current = 0
-        for name in names:
-            if current not in self._folders:
-                found = self.conn.execute("SELECT id, name FROM folders WHERE parent = ?", (current,))
-                self._folders[current] = {row[1].casefold(): row[0] for row in found}
-            # A folder removed since this read stays listed here; ``remove`` asks whether its row is still there.
-            child = self._folders[current].get(name.casefold())
-            if child is None:
-                return None
-            current = child
-        return current
-
     def remove(self, names: list[str], kind: str) -> bool:
         """Take the folder or file ``names`` spells below the root out; False when this index does not hold it."""
         if kind == "folder":
-            fid = self._find_folder(names)
+            fid = self.names.folder(names)
             if not fid or self.conn.execute("SELECT 1 FROM folders WHERE id = ?", (fid,)).fetchone() is None:
                 return False
             self._remove_folder(fid)
             return True
-        folder = self._find_folder(names[:-1]) if len(names) > 1 else 0
-        return folder is not None and self._remove_file(folder, names[-1])
+        folder, rowid = self.names.file(names)
+        return folder is not None and rowid is not None and self._remove_file(folder, rowid)
 
     def _count(self, delta: dict[str, int], folders: int) -> None:
         for key, value in delta.items():
@@ -116,13 +103,9 @@ class _Patch:
             conn.execute("UPDATE folders SET hi = ? WHERE id = ?", (last, parent))
         self._count(delta, len(names))
 
-    def _remove_file(self, folder: int, name: str) -> bool:
+    def _remove_file(self, folder: int, rowid: int) -> bool:
         conn = self.conn
-        if folder not in self._files:
-            found = conn.execute("SELECT rowid, name FROM files WHERE folder_id = ?", (folder,))
-            self._files[folder] = {row[1].casefold(): row[0] for row in found}
-        rowid = self._files[folder].pop(name.casefold(), None)
-        row = None if rowid is None else conn.execute("SELECT * FROM files WHERE rowid = ?", (rowid,)).fetchone()
+        row = conn.execute("SELECT * FROM files WHERE rowid = ?", (rowid,)).fetchone()
         if row is None:
             return False
         online = winfs.is_online_only(row["attrs"])

@@ -15,6 +15,7 @@ export const DEFAULTS = {
   email: { index_path: null, roots: [], exclude: [], download_budget_mb: null },
   folder_search: { skip_levels: 0, prune_people: true, onedrive_prevails: true },
   explore: { show_hidden: false },
+  duplicates: { min_mb: 50 },
   search: { markdown: true },
   docs: { block_remote_html: false },
   desktop: { reuse_explorer_window: false },

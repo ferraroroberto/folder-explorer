@@ -59,6 +59,8 @@ DEFAULTS: dict[str, Any] = {
     # Explore: whether hidden and system items are listed. Off by default, as
     # in File Explorer; the totals count them either way.
     "explore": {"show_hidden": False},
+    # Duplicates: only files of this size or more are compared byte for byte. Set by editing config.json.
+    "duplicates": {"min_mb": 50},
     # Search: whether the Documents mode (Markdown and HTML files) is offered next to Folders and Emails. On by default;
     # off hides the mode, so only folders and emails are searched. The key keeps its first name so saved settings still apply.
     "search": {"markdown": True},
@@ -126,7 +128,7 @@ _EMAIL_KEYS = {"index_path", "roots", "exclude", "download_budget_mb"}
 # The longest path the archiver may be told to write; Windows' own limit is 260.
 MAX_PATH_LENGTH = 260
 # Settings only config.json sets: no Settings control writes them.
-READ_ONLY = ("port", "server", "archive")
+READ_ONLY = ("port", "server", "archive", "duplicates")
 
 _TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
@@ -179,6 +181,7 @@ def _clean(raw: dict[str, Any]) -> dict[str, Any]:
     for block in _ONE_SETTING:
         cfg[block] = _clean_one_setting(block, raw.get(block))
     cfg["archive"] = _clean_archive(raw.get("archive"))
+    cfg["duplicates"] = _clean_duplicates(raw.get("duplicates"))
     cfg["outlook"] = _clean_outlook(raw.get("outlook"))
     cfg["snap"] = snap_settings.clean(raw.get("snap"))
     cfg["features"] = features.clean(raw.get("features"))
@@ -187,6 +190,13 @@ def _clean(raw: dict[str, Any]) -> dict[str, Any]:
 
 def _whole(value: Any, low: int, high: int) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and low <= value <= high
+
+
+def _clean_duplicates(raw: Any) -> dict[str, Any]:
+    out: dict[str, Any] = dict(DEFAULTS["duplicates"])
+    if isinstance(raw, dict) and _whole(raw.get("min_mb"), 1, MAX_BUDGET_MB):
+        out["min_mb"] = raw["min_mb"]
+    return out
 
 
 def _clean_archive(raw: Any) -> dict[str, Any]:

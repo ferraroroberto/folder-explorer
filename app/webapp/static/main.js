@@ -8,6 +8,8 @@ import { loadLargest } from './largest.js';
 import { loadTypes, typeOptions } from './types.js';
 import { initShortlist } from './shortlist.js';
 import { initReclaim } from './reclaim/reclaim.js';
+import { initDuplicates } from './duplicates/duplicates.js';
+import { initDupeScans, loadDupeScans } from './duplicates/duplicates-scans.js';
 import { loadRoots, renderRoots, scansStatus } from './scans.js';
 import { initEmailScans, loadEmailScans } from './email-scans.js';
 import { initSettings, openSettings } from './settings.js';
@@ -142,7 +144,7 @@ async function renderActive() {
   if (!booted) return;
   const tab = state.tab;
   if (tab === 'search') { await loadSearch(); return; }
-  if (tab === 'scans') { renderRoots(); loadEmailScans(); updateHeads(); return; }
+  if (tab === 'scans') { renderRoots(); loadEmailScans(); loadDupeScans(); updateHeads(); return; }
   if (!dirty.has(tab)) return;
   const r = rootInfo();
   if (!r || !r.current) { showEmpty(emptyFor(r)); updateHeads(); return; }
@@ -366,8 +368,11 @@ async function boot() {
   initExplore({ onSelect: onFolderSelected });
   initShortlist({ showInExplore: (root, folder) => showInExplore(nav, root, folder) });
   // A move corrects the indexes in place (same scan), so the views reload from the top rather than waiting for a new scan.
-  initReclaim({ onMoved: async () => { await loadRoots(); await resetRoot(); updateHeads(); } });
+  const onMoved = async () => { await loadRoots(); await resetRoot(); updateHeads(); };
+  initReclaim({ onMoved });
+  initDuplicates({ onMoved });
   initEmailScans();
+  initDupeScans();
   initArchive();
   initDrop({ open: openIndexed, show: openDropped, ownWindow: true });
   initSettings({

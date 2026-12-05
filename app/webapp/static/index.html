@@ -265,6 +265,12 @@
               <span class="action-row-meta">Caches and temp data on every drive</span>
             </button>
           </li>
+          <li class="action-row shortlist-row">
+            <button type="button" class="action-row-main" id="dupesOpen" data-track="largest-duplicates">
+              <span class="action-row-title"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>Duplicates</span>
+              <span class="action-row-meta">Files that are byte for byte the same</span>
+            </button>
+          </li>
         </ul>
       </div>
       <div class="card">
@@ -379,6 +385,17 @@
       </div>
       <p class="sub-head">Recent runs</p>
       <ul class="rows email-runs" id="emailRuns"></ul>
+    </div>
+    <div class="card" id="dupesCard" data-surface="scans.duplicates">
+      <div class="card-head">
+        <h2 class="card-title"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>Duplicate files</h2>
+        <span class="card-head-meta" id="dupesCardMeta"></span>
+      </div>
+      <p class="row-note dupes-note" id="dupesCardNote" role="status" aria-live="polite"></p>
+      <div class="run-progress" id="dupesProgress" hidden></div>
+      <div class="scans-actions">
+        <button type="button" class="button-tint" id="findDupes" data-track="dupes-find" disabled>Find duplicates</button>
+      </div>
     </div>
     <p class="scans-note" id="scansNote"></p>
   </section>
@@ -612,6 +629,43 @@
     </div>
     <div class="detail-actions">
       <button type="button" class="button-primary detail-save-btn" id="reclaimConfirmMove" data-track="reclaim-confirm-move">Move to Recycle Bin</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="detail-dialog contents-dialog" id="dupesDialog" data-surface="largest.duplicates" data-track-view="duplicates-sheet" aria-labelledby="dupesTitle">
+  <div class="detail-card">
+    <div class="detail-header">
+      <h2 tabindex="-1" id="dupesTitle">Duplicates</h2>
+      <button type="button" class="icon-button detail-close" aria-label="Close" data-track="dupes-close" data-close>
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <p class="contents-note" id="dupesMeta" role="status" aria-live="polite"></p>
+    <p class="contents-note" id="dupesHow"></p>
+    <ul class="reclaim-results" id="dupesResults" hidden></ul>
+    <div id="dupesGroups"></div>
+    <p class="contents-note" id="dupesFoot"></p>
+  </div>
+</dialog>
+
+<dialog class="detail-dialog" id="dupesConfirm" data-surface="largest.duplicates-confirm" data-track-view="duplicates-confirm-sheet" aria-labelledby="dupesConfirmTitle">
+  <div class="detail-card">
+    <div class="detail-header">
+      <h2 tabindex="-1" id="dupesConfirmTitle">Keep this copy?</h2>
+      <button type="button" class="icon-button detail-close" aria-label="Close" data-track="dupes-confirm-close" data-close>
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="prose">
+      <ul class="reclaim-confirm-list" id="dupesConfirmKeep"></ul>
+      <p id="dupesConfirmText"></p>
+      <ul class="reclaim-confirm-list" id="dupesConfirmList"></ul>
+      <p id="dupesConfirmStays" hidden></p>
+      <p>Each copy is read in full first, and moves only if it still has the same bytes as the kept one. Space is freed only when you empty the Recycle Bin.</p>
+    </div>
+    <div class="detail-actions">
+      <button type="button" class="button-primary detail-save-btn" id="dupesConfirmMove" data-track="dupes-confirm-move">Move to Recycle Bin</button>
     </div>
   </div>
 </dialog>

@@ -36,6 +36,8 @@ Listed but with no move, with the reason:
 - anything in OneDrive, also when it is on this PC too: moving it removes the cloud copy;
 - a folder the scan could not read all of.
 
+[Duplicates](duplicates.md) moves through the same lock, guards and mover, with its own checks in place of the rules.
+
 ## A move
 
 A move names each item by rule, root, scan id, kind and item id; no path comes from the page. It holds the scan lock, so it waits while a scan runs. Then, for each item:

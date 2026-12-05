@@ -113,6 +113,24 @@ CREATE TABLE IF NOT EXISTS filed_since (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     day TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS file_hashes (
+    path_key TEXT PRIMARY KEY,
+    size INTEGER NOT NULL,
+    mtime INTEGER NOT NULL,
+    identity TEXT NOT NULL,
+    links INTEGER NOT NULL,
+    partial TEXT NOT NULL,
+    full TEXT
+);
+CREATE TABLE IF NOT EXISTS duplicate_runs (
+    id INTEGER PRIMARY KEY,
+    trigger TEXT NOT NULL,
+    status TEXT NOT NULL,
+    started_at REAL NOT NULL,
+    finished_at REAL,
+    counts TEXT,
+    message TEXT
+);
 """
 
 # Recent documents kept; the sidebar shows fewer, so one that left the scan still leaves a full list.

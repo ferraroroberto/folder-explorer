@@ -29,7 +29,7 @@ class Refused(Exception):
     """Why the item is not moved; the message is shown as it is."""
 
 
-def _cloud(entry: winfs.Entry) -> Optional[str]:
+def cloud_reason(entry: winfs.Entry) -> Optional[str]:
     if winfs.is_online_only(entry.attrs):
         return rules.ONLINE_ONLY
     if entry.attrs & rules.CLOUD_ATTRS or (entry.reparse_tag & _CLOUD_MASK) == _CLOUD_TAG:
@@ -37,7 +37,7 @@ def _cloud(entry: winfs.Entry) -> Optional[str]:
     return None
 
 
-def _join(parts: list[str]) -> str:
+def join(parts: list[str]) -> str:
     return parts[0] + os.sep + os.sep.join(parts[1:])
 
 
@@ -75,7 +75,7 @@ def _walk_down(parts: list[str], listings: Listings) -> tuple[winfs.Entry, dict[
     entry: Optional[winfs.Entry] = None
     siblings: dict[str, winfs.Entry] = {}
     for depth in range(1, len(parts)):
-        siblings, marked = listings.above(_join(parts[:depth]))
+        siblings, marked = listings.above(join(parts[:depth]))
         if marked:
             raise Refused(EXCLUDED)
         entry = siblings.get(parts[depth].casefold())
@@ -83,7 +83,7 @@ def _walk_down(parts: list[str], listings: Listings) -> tuple[winfs.Entry, dict[
             raise Refused(GONE)
         if winfs.is_link(entry):
             raise Refused(LINKED)
-        reason = _cloud(entry)
+        reason = cloud_reason(entry)
         if reason:
             raise Refused(reason)
     if entry is None:  # a drive itself is never an item
@@ -100,7 +100,7 @@ def _check_below(path: str, lister: Lister) -> tuple[int, int]:
         for entry in _list(lister, folder):
             if winfs.is_link(entry):
                 continue
-            reason = _cloud(entry)
+            reason = cloud_reason(entry)
             if reason:
                 raise Refused(reason)
             if entry.is_dir:

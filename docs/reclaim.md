@@ -55,6 +55,17 @@ Both guards are needed. Probed on Windows 11:
 
 Each item answers `moved`, `refused`, `failed` (it is still there: usually something has it open) or `not_confirmed` (no answer, or it went without the bin naming it; nothing after it is attempted).
 
+## Clean all
+
+**Clean all** at the top of the sheet moves every rule that moves together (Python caches, node_modules, pip and npm caches, temp files and crash dumps, old installers and archives) after one confirm that gives the item count, the size on disk and one line per rule. It sends one move request per rule, in the sheet's order, each of the rule's listed matches that can move, so every request is checked, guarded and corrected as a move on its own. A progress line names the rule being moved, and the result lists each rule with how many moved and every item that did not.
+
+- It never sends the Recycle Bin or model files (report only), nor build and dist or older Playwright browsers, which keep their one-at-a-time move; the confirm says how many are left.
+- A rule with more than 200 matches moves its 200 listed ones; the confirm counts the rest as following in a later run.
+- A refused or failed item, or a request the server turns down (a scan is running), is reported under its rule and the next rule still runs.
+- A move that is **not confirmed**, or a request with no answer or a server error, stops the run: nothing after it is attempted, as the mover itself stops after an item that vanished without reaching the bin. The unattempted rules are listed as such.
+- From another device each rule asks its own passkey, after a tap on **Continue**, so an answer always follows a tap. Cancelling a passkey, or closing the sheet at a Continue, stops the run.
+- On this PC the run continues if the sheet is closed; a reload ends it after the rule being moved.
+
 ## Totals after a move
 
 The current index is never changed in place. A corrected copy without the moved items is written (`<root>-<scan id>.r1.sqlite3`), and the scan's row is pointed at it, so Explore, Largest, Types and search are right at once. The scan id and every item id stay the same. On a large drive the copy takes a few seconds. The next scan replaces it as usual.

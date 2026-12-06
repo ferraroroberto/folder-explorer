@@ -608,6 +608,8 @@
     </div>
     <p class="contents-note" id="reclaimMeta" role="status" aria-live="polite"></p>
     <p class="contents-note" id="reclaimHow"></p>
+    <button type="button" class="button-tint reclaim-clean-all" id="reclaimCleanAll" data-track="reclaim-clean-all" hidden></button>
+    <button type="button" class="button-primary reclaim-clean-all" id="reclaimContinue" data-track="reclaim-continue" hidden></button>
     <ul class="reclaim-results" id="reclaimResults" hidden></ul>
     <div id="reclaimRules"></div>
     <p class="contents-note">A moved item stays in the Recycle Bin, where it can be restored. Space is freed only when you empty the Recycle Bin.</p>
@@ -625,6 +627,7 @@
     <div class="prose">
       <p id="reclaimConfirmText"></p>
       <ul class="reclaim-confirm-list" id="reclaimConfirmList"></ul>
+      <p id="reclaimConfirmNote" hidden></p>
       <p>Space is freed only when you empty the Recycle Bin.</p>
     </div>
     <div class="detail-actions">

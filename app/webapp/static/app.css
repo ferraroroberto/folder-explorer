@@ -470,6 +470,10 @@ button.list-row .lr-name { font-weight: 600; }
 .reclaim-size { grid-area: size; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .reclaim-rule > .row-note { margin-bottom: var(--space-sm); }
 .reclaim-all { margin-bottom: var(--space-sm); }
+.reclaim-clean-all { width: 100%; margin-bottom: var(--space-sm); }
+.reclaim-clean-all[hidden] { display: none; }
+.reclaim-results > li.is-ok .icon { color: var(--success-text); }
+.reclaim-results > li.is-sub { padding-left: calc(var(--icon-inline) + var(--space-sm)); }
 .reclaim-rows .list-row { grid-template-areas: "glyph name size" ". meta meta"; }
 .reclaim-rows .lr-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A held row's reason is what the reader needs, so it wraps whole. */

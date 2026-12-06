@@ -530,7 +530,7 @@ flowchart LR
   s22 -->|"no scan"| s24
   s22 -->|"gear"| s50
   s25 -->|"Show in Explore"| s16
-  s26 -->|"a move button or Move all"| s27
+  s26 -->|"a move button, Move all or Clean all"| s27
   s28 -->|"Cleanup shortlist"| s25
   s30 -->|"a copy"| s31
 ```
@@ -601,10 +601,15 @@ flowchart LR
   - one disclosure per rule with matches, with its count and size on disk: Python caches, node_modules, pip and npm caches, build and dist, Temp files and crash dumps, Old installers and archives in Downloads, Older Playwright browsers, Recycle Bin, Model files held twice
   - inside a rule, why it is safe, then its matches heaviest first, each with its folder and size on disk
   - a move button on each match that can move, and Move all on rules that move together
+  - Clean all with the size it moves, above the rules: every rule that moves together, in one go
   - *A moved item stays in the Recycle Bin, where it can be restored. Space is freed only when you empty the Recycle Bin.*
-- **Does:** a move button or Move all asks first; the totals everywhere follow the move, with no rescan
+- **Does:**
+  - a move button, Move all or Clean all asks first; the totals everywhere follow the move, with no rescan
+  - Clean all moves one rule after another, one request each: a rule that fails does not stop the next, an unconfirmed move stops the run; on another device a Continue button comes before each later rule's passkey
 - **States:**
-  - *Looking through the scan indexes…* while it loads, *Moving N items…* and *Updating the totals…* during a move
+  - *Looking through the scan indexes…* while it loads, *Moving N items…* and *Updating the totals…* during a move, *Cleaning group N of M: rule · N items…* during Clean all
+  - after Clean all, each rule's line with how many moved and each item that did not, and *Stopped: …* when the run ended early
+  - Clean all is absent where nothing can move
   - *Nothing to reclaim in the latest scans.*, *Nothing here can be moved.* or *No scan has finished yet.*
   - an online-only or OneDrive match stays listed with the reason and no button
   - Recycle Bin and Model files held twice only report a size
@@ -612,13 +617,15 @@ flowchart LR
   - on a device that cannot move, a line says why and no move button shows
   - *The N heaviest are listed* when a rule's list is cut
 - **Why:** a move is only ever to the Recycle Bin, and each is checked again on disk first
-- **Leads to:** [Move to Recycle Bin confirm](#largestreclaim-confirm-move-to-recycle-bin-confirm) (a move button or Move all)
+- **Leads to:** [Move to Recycle Bin confirm](#largestreclaim-confirm-move-to-recycle-bin-confirm) (a move button, Move all or Clean all)
 
 ### `largest.reclaim-confirm` Move to Recycle Bin confirm
 
 - **Root:** `data-surface`
-- **Reach:** a move button or Move all in Reclaimable
-- **Holds:** how many items and their size on disk, the first names with their folders, and that space is freed only when the bin is emptied
+- **Reach:** a move button, Move all or Clean all in Reclaimable
+- **Holds:**
+  - how many items and their size on disk, the first names with their folders, and that space is freed only when the bin is emptied
+  - for Clean all, one line per rule instead of names, then what is left out: the Recycle Bin is not emptied, build and dist and older Playwright browsers move one at a time, and the smaller matches of a cut list
 - **Does:**
   - Move to Recycle Bin moves them; on another device it asks for the passkey first
   - × or a tap outside backs out and changes nothing
@@ -1528,7 +1535,7 @@ flowchart LR
 | [Largest tab](#largesttab-largest-tab) | no scan | [Largest with nothing to show](#largestempty-largest-with-nothing-to-show) |
 | [Largest tab](#largesttab-largest-tab) | gear | [Settings page](#settingssheet-settings-page) |
 | [Cleanup shortlist](#largestshortlist-cleanup-shortlist) | Show in Explore | [Explore tab](#exploretab-explore-tab) |
-| [Reclaimable](#largestreclaim-reclaimable) | a move button or Move all | [Move to Recycle Bin confirm](#largestreclaim-confirm-move-to-recycle-bin-confirm) |
+| [Reclaimable](#largestreclaim-reclaimable) | a move button, Move all or Clean all | [Move to Recycle Bin confirm](#largestreclaim-confirm-move-to-recycle-bin-confirm) |
 | [Types tab](#typestab-types-tab) | toolbar | [Toolbar](#chrometoolbar-toolbar) |
 | [Types tab](#typestab-types-tab) | Cleanup shortlist | [Cleanup shortlist](#largestshortlist-cleanup-shortlist) |
 | [Types tab](#typestab-types-tab) | no scan | [Types with nothing to show](#typesempty-types-with-nothing-to-show) |

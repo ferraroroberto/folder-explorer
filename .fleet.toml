@@ -4,7 +4,7 @@
 layer       = "working-web"
 icon        = "🗂️"
 port        = ":8453"
-description = "Disk-space explorer with folder tree, largest files, file types, folder and mail search, and cleanup of caches and duplicate files to the Recycle Bin."
+description = "Disk-space explorer: folder tree, largest files, search, and cache and duplicate cleanup"
 depends_on  = ["project-scaffolding"]
 shape       = "webapp-tray"
 extra_roots = []

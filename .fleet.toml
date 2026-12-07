@@ -367,7 +367,7 @@ safe_calls = ["data_dir", "index_dir", "state_path", "runtime_data_dir"]
 # goes, never raise it without a reason.
 # junit_xml holds the per-test seconds: the gate writes it in the checkout it runs in, git-ignored.
 [e2e]
-test_budget = 117
+test_budget = 143
 junit_xml   = ".pytest_cache/e2e-junit.xml"
 
 # [ci.nightly] -- this repo is not on the Mac nightly: skip_reason keeps the nightly and

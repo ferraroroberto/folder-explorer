@@ -14,24 +14,26 @@ On a Windows PC, follow [Start here](docs/start-here.md): prerequisites, setup, 
 
 - **Tray (always on):** `tray.bat`. Starts the tray, which starts the web app and restarts it if it dies. `tray.bat --restart` restarts both. `setup.bat -Startup` starts the tray at sign-in.
 - **Console only:** `scripts\start.bat` (or `& .\.venv\Scripts\python.exe -m app.webapp`); Ctrl-C stops it.
-- Open `http://127.0.0.1:8453/` on this PC. With remote access on, the tailnet address is `https://<this-pc>.<tailnet>.ts.net:8453/`.
+- Open `http://127.0.0.1:8453/` on this PC; the phone's address is under [Remote access](#remote-access-phone).
 
 ## Remote access (phone)
 
-One setting, `remote_access` in `config.json`, also shown as a switch in Settings:
+One setting, `remote_access` in `config.json` (on unless it says `false`), also shown as a switch in Settings. The vendored `src/remote_bind.py` (the one rule every fleet app shares) turns it, the stored password and the certificate folder into where the app listens:
 
 | `remote_access` | Binds | Cert | Sign-in |
 | --- | --- | --- | --- |
-| `true` (default) | every interface, HTTPS | the tailnet certificate in `webapp/certificates/` | password, then a bearer token; this PC never needs it |
+| `true` (default), password set, tailnet certificate in `webapp/certificates/` | every interface, HTTPS | the tailnet certificate | password, then a bearer token; this PC never needs it |
+| `true`, password set, no certificate | every interface, HTTPS | a self-signed one the app makes in `webapp/certificates/` once and renews within 30 days of expiry; the phone asks for Proceed the first time | the same |
+| `true`, no password yet | `127.0.0.1` only, plain HTTP | none | none |
 | `false` | `127.0.0.1` only, plain HTTP | none | none |
 
-The change applies on the next start (tray menu **Restart web app**, or `tray.bat --restart`). With `true` but no certificate yet, the app stays on loopback and Settings says so.
+The phone opens `https://<this-pc's IP>:8453/` (accept the browser's one-time warning with Proceed), or on a tailnet `https://<this-pc>.<tailnet>.ts.net:8453/`. The app is never reachable from another device without sign-in: until a password is set it stays on this PC and Settings says to set one. A certificate pair that the app did not make (the tailnet one from `scripts/gen_tailscale_cert.py`) is never replaced by it, and the self-signed one blocks installing as an app and the service worker, so on a tailnet issue the tailnet certificate (it overwrites the self-signed pair). A pair that cannot be read or made keeps the app on this PC and the log says why. The change applies on the next start (tray menu **Restart web app**, or `tray.bat --restart`).
 
 **Passkeys.** Moving something to the Recycle Bin from another device needs a passkey: on the PC, Settings → Passkeys opens a 5-minute window; on the phone, the same row adds it ([docs/reclaim.md](docs/reclaim.md#from-another-device)).
 
 **Page load.** At start the app bundles the main page's JavaScript with a pinned esbuild (`npx`, cached under the runtime-data folder) so the browser fetches it in a couple of requests; with no Node, or until the build lands, the page loads its modules one by one and works the same.
 
-The one-time setup for the phone (password, token, certificate, sign-in) is [Start here, steps 9 to 11](docs/start-here.md#9-optional-set-the-sign-in-password-and-token-human). HTTPS certificates must be on in the Tailscale admin console, and every start renews the certificate when it is within 30 days of expiry. The password goes through the vendored `src/password.py` every fleet app shares, which keeps only a salted hash in the gitignored `config/app_password.json`; any non-empty password works. A `FOLDER_EXPLORER_PASSWORD` left in `.env` from before still signs in until a password is set this way; after, it is ignored and can be deleted.
+The one-time setup for the phone (password, token, certificate, sign-in) is [Start here, steps 9 to 11](docs/start-here.md#9-optional-set-the-sign-in-password-and-token-human). For the tailnet certificate, HTTPS certificates must be on in the Tailscale admin console; every start renews it when it is within 30 days of expiry. The password goes through the vendored `src/password.py` every fleet app shares, which keeps only a salted hash in the gitignored `config/app_password.json`; any non-empty password works. A `FOLDER_EXPLORER_PASSWORD` left in `.env` from before still signs in until a password is set this way; after, it is ignored and can be deleted.
 
 **Wrong passwords.** Each device gets 5 free wrong passwords; every further one makes it wait 2 s, doubling to 5 minutes (the sheet shows the wait from the `429` + `Retry-After` reply), and a correct password or an hour of quiet starts it over. This PC is never locked out. The state is in memory, so a restart clears it. Three wrong passwords in a row from one device send one Telegram message to the `coding alerts` chat (app name, device address and count, never a password), at most one per five minutes. It needs `FOLDER_EXPLORER_TELEGRAM_BOT_TOKEN` and `FOLDER_EXPLORER_TELEGRAM_ALERT_CHAT_ID` in `.env`; without them the alert is logged as `unconfigured` at warning level. The alert is the vendored `src/login_alert.py`, the same in every fleet app.
 

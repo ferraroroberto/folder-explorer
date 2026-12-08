@@ -108,17 +108,17 @@ The first asks the owner for a password twice and stores only its salted hash. T
 - **Check:** the first ends with `Password set`, the second with `new token saved to .env` or `a token is already set`.
 - **If it fails:** the two entries differed or the password was empty, and nothing changed. Run it again.
 
-## 10. Optional: issue the certificate for remote access (human)
+## 10. Optional: issue the tailnet certificate for remote access (human)
 
-Tailscale must be installed and signed in on this PC, with **HTTPS Certificates** switched on in the Tailscale admin console. `remote_access` is on by default ([what it changes](quick-reference.md#remote-access)).
+With a password set (step 9) the app already serves the phone over HTTPS by this PC's IP with a self-signed certificate it makes on the first start; the browser asks to Proceed once. This step is for a tailnet, where the certificate is trusted without a warning and the app can be installed on the phone. Tailscale must be installed and signed in on this PC, with **HTTPS Certificates** switched on in the Tailscale admin console. `remote_access` is on by default ([what it changes](quick-reference.md#remote-access)).
 
 ```powershell
 & .\.venv\Scripts\python.exe scripts\gen_tailscale_cert.py
 .\tray.bat --restart
 ```
 
-- **Check:** the restart exits 0 and `curl.exe -k https://127.0.0.1:8453/api/version` answers with the same `git_sha` as in step 5. From now on the app serves HTTPS only.
-- **If it fails:** `tailscale status failed` means Tailscale is not running or not signed in; a certificate refusal means HTTPS Certificates is still off. While there is no certificate, the app stays on this PC over plain HTTP and Settings says so.
+- **Check:** the restart exits 0 and `curl.exe -k https://127.0.0.1:8453/api/version` answers with the same `git_sha` as in step 5. From now on the app serves HTTPS only, with the tailnet certificate in place of the self-signed one.
+- **If it fails:** `tailscale status failed` means Tailscale is not running or not signed in; a certificate refusal means HTTPS Certificates is still off. Until a password is set the app stays on this PC over plain HTTP and Settings says so.
 
 ## 11. Optional: sign in from the phone (human)
 

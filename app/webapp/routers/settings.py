@@ -10,14 +10,14 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
 from app.webapp.auth import is_pc_itself, require_this_pc
-from app.webapp.bind import resolve_bind
+from app.webapp.bind import password_set, resolve_bind
 from app.webapp.build import BUILD_INFO
 from app.webapp.feature_gate import require
 from app.webapp.routers.archive import OFF_REASON, archive_status, bridge_off
 from app.webapp.state import REQUEST_STATS
-from src import config, features, file_assoc, folder_lists, password, store
+from src import config, features, file_assoc, folder_lists, store
 from src.health_routes import health_router
-from src.secrets_env import PASSWORD_VAR, TOKEN_VAR, get_secret
+from src.remote_bind import hint
 from src.snap import settings as snap_settings
 from src.snap.folder import open_save_folder
 
@@ -60,7 +60,8 @@ def settings_body(pc: bool) -> dict[str, Any]:
             "running": running,
             "would_be": wanted.state,
             "restart_needed": running != wanted.state,
-            "password_set": bool(password.is_configured(legacy=get_secret(PASSWORD_VAR)) and get_secret(TOKEN_VAR)),
+            "password_set": password_set(),
+            "hint": hint(running),
         },
         "index_bytes": store.index_bytes(),
         "archive": archive_status(cfg, pc),

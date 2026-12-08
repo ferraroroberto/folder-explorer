@@ -30,8 +30,8 @@ The app opens no other port.
 
 | Setting | Listens on | Protocol | Sign-in |
 |---|---|---|---|
-| `true` (default) with a certificate | every interface | HTTPS | other devices sign in; this PC never does |
-| `true` without a certificate | this PC only | HTTP | none |
+| `true` (default), a password set | every interface | HTTPS (the tailnet certificate, else a self-signed one the app makes) | other devices sign in; this PC never does |
+| `true`, no password yet | this PC only | HTTP | none |
 | `false` | this PC only | HTTP | none |
 
 The certificate, password rules and wrong-password alert: [README, Remote access](../README.md#remote-access-phone).

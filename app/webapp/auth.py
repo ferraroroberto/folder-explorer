@@ -1,4 +1,4 @@
-"""Sign-in for callers on other devices: password -> bearer token, loopback exempt.
+"""Sign-in for callers on other devices: password -> bearer token, loopback exempt (the fleet rule, ``src/remote_bind.py``).
 
 A request from this PC (loopback, or the PC's own tailnet or LAN address) always passes. A request from any other
 device must carry ``Authorization: Bearer <token>``; the page gets the token
@@ -33,6 +33,7 @@ from src import password
 from src.login_alert import build_login_alert
 from src.login_lockout import LoginLockout, retry_after_header
 from src.notify import Notifier, TelegramConfig, build_notifier
+from src.remote_bind import requires_sign_in
 from src.secret_compare import secrets_equal
 from src.secrets_env import (
     PASSWORD_VAR,
@@ -45,7 +46,6 @@ from src.this_pc import is_local_address
 
 logger = logging.getLogger(__name__)
 
-LOOPBACK = frozenset({"127.0.0.1", "::1", "localhost"})
 _OPEN_EXACT = frozenset({"/", "/doc", "/healthz", "/api/login", "/api/version", "/favicon.ico", "/manifest.webmanifest"})
 _OPEN_PREFIXES = ("/static/",)
 
@@ -104,7 +104,7 @@ def is_pc_itself(scope_or_request: Any) -> bool:
     this PC: an address, ``localhost``, the computer's name or the certificate's.
     """
     peer = _client(scope_or_request)
-    if not (peer in LOOPBACK or is_local_address(peer)):
+    if requires_sign_in(peer) and not is_local_address(peer):
         return False
     named = _named_host(scope_or_request)
     if _names_this_pc(named):

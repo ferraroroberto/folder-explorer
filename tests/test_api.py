@@ -8,8 +8,15 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.webapp.bind import STATE_NO_CERT, STATE_OFF, STATE_ON, resolve_bind
+from app.webapp import bind as app_bind
+from app.webapp.bind import page_base, resolve_bind
 from app.webapp.server import app
+from src.remote_bind import (
+    STATE_NO_PASSWORD,
+    STATE_OFF,
+    STATE_SELF_SIGNED,
+    STATE_TAILNET,
+)
 from tests.conftest import write_config
 from tests.fixture_tree import FILES, TOTAL_BYTES, build_tree, make_sparse
 
@@ -132,14 +139,50 @@ def test_shell_answers_a_repeat_with_304(isolated: Path) -> None:
         assert stale.status_code == 200 and "/static/main.js?v=" in stale.text
 
 
-def test_bind_follows_the_remote_access_setting(tmp_path: Path) -> None:
+def test_bind_follows_the_remote_access_setting_and_the_password(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     cfg = {"port": 8453, "remote_access": False}
+    monkeypatch.setattr(app_bind, "password_set", lambda: True)
     assert resolve_bind(cfg, tmp_path).state == STATE_OFF
     assert resolve_bind(cfg, tmp_path).host == "127.0.0.1"
     cfg["remote_access"] = True
-    assert resolve_bind(cfg, tmp_path).state == STATE_NO_CERT
-    assert resolve_bind(cfg, tmp_path).scheme == "http"
-    (tmp_path / "cert.pem").write_text("c")
-    (tmp_path / "key.pem").write_text("k")
-    on = resolve_bind(cfg, tmp_path)
-    assert (on.state, on.host, on.scheme) == (STATE_ON, "0.0.0.0", "https")
+    monkeypatch.setattr(app_bind, "password_set", lambda: False)
+    no_password = resolve_bind(cfg, tmp_path)
+    assert (no_password.state, no_password.host, no_password.scheme) == (STATE_NO_PASSWORD, "127.0.0.1", "http")
+    assert not list(tmp_path.iterdir()), "no certificate is made while the app stays on this PC"
+    monkeypatch.setattr(app_bind, "password_set", lambda: True)
+    own = resolve_bind(cfg, tmp_path)
+    assert (own.state, own.host, own.scheme) == (STATE_SELF_SIGNED, "0.0.0.0", "https")
+    assert (tmp_path / "cert.pem").is_file() and (tmp_path / "key.pem").is_file()
+    assert resolve_bind(cfg, tmp_path).cert == own.cert
+
+
+def test_a_certificate_not_made_here_is_the_tailnet_one_and_names_the_page(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import datetime
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509.oid import NameOID
+
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "invented.tailnet.ts.net")])
+    now = datetime.datetime.now(datetime.timezone.utc)
+    cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+            .serial_number(x509.random_serial_number()).not_valid_before(now).not_valid_after(now + datetime.timedelta(days=60))
+            .add_extension(x509.SubjectAlternativeName([x509.DNSName("invented.tailnet.ts.net")]), critical=False)
+            .sign(key, hashes.SHA256()))
+    (tmp_path / "cert.pem").write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    (tmp_path / "key.pem").write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                                         serialization.NoEncryption()))
+    monkeypatch.setattr(app_bind, "password_set", lambda: True)
+    cfg = {"port": 8453, "remote_access": True}
+    assert resolve_bind(cfg, tmp_path).state == STATE_TAILNET
+    assert page_base(cfg, tmp_path) == "https://invented.tailnet.ts.net:8453"
+
+
+def test_a_window_on_this_pc_opens_the_loopback_address_without_a_tailnet_certificate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(app_bind, "password_set", lambda: True)
+    cfg = {"port": 8453, "remote_access": True}
+    assert page_base(cfg, tmp_path) == "https://127.0.0.1:8453"
+    monkeypatch.setattr(app_bind, "password_set", lambda: False)
+    assert page_base(cfg, tmp_path) == "http://127.0.0.1:8453"

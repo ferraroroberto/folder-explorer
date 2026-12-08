@@ -50,7 +50,7 @@ export function settingsBody(raw) {
   if (!isObject(raw) || !isObject(raw.config)) return null;
   return {
     config: configWithDefaults(raw.config),
-    remote: { configured: true, running: 'off', would_be: 'off', restart_needed: false, password_set: false, ...(isObject(raw.remote) ? raw.remote : {}) },
+    remote: { configured: true, running: 'off', would_be: 'off', restart_needed: false, password_set: false, hint: '', ...(isObject(raw.remote) ? raw.remote : {}) },
     archive: { ready: false, reason: 'This server does not report it', ...(isObject(raw.archive) ? raw.archive : {}) },
     // Where screenshots go, and whether this device may open it (this PC only); an older server reports neither.
     snap_folder: {

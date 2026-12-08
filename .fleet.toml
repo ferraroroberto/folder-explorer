@@ -191,7 +191,7 @@ fleet_glossary = { src = "docs/fleet-glossary.md", sha = "a43dfb7c90ac6b2d30b70f
 glossary_ratchet = { src = "scripts/glossary_ratchet.py", sha = "dae54909419be4d63b1aca69552535eed3187073", dest = "scripts/glossary_ratchet.py" }
 schema_routes = { src = "src/schema_routes.py", sha = "b2aee10ff3db033495dc535e6993ec6a331b98b6", dest = "src/schema_routes.py" }
 data-structure = { src = "app/webapp/static/_vendored/data-structure", sha = "b2aee10ff3db033495dc535e6993ec6a331b98b6", dest = "app/webapp/static/_vendored/data-structure" }
-tray_lifecycle = { src = "scripts/tray_lifecycle.ps1", sha = "7cd5f876f5b581a54f934db92009a45cb2a05499", dest = "scripts/tray_lifecycle.ps1" }
+tray_lifecycle = { src = "scripts/tray_lifecycle.ps1", sha = "af465ff6e291e033f2f1343fe58c8828e9b17cda", dest = "scripts/tray_lifecycle.ps1" }
 
 # [install] -- what `setup.bat` (src/installer.py, vendored) does for this app; docs/install.md.
 # config.json is the one settings file (topped up with the keys config.example.json has and it lacks); .env is

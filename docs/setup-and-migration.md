@@ -16,7 +16,7 @@ The copy list was derived from the code, not from memory: every path the app rea
 | `<repo>\.env` | Secrets | copy |
 | `<repo>\mailboxes.json` | The mailbox registry for the archive verbs | copy |
 | `<repo>\config\app_password.json` (or `APP_PASSWORD_FILE`) | The salted password hash | copy or set again |
-| `<repo>\webapp\certificates\` | The tailnet certificate and key | issue again on another computer |
+| `<repo>\webapp\certificates\` | The tailnet certificate and key, or the self-signed pair the app made | on another computer the app makes a self-signed pair at its first start with a password set; issue the tailnet one again there if wanted |
 | `<runtime-data>` | The scan history and indexes, the email index, logs, backups | see below |
 
 `<runtime-data>` is `C:\sqlite\folder-explorer\` by default. `FOLDER_EXPLORER_DATA_DIR` names the folder itself and `FLEET_DATA_ROOT` names a root that holds one folder per app. It is never under `<repo>`.
@@ -33,7 +33,7 @@ The list [a migration](install.md#migrate) works from. The `<runtime-data>` rows
 | `.env` | If remote access is on | The names are `FOLDER_EXPLORER_TOKEN` (written by `scripts\gen_token.py`), and the optional `FOLDER_EXPLORER_TELEGRAM_BOT_TOKEN` and `FOLDER_EXPLORER_TELEGRAM_ALERT_CHAT_ID` for the wrong-password alert. An old `FOLDER_EXPLORER_PASSWORD` line is read only until a password hash exists. Copy over a private channel, never by mail or a shared folder; or mint a new token with `scripts\gen_token.py` and sign in again on each device. |
 | `config\app_password.json` (or the file `APP_PASSWORD_FILE` names) | If remote access is on | Or run `python -m src.password set` on the new copy. |
 | `mailboxes.json` | If you use the archive verbs | Names and addresses are machine-local and never committed; `mailboxes.sample.json` is the template. |
-| `webapp\certificates\` | Same computer only | The certificate is issued per machine and names its tailnet host: on another computer run `scripts\gen_tailscale_cert.py` there instead. |
+| `webapp\certificates\` | Same computer only | The certificate is issued per machine and names its tailnet host or this PC's addresses: on another computer the app makes a self-signed one by itself, or run `scripts\gen_tailscale_cert.py` there for a tailnet one. |
 | `<runtime-data>\state.sqlite3` | Optional | Scan history, saved searches, recent documents, found documents, the cleanup shortlist, the filing log and the duplicate hashes. A scan, search or document row is tied to a root by its key, which comes from the folder's name (a drive root by its letter), so it carries over only for a root with the same key on the new machine. The filing log keeps full paths, as they were on the old machine. Without it the app starts with empty history and rescans, and the filing log starts again from the day after. |
 | `<runtime-data>\filed-gaps.jsonl` | With `state.sqlite3` | Only there after a write to the filing log failed: the days [the filed-mail list](service-api.md#get-apiv1mailfiled) answers as an error. Without it a copied log would read those days as complete. |
 | `<runtime-data>\emails.sqlite3` | Optional, rebuildable | The email index. Rebuild with `python -m app.cli email index --fresh`, which reads every mail again (and downloads online-only mail, within `email.download_budget_mb`). Copy it to avoid that, then run `email index` once to bring it up to date. |

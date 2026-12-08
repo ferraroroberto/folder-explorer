@@ -1400,7 +1400,7 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Reach:** Settings, Remote access
-- **Holds:** a Remote access switch and a note on the address and sign-in it opens
+- **Holds:** a Remote access switch and a note saying what the running bind means, reachable over HTTPS with sign-in (tailnet or self-signed certificate), this PC only until a password is set, or off
 
 ### `settings.passkeys` Passkeys
 

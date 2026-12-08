@@ -147,7 +147,8 @@ def test_the_settings_body_names_the_save_folder_and_whether_this_caller_may_ope
 
 def test_open_folder_shows_the_configured_folder_for_this_pc_only(isolated: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     shots = isolated / "shots"
-    (isolated / "config.json").write_text(json.dumps({"snap": {"folder": str(shots)}}), encoding="utf-8")
+    # Remote access off: this test is about the caller, and a password with it on would make the bind rule write a certificate.
+    (isolated / "config.json").write_text(json.dumps({"snap": {"folder": str(shots)}, "remote_access": False}), encoding="utf-8")
     shown: list[str] = []
     monkeypatch.setattr(desktop, "open_in_explorer", lambda folder, started=None: shown.append(folder))
     monkeypatch.setenv("FOLDER_EXPLORER_PASSWORD", "invented-password")

@@ -1,10 +1,10 @@
-"""``python -m app.webapp``: serve the app with the bind the ``remote_access`` setting picks.
+"""``python -m app.webapp``: serve the app with the bind the fleet rule picks (``src/remote_bind.py``).
 
 Remote access on renews the tailnet certificate first when it is close to
 expiry (``scripts/gen_tailscale_cert.py --check``), then binds every
 interface over HTTPS, which hypercorn serves as HTTP/2 (``server`` in
-``config.json`` picks the uvicorn HTTP/1.1 fallback). Off binds loopback over
-plain HTTP.
+``config.json`` picks the uvicorn HTTP/1.1 fallback). Off, or on with no
+password set, binds loopback over plain HTTP.
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from app.webapp.serve import run
 from src import config
 from src.config import PROJECT_ROOT
 from src.no_window import NO_WINDOW
+from src.remote_bind import REMOTE_STATES, STATE_OFF, hint, remote_access_enabled
 
 logger = logging.getLogger("app.webapp")
 
@@ -55,14 +56,13 @@ def main() -> None:
     cfg = config.load()
     if args.port:
         cfg["port"] = args.port
-    if cfg["remote_access"]:
+    if remote_access_enabled(cfg):
         renew_cert_if_due()
     bind = resolve_bind(cfg)
     os.environ[EFFECTIVE_BIND_ENV] = bind.state
-    if bind.state == "no-cert":
-        logger.warning("⚠️ remote access is on but webapp/certificates/ has no certificate: serving loopback only. "
-                       "Run scripts/gen_tailscale_cert.py, then restart.")
-    logger.info("ℹ️ folder-explorer on %s (remote access: %s)", bind.local_url, bind.state)
+    if bind.state not in REMOTE_STATES and bind.state != STATE_OFF:
+        logger.warning("⚠️ remote access is on but the app serves this PC only (%s): %s", bind.state, hint(bind.state))
+    logger.info("ℹ️ folder-explorer on %s (remote access: %s, listening on %s)", bind.local_url, bind.state, bind.host)
     run(
         bind.host, bind.port, certfile=str(bind.cert) if bind.cert else None, keyfile=str(bind.key) if bind.key else None,
         server=cfg["server"],

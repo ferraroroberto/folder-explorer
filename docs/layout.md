@@ -20,9 +20,9 @@ folder-explorer/
 │   │   ├── watchdog.py         # vendored: retry-with-backoff, health watchdog, breadcrumb log
 │   │   └── snap_menu.py        # the tray's Screenshot submenu over a SnapService, and its redraw when config.json changes
 │   └── webapp/
-│       ├── __main__.py         # `python -m app.webapp`: bind from remote_access, cert renewal, serve.run
+│       ├── __main__.py         # `python -m app.webapp`: the fleet bind rule, tailnet cert renewal, serve.run
 │       ├── server.py           # FastAPI app: routers, sign-in gate, gzip, cache-busted static mount
-│       ├── bind.py             # remote_access + certificate -> host, scheme, state
+│       ├── bind.py             # feeds the vendored remote_bind this app's port and password; page_base, cert_host
 │       ├── feature_gate.py     # `require(block)`: the router dependency that answers 404 while a feature block is switched off
 │       ├── auth.py             # loopback-exempt bearer gate and /api/login, with the login lock-out; `require_this_pc`, the dependency of a PC-only route
 │       ├── manager.py          # the tray's webapp process: spawn, probe, stop
@@ -117,7 +117,7 @@ folder-explorer/
 │   ├── secrets_env.py          # the sign-in secrets in .env
 │   ├── secret_compare.py       # the one constant-time secret comparison
 │   ├── static_versioning.py    # the fleet hash stamped on every asset URL; splices a page's `<!--include x.html-->` fragments
-│   └── (vendored)              # build_info, compression, login_alert, login_lockout, no_window, notify/, password, pooled_http, runtime_data, schema_routes, shell_etag, subject_text, usage_log, js_bundle
+│   └── (vendored)              # build_info, compression, login_alert, login_lockout, no_window, notify/, password, pooled_http, remote_bind, runtime_data, schema_routes, shell_etag, subject_text, usage_log, js_bundle
 ├── tests/                      # unit tests on invented fixture trees; tests/e2e is the browser suite (one browser context per projection and worker shared by its cases, reset between cases, so the run
 │                               #   leaves few loopback sockets in TIME_WAIT; a case that jumps the page's timers takes `clock_page`, and one whose helper installs the clock itself takes `own_page`, each a context of its own, since a clock belongs to the whole context and the reset fails a case that leaves one on the shared context;
 │                               #   `_port_pool.py` heads a failure on `ERR_ADDRESS_IN_USE` with PORT POOL EXHAUSTED),

@@ -28,8 +28,9 @@ SERVERS = ("hypercorn", "uvicorn")
 LEFT_CLICKS = ("quick_search", "open_app")
 
 DEFAULTS: dict[str, Any] = {
-    # The one switch for reaching the app from the phone. Off binds loopback
-    # only, over plain HTTP, with no certificate and no sign-in.
+    # The one switch for reaching the app from the phone (src/remote_bind.py
+    # holds the rule). Off binds loopback only, over plain HTTP, with no
+    # certificate and no sign-in; on needs a stored password to leave loopback.
     "remote_access": True,
     "port": 8453,
     # hypercorn serves HTTP/2 over the certificate; uvicorn is the HTTP/1.1 fallback.

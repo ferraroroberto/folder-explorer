@@ -39,12 +39,6 @@ let config = null;
 // The last settings body shown, so a refused save puts the server's values back in the fields.
 let shown = null;
 
-const REMOTE_TEXT = {
-  on: 'On: your devices reach it on the tailnet over HTTPS, after signing in.',
-  off: 'Off: this PC only, over plain HTTP, with no sign-in.',
-  'no-cert': 'On, but there is no certificate yet, so only this PC can reach it. Run scripts/gen_tailscale_cert.py, then restart.',
-};
-
 function render(body) {
   shown = body;
   const cfg = body.config;
@@ -87,9 +81,10 @@ function render(body) {
   renderSnap(cfg.snap, body.snap_folder);
   setSwitch(remoteSwitch, cfg.remote_access);
   remoteSwitch.setAttribute('aria-label', 'Remote access');
-  let note = REMOTE_TEXT[remote.running] || '';
+  // What the running bind means is the server's one line (the fleet rule's hint), never restated here.
+  let note = remote.hint;
   if (remote.restart_needed) note += ' Changed: restart the app to apply it (tray icon, Restart web app).';
-  if (cfg.remote_access && !remote.password_set) note += ' No password is set yet: run python -m src.password set and scripts/gen_token.py on this PC.';
+  if (cfg.remote_access && !remote.password_set) note += ' On this PC, run python -m src.password set and scripts/gen_token.py, then restart the app.';
   $('remoteNote').textContent = note;
 
   $('scheduleSelect').value = cfg.schedule;

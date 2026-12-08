@@ -21,11 +21,12 @@ REM  path via CIM, then kills BY PID with /T. We never blanket-kill pythonw, so
 REM  sister-app trays and any other python processes are untouched.
 REM
 REM  The full detect -> kill -> reclaim -> start -> verify lifecycle lives in
-REM  the ONE shared, machine-local tray_lifecycle.ps1 owned by fleet-config
-REM  (project-scaffolding#153) -- exposed at %USERPROFILE%\.claude\tray\ by
-REM  fleet-config's install.ps1 junction, shelled to as one script run, NOT in
-REM  cmd-side `for /f` output capture of PowerShell or inline logic in a
-REM  `powershell -Command "..."` string.
+REM  tray_lifecycle.ps1, shelled to as one script run, NOT in cmd-side `for /f`
+REM  output capture or inline `powershell -Command "..."`. The shared copy at
+REM  %USERPROFILE%\.claude\tray\ (fleet-config's install.ps1 junction) is used
+REM  when present; otherwise this repo's own scripts\tray_lifecycle.ps1,
+REM  vendored byte-for-byte from the scaffold, so the app restarts on a PC with
+REM  no fleet-config install.
 REM  Both cmd shapes have failed under non-interactive nested callers (Git Bash
 REM  -> `cmd /c "tray.bat --restart"`, or a finisher skill's Bash tool): detect
 REM  output came back empty, nothing was killed, and --restart silently degraded
@@ -100,9 +101,12 @@ REM     specific: a bare word such as `tray` also matches the script launcher.
 set "TRAY_MATCH=-m\s+app\.tray"
 set "PS=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
 set "TRAY_VENV=%SCRIPT_DIR%.venv"
-REM  ONE shared, machine-local copy owned by fleet-config (project-scaffolding#153)
-REM  -- junctioned by fleet-config's install.ps1, never vendored per-app.
-set "TRAY_PS=%USERPROFILE%/.claude/tray/tray_lifecycle.ps1"
+REM  The shared copy wins where fleet-config is installed, so a fix there is live
+REM  at once; the vendored copy keeps the app self-contained everywhere else.
+set "TRAY_PS_SHARED=%USERPROFILE%/.claude/tray/tray_lifecycle.ps1"
+set "TRAY_PS_VENDORED=%SCRIPT_DIR%scripts\tray_lifecycle.ps1"
+set "TRAY_PS=%TRAY_PS_SHARED%"
+if not exist "%TRAY_PS%" set "TRAY_PS=%TRAY_PS_VENDORED%"
 REM  Without the helper a plain start and --restart each take their own standalone
 REM  path at the bottom. --restart is never degraded to a plain start: that would
 REM  adopt the stale build, see project-scaffolding#54. Two flat ifs, not a nested
@@ -151,9 +155,9 @@ if defined WANT_RESTART set "PSL_SWITCH_Restart=1"
 "%TRAY_VENV%\Scripts\python.exe" -m src.ps_script "%TRAY_PS%" launch
 exit /b %ERRORLEVEL%
 
-REM  Standalone start (project-scaffolding#345): the shared helper is missing,
-REM  e.g. this app was moved to a PC that has none of the other fleet repos, and
-REM  a plain start was asked for. Launch the tray straight from this repo's .venv
+REM  Standalone start: neither copy of the helper exists (no fleet-config here
+REM  and the vendored copy was never copied in), and a plain start was asked
+REM  for. Launch the tray straight from this repo's .venv
 REM  and exit 0. No detect/adopt here: the tray's own single-instance guard
 REM  (app/tray/single_instance.py) stops a duplicate, and --restart takes the
 REM  standalone restart below, so nothing in this path can mask a stale build.
@@ -163,7 +167,7 @@ if not exist "%TRAY_PYW%" (
     echo ERROR: missing "%TRAY_PYW%" - create this app's .venv first.
     exit /b 1
 )
-echo NOTE: shared tray helper not found, starting the %TRAY_APP_NAME% tray standalone.
+echo NOTE: tray helper not found, starting the %TRAY_APP_NAME% tray standalone.
 REM  Start-Process (as the shared helper does), not cmd `start`: `start` lets the
 REM  tray inherit this script's stdout pipe, so a caller capturing our output (an
 REM  agent shell, a finisher skill) would block until the tray exits. Values go
@@ -171,7 +175,7 @@ REM  through the environment, so no quoting nests inside the -Command string.
 %PS% -NoProfile -NonInteractive -Command "Start-Process -FilePath $env:TRAY_PYW -ArgumentList $env:TRAY_LAUNCH -WorkingDirectory $env:SCRIPT_DIR_ARG -WindowStyle Hidden -ErrorAction Stop"
 exit /b %ERRORLEVEL%
 
-REM  Standalone restart: the shared helper is missing and --restart was asked for.
+REM  Standalone restart: neither copy of the helper exists and --restart was asked for.
 REM  scripts\standalone_restart.py ends only THIS app's tray and server (command line
 REM  under this repo's .venv, plus the owners of its configured ports, never a name
 REM  match), this script starts the tray again the same way as above, and the
@@ -185,7 +189,7 @@ if not exist "%TRAY_PY%" echo ERROR: missing "%TRAY_PY%" - create this app's .ve
 if not exist "%TRAY_PY%" exit /b 1
 if not exist "%TRAY_PYW%" echo ERROR: missing "%TRAY_PYW%" - create this app's .venv first.
 if not exist "%TRAY_PYW%" exit /b 1
-echo NOTE: shared tray helper not found, restarting the %TRAY_APP_NAME% tray standalone.
+echo NOTE: tray helper not found, restarting the %TRAY_APP_NAME% tray standalone.
 set "PYTHONUTF8=1"
 "%TRAY_PY%" -m scripts.standalone_restart stop
 if errorlevel 1 exit /b 1

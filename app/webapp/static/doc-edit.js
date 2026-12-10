@@ -81,7 +81,7 @@ function shell() {
     '<div class="doc-edit-preview" aria-label="Preview"></div></div>' +
     '<div class="doc-keyrow" role="toolbar" aria-label="Markdown keys">' + keys +
     '<button type="button" class="doc-key" data-format="link" aria-label="Link" data-track="doc-key-link">[ ]</button>' +
-    '<button type="button" class="doc-key" data-key="tab" aria-label="Indent" data-track="doc-key-indent">⇥</button></div></div>';
+    '<button type="button" class="doc-key" data-key="tab" aria-label="Indent" data-track="doc-key-indent">' + glyph('arrow-right-to-line') + '</button></div></div>';
 }
 
 /** One open editor: its file, the copy on disk, the version a save is checked against, and its elements. */

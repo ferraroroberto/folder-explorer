@@ -911,7 +911,7 @@ flowchart LR
 - **Holds:**
   - a Write / Preview switch (a narrow window), a formatting toolbar for Markdown, a status line and Discard
   - the source, with a live preview beside it on a wide desktop
-  - a row of Markdown keys above the keyboard on a phone
+  - a row of Markdown keys above the keyboard on a phone, ending in Link and an Indent arrow
 - **Does:**
   - Save, or Ctrl+S, writes the file after checking it has not changed on disk
   - the draft stays on this device until it is saved or discarded

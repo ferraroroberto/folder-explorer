@@ -9,9 +9,11 @@ README.md is left out: it is the index, and its "Install" section points at ``do
 from __future__ import annotations
 
 import re
+import tomllib
 from pathlib import Path
 
-DOCS = Path(__file__).resolve().parents[2] / "docs"
+ROOT = Path(__file__).resolve().parents[2]
+DOCS = ROOT / "docs"
 HOME = DOCS / "install.md"
 
 # Matched at the start of a heading only, so a surface named "update banner" is not a procedure.
@@ -31,9 +33,16 @@ def _procedure_headings(path: Path) -> list[str]:
     return found
 
 
+def _vendored() -> set[Path]:
+    """A vendored doc names a section the scaffold's own rules require; it is not a procedure of this app."""
+    manifest = tomllib.loads((ROOT / ".fleet.toml").read_text(encoding="utf-8"))
+    return {ROOT / entry["dest"] for entry in manifest["vendored"].values()}
+
+
 def test_only_install_md_has_the_install_procedures() -> None:
     # The home must still match, or a renamed heading would leave the rule checking nothing.
     assert len(_procedure_headings(HOME)) >= 4
-    copies = {str(p.relative_to(DOCS)): h for p in sorted(DOCS.rglob("*.md")) if p != HOME
+    vendored = _vendored()
+    copies = {str(p.relative_to(DOCS)): h for p in sorted(DOCS.rglob("*.md")) if p != HOME and p not in vendored
               for h in [_procedure_headings(p)] if h}
     assert not copies, f"move these steps into docs/install.md and link there: {copies}"

@@ -54,6 +54,7 @@ Each is a gate stage running a vendored script, configured in its `.fleet.toml` 
 - `[runtime_write_ratchet]`: `docs/runtime-write-ratchet.md`.
 - `[usage_track_ratchet]`: `docs/usage-track-ratchet.md`.
 - `[ux_surface_ratchet]`: `docs/ux-surface-ratchet.md`.
+- `[design_lint_ratchet]`: `docs/design-lint-ratchet.md`.
 - `[request_budget_ratchet]`: `docs/request-budget-ratchet.md`. Carries recorded debt, which only shrinks; the other baselines are empty.
 - `[install_standard_ratchet]`: `docs/install-standard-ratchet.md`.
 - `[personal_data_ratchet]`: `docs/personal-data-ratchet.md`.

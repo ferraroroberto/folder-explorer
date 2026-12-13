@@ -60,21 +60,6 @@ reason = "Add beside a folder path field is a utility button at the field's heig
 rule   = "COMP-16"
 reason = "The Settings sheet has no footer commit: Add saves a folder as it is added, and it stays the same height as the field beside it, so the larger Show macro button is not a rival to a commit"
 
-# The contract failures below have their only evidence in docs/design/unified-app-mockup.html,
-# a self-contained reference page read in a browser and never served; the shipped page mounts one
-# footer outside the tab panels and its modals are the vendored modal shell.
-[[design.accepted]]
-check  = "modal-unstyled-rows"
-target = "docs/design/unified-app-mockup.html"
-detail = "1 dialog row class(es) with no dialog-scoped styling (design.md modal contract): docs/design/unified-app-mockup.html:2869 label.tb-field (never styled)"
-reason = "Evidence is the design mock-up under docs/design, which is never served; the shipped modals are the vendored modal shell"
-
-[[design.accepted]]
-check  = "page-foot"
-target = "docs/design/unified-app-mockup.html"
-detail = "3 page-foot elements — mount one footer, outside the tab panels"
-reason = "Evidence is the design mock-up under docs/design, which is never served; the shipped page mounts one footer outside the tab panels"
-
 # The one 28px stray is .saved-row (search.css): a wrapping strip of saved-search chips, not a list row.
 [[design.accepted]]
 check  = "row-height-scale"
@@ -293,9 +278,6 @@ hint    = 'start it with tray.bat (or scripts\start.bat for a console)'
 [structure_ratchet]
 enabled  = true
 baseline = ".ratchets/structure.json"
-# docs/design holds self-contained reference pages (the search study and the
-# app mock-up, vendored CSS inlined), read in a browser, never run as code.
-exclude  = ["docs/design/**"]
 
 # [instruction_ratchet] -- the prompt-audit lint rules and size caps over CLAUDE.md,
 # AGENTS.md and any skill. Exit 3 fails the gate.
@@ -328,7 +310,7 @@ baseline = ".ratchets/dead-code.json"
 [static_ratchet]
 enabled  = true
 baseline = ".ratchets/static.json"
-exclude  = ["**/_vendored/**", "docs/design/**"]
+exclude  = ["**/_vendored/**"]
 
 # [docs_ratchet] -- the root README.md size budget and history markers (issue
 # references, dated or changelog headings) in README.md and docs/.

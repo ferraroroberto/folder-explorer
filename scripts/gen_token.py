@@ -3,7 +3,7 @@
 Run it yourself on this PC; it writes ``FOLDER_EXPLORER_TOKEN`` into ``.env``
 (gitignored) when none is set yet, and never prints it. ``--rotate`` mints a
 new one, which signs every device out. The password itself is set with
-``python -m src.password set``.
+``python -m src.password set``, or in the app under Settings, Security, Password.
 
     .venv\\Scripts\\python.exe scripts\\gen_token.py
 """

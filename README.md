@@ -18,7 +18,7 @@ On a Windows PC, follow [Start here](docs/start-here.md): prerequisites, setup, 
 
 ## Remote access (phone)
 
-One setting, `remote_access` in `config.json` (on unless it says `false`), also shown as a switch in Settings. The vendored `src/remote_bind.py` (the one rule every fleet app shares) turns it, the stored password and the certificate folder into where the app listens:
+One setting, `remote_access` in `config.json` (on unless it says `false`), also shown as a switch under Settings → Security. The vendored `src/remote_bind.py` (the one rule every fleet app shares) turns it, the stored password and the certificate folder into where the app listens:
 
 | `remote_access` | Binds | Cert | Sign-in |
 | --- | --- | --- | --- |
@@ -28,6 +28,8 @@ One setting, `remote_access` in `config.json` (on unless it says `false`), also 
 | `false` | `127.0.0.1` only, plain HTTP | none | none |
 
 The phone opens `https://<this-pc's IP>:8453/` (accept the browser's one-time warning with Proceed), or on a tailnet `https://<this-pc>.<tailnet>.ts.net:8453/`. The app is never reachable from another device without sign-in: until a password is set it stays on this PC and Settings says to set one. A certificate pair that the app did not make (the tailnet one from `scripts/gen_tailscale_cert.py`) is never replaced by it, and the self-signed one blocks installing as an app and the service worker, so on a tailnet issue the tailnet certificate (it overwrites the self-signed pair). A pair that cannot be read or made keeps the app on this PC and the log says why. The change applies on the next start (tray menu **Restart web app**, or `tray.bat --restart`).
+
+**Password.** Settings → Security → Password sets or changes it from the page: type it twice and Save. Sign-ins use the new password at once; an app that started on this PC only for want of a password offers **Restart now**, which opens it to other devices. Devices already signed in stay signed in (`scripts\gen_token.py --rotate` signs them all out). The page does not make the sign-in token: `scripts\gen_token.py` does, once ([start here](docs/start-here.md#9-optional-set-the-sign-in-password-and-token-human)). From a terminal, `python -m src.password set` does the same as the sheet.
 
 **Passkeys.** Moving something to the Recycle Bin from another device needs a passkey: on the PC, Settings → Passkeys opens a 5-minute window; on the phone, the same row adds it ([docs/reclaim.md](docs/reclaim.md#from-another-device)).
 

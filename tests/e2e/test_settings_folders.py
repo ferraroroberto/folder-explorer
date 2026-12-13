@@ -10,6 +10,7 @@ from playwright.sync_api import Locator, Page, Response, expect
 
 from tests.e2e._data_structure import walk_data_structure
 from tests.e2e._layout_lint import assert_layout_clean
+from tests.e2e._security import walk_security
 from tests.e2e._settings import close_setting, open_setting
 from tests.e2e._surface import surface
 from tests.e2e.conftest import LIVE_PORT
@@ -68,6 +69,7 @@ def test_settings_show_remote_access_and_the_schedule_and_edit_the_folder_lists(
     expect(page.locator("#settingsDialog")).to_be_visible()
     surface(page, "settings.sheet")
     walk_data_structure(page)
+    walk_security(page, app_url)
     remote = open_setting(page, "remote")
     surface(page, "settings.remote")
     expect(remote.locator("#remoteSwitchSlot [role=switch]")).to_have_attribute("aria-checked", "false")

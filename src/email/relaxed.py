@@ -124,6 +124,7 @@ class _Index:
     def ordered(self, found: dict[int, Hit], match: str, newest: bool) -> list[int]:
         """Tier by tier; within one, more words then the higher score then relevance, or the newest mail first."""
         ids = json.dumps(list(found))
+        # security-exempt: _IDS is this module's constant sub-select; the ids are bound as one JSON value
         dates = {r[0]: r[1] or "" for r in self.conn.execute("SELECT id, date_sent FROM emails WHERE id IN " + _IDS, (ids,))}
         by_date = sorted((i for i in found if i in dates), key=lambda i: (dates[i], i), reverse=True)
         if newest:

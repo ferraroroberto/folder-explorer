@@ -153,6 +153,7 @@ class EmailIndex:
             order = "e.date_sent DESC, e.id DESC"
         limit, offset = max(1, min(limit, MAX_PAGE)), max(0, offset)
         try:
+            # security-exempt: body holds only the clauses this package writes; everything typed in the box is in args
             total = int(self.conn.execute("SELECT COUNT(*)" + body, args).fetchone()[0])
             lower = relaxed.Lower()
             exact: list[sqlite3.Row] = []
@@ -250,6 +251,7 @@ class EmailIndex:
 
     def _marked(self, row_id: int, match: str) -> Optional[sqlite3.Row]:
         """One mail's subject and preview with ``match`` marked, or ``None`` when it does not satisfy it."""
+        # security-exempt: only the highlight() calls over module constants are formatted in; match and id are bound
         return self.conn.execute(
             "SELECT %s, %s FROM emails_fts WHERE emails_fts MATCH ? AND rowid = ?" % (_hl(FTS_SUBJECT), _hl(FTS_PREVIEW)),
             (match, row_id)).fetchone()

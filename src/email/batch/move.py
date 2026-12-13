@@ -211,7 +211,7 @@ def _store_note(store_id: str) -> str:
     never the id itself — a StoreID can embed the store's file path."""
     if not store_id:
         return "without a StoreID (none was readable)"
-    return f"with StoreID #{hashlib.sha1(store_id.encode()).hexdigest()[:8]}"
+    return f"with StoreID #{hashlib.sha256(store_id.encode()).hexdigest()[:8]}"
 
 
 def _yes_no(answer: bool | None) -> str:

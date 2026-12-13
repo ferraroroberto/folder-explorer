@@ -131,6 +131,7 @@ class Tree:
 
     def _forbidden_in(self, lo: int, hi: int) -> list[int]:
         names = sorted(rules.FORBIDDEN_FOLDERS)
+        # security-exempt: only ? marks are formatted into the SQL; every value is bound
         return [r[0] for r in self.conn.execute(
             "SELECT id FROM folders WHERE id BETWEEN ? AND ? AND name COLLATE NOCASE IN (%s)" % ",".join("?" * len(names)),
             (lo, hi, *names))]
@@ -307,6 +308,7 @@ def _model_files(tree: Tree) -> list[tuple[tuple[str, int], tuple[str, ...], Mat
         parts = tree.folder(row["id"]).parts
         if not rules.is_model_cache(parts):
             continue
+        # security-exempt: only ? marks are formatted into the SQL; every value is bound
         found = tree.conn.execute(
             "SELECT rowid AS id, * FROM files WHERE folder_id BETWEEN ? AND ? AND size >= ? AND ext IN (%s)" % ",".join("?" * len(exts)),
             (row["lo"], row["hi"], rules.MODEL_MIN_BYTES, *exts)).fetchall()

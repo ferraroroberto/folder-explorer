@@ -198,10 +198,16 @@
           </button>
         </label>
       </section>
-      <h3 class="settings-group-label" id="groupRemote">Remote access</h3>
-      <section class="card settings-group" aria-labelledby="groupRemote" data-surface="settings.remote-group">
-        <button type="button" class="settings-row" aria-haspopup="dialog" data-open="remote" data-track="open-setting-remote">
+      <h3 class="settings-group-label" id="settingsGroupSecurity">Security</h3>
+      <section class="card settings-group" aria-labelledby="settingsGroupSecurity" data-surface="shared.security">
+        <button type="button" class="settings-row" id="securityPasswordRow" aria-haspopup="dialog" data-track="security.password">
           <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+          <span class="settings-row-label">Password</span>
+          <span class="settings-row-value" data-security-password-state></span>
+          <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+        </button>
+        <button type="button" class="settings-row" aria-haspopup="dialog" data-open="remote" data-track="open-setting-remote">
+          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-globe"></use></svg>
           <span class="settings-row-label">Remote access</span>
           <span class="settings-row-value" id="valRemote"></span>
           <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
@@ -455,7 +461,7 @@
     <div data-setting="remote" data-title="Remote access" data-surface="settings.remote" hidden>
       <section class="card settings-group">
         <label class="settings-row">
-          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-globe"></use></svg>
           <span class="settings-row-label">Remote access</span>
           <span class="switch-slot" id="remoteSwitchSlot" data-track="remote-access"></span>
         </label>

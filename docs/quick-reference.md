@@ -71,7 +71,8 @@ The one restart command restarts the tray and the web app, and fails unless a ne
 | `remote_access` or `server` | **Restart web app** in the tray menu, or the restart command |
 | `port` | the restart command, with the new port |
 | The screenshot hotkey or the Screenshot block | the tray, with the restart command |
-| Other settings, the password or the token | nothing |
+| The first password, on an app that started on this PC only for want of one | the restart command, or **Restart now** in the Password sheet |
+| Other settings, a changed password or the token | nothing |
 
 A restart ends a scan or email run that the app or the tray started, and it then shows as interrupted. A duplicates run is its own process and keeps going. One started by a scheduler or from a terminal keeps running on the code it started with.
 

@@ -1055,7 +1055,7 @@ surfaces:
       - the gear in any tab's header
     holds:
       - the first-run card, when there is no config.json
-      - the groups Display, Available features, Scanning, Email, Outlook archive, Files and documents, Tray and screenshot, Remote access and Data structure
+      - the groups Display, Available features, Scanning, Email, Outlook archive, Files and documents, Tray and screenshot, Security and Data structure
     does:
       - opens as the full Settings page over the tab and closes with × or Esc
     links:
@@ -1075,8 +1075,8 @@ surfaces:
         via: Files and documents
       - to: settings.tray
         via: Tray and screenshot
-      - to: settings.remote-group
-        via: Remote access
+      - to: shared.security
+        via: Security
       - to: settings.data-structure
         via: Data structure
 
@@ -1193,18 +1193,40 @@ surfaces:
       - to: settings.screenshot
         via: Screenshot
 
-  - id: settings.remote-group
+  - id: shared.security
     area: settings
-    title: Remote access group
+    title: Security group
     root: data-surface
+    reach:
+      - Settings, Security
     holds:
+      - "Password, showing Set, Not set in the attention tone, or Unknown"
       - Remote access, showing On or Off
       - Passkeys, showing None or the number of devices
     links:
+      - to: shared.set-password
+        via: Password
       - to: settings.remote
         via: Remote access
       - to: settings.passkeys
         via: Passkeys
+
+  - id: shared.set-password
+    area: settings
+    title: Set password sheet
+    root: data-surface
+    reach:
+      - Settings, Password
+    holds:
+      - (stamped by the vendored security-settings component itself).
+      - a New password and a Confirm field, and Save
+    does:
+      - Save stores the new password's hash; the next sign-in from another device uses it
+      - when the app started on this PC only for want of a password, offers Restart now (the app's own restart sheet) or Later
+    states:
+      - "Save disabled until both fields have text; Saving… while the request is pending"
+      - two entries that differ, a refusal or an unreachable app each say so under the fields
+      - "Password saved, saying whether it applies now or at the next restart"
 
   - id: settings.data-structure
     area: settings

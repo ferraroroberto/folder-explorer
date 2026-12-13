@@ -46,8 +46,11 @@ from src import config, scan_runner, store
 from src.compression import StreamSafeGZipMiddleware
 from src.email import filed_log
 from src.js_bundle import BUNDLE_DIR, JsBundleHost
+from src.remote_bind import STATE_NO_PASSWORD
 from src.request_timing import RequestTimingMiddleware
 from src.roots import resolve_roots
+from src.secrets_env import PASSWORD_VAR, get_secret
+from src.security_routes import security_router
 from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
 from src.shell_etag import shell_response
 from src.usage_log import usage_router
@@ -131,6 +134,13 @@ def create_app() -> FastAPI:
         status_dir=store.data_dir() / "restart",
         guard=lambda: None,
         startup_target="app",
+    ))
+    # Settings' Set password sheet, behind the same SignInMiddleware gate. Each login reads the stored hash, so only
+    # a process that started on loopback for want of a password needs a restart to open to other devices.
+    app.include_router(security_router(
+        guard=lambda: None,
+        restart_needed=lambda: settings.effective_state() == STATE_NO_PASSWORD,
+        legacy=lambda: get_secret(PASSWORD_VAR),
     ))
 
     def shell(request: Request, page: str) -> Response:

@@ -4,8 +4,8 @@ The e2e suite (``tests/e2e/conftest.py``) and the design review's synthetic run
 (``scripts/design_review_synthetic.py``) both boot the app here, so there is one copy
 of the recipe: a temp data folder and config, the invented trees and mail index, a
 fixture scan, a synthetic account and home (so the screenshot privacy check covers the account name), ``FOLDER_EXPLORER_OUTLOOK=off`` and ``FOLDER_EXPLORER_DESKTOP=off``.
-Nothing is read from or written to the live app's data, port or config, and the temp
-folder is removed on exit.
+Nothing is written to the live app's data, port, config or password file (the instance has its own hash
+file and an invented sign-in token), and the temp folder is removed on exit.
 """
 
 from __future__ import annotations
@@ -32,6 +32,8 @@ from tests.email_fixture import build_email_index  # noqa: E402
 from tests.fixture_tree import add_docs, add_hidden, build_tree  # noqa: E402
 from tests.host._synthetic_host import synthetic_host_env  # noqa: E402
 
+#: The instance's invented sign-in token, so a walk that sets a password can sign in with it.
+E2E_TOKEN = "invented-e2e-token"
 _SCAN_TIMEOUT_S = 60
 _LOG_TAIL_CHARS = 2000
 
@@ -66,7 +68,8 @@ def disposable_webapp(*, roots_count: int = 2, startup_timeout: float = 20.0) ->
         (work / "config.json").write_text(json.dumps({"remote_access": False, "port": port, "roots": [str(r) for r in roots],
                                                       "email": {"index_path": str(emails), "roots": [str(mail)]}}))
         env = dict(synthetic_host_env(os.environ, work), FOLDER_EXPLORER_DATA_DIR=str(work / "data"), FOLDER_EXPLORER_CONFIG=str(work / "config.json"),
-                   FOLDER_EXPLORER_OUTLOOK="off", FOLDER_EXPLORER_DESKTOP="off", PYTHONUTF8="1", PYTHONUNBUFFERED="1")
+                   FOLDER_EXPLORER_OUTLOOK="off", FOLDER_EXPLORER_DESKTOP="off", PYTHONUTF8="1", PYTHONUNBUFFERED="1",
+                   APP_PASSWORD_FILE=str(work / "app_password.json"), FOLDER_EXPLORER_TOKEN=E2E_TOKEN)
         scan = run_utf8([sys.executable, "-m", "app.cli", "scan"], cwd=ROOT, env=env, timeout=_SCAN_TIMEOUT_S)
         if scan.returncode != 0:
             raise WebappBootError("fixture scan failed: " + scan.stdout + scan.stderr)

@@ -74,7 +74,7 @@ Walked 2026-11-17 against build `62c8fc0`, at widths 390, 1440, themes light, da
 | [Scans](#scans) | 6 |
 | [Documents](#documents) | 9 |
 | [Archive and Outlook macro](#archive-and-outlook-macro) | 3 |
-| [Settings](#settings) | 29 |
+| [Settings](#settings) | 30 |
 | [Keys and gestures](#keys-and-gestures) | 4 |
 
 ## Chrome
@@ -99,7 +99,7 @@ flowchart LR
   s32(["Scans tab · Scans"])
   s21(["Size and On disk · Explore"])
   s44(["Document window · Documents"])
-  s82(["Drop a file · Keys and gestures"])
+  s83(["Drop a file · Keys and gestures"])
   s0 -->|"Search"| s9
   s0 -->|"Explore"| s16
   s0 -->|"Largest"| s22
@@ -112,7 +112,7 @@ flowchart LR
   s16 -->|"toolbar"| s1
   s22 -->|"toolbar"| s1
   s28 -->|"toolbar"| s1
-  s82 -->|"the drag"| s8
+  s83 -->|"the drag"| s8
 ```
 
 ### `chrome.nav` Nav
@@ -231,7 +231,7 @@ flowchart LR
   s47(["Archive card · Archive and Outlook macro"])
   s50(["Settings page · Settings"])
   s38(["Document sheet · Documents"])
-  s79(["Search keys · Keys and gestures"])
+  s80(["Search keys · Keys and gestures"])
   s44(["Document window · Documents"])
   s16(["Explore tab · Explore"])
   s48(["Archive sheet · Archive and Outlook macro"])
@@ -247,12 +247,12 @@ flowchart LR
   s10 -->|"Open Settings"| s50
   s13 -->|"a result"| s14
   s13 -->|"a Documents row on a phone, or View"| s38
-  s13 -->|"keys line"| s79
+  s13 -->|"keys line"| s80
   s14 -->|"View or Edit here"| s38
   s14 -->|"Open in new window"| s44
   s14 -->|"Show in Explore or Show folder"| s16
   s14 -->|"the Archive card"| s48
-  s15 -->|"the table"| s79
+  s15 -->|"the table"| s80
   s45 -->|"Search"| s9
 ```
 
@@ -823,11 +823,11 @@ flowchart LR
   s20(["Row menu · Explore"])
   s16(["Explore tab · Explore"])
   s9(["Search tab · Search"])
-  s77(["Passkeys · Settings"])
-  s78(["Folder row menu · Settings"])
-  s80(["Document keys · Keys and gestures"])
-  s81(["Open a row · Keys and gestures"])
-  s82(["Drop a file · Keys and gestures"])
+  s78(["Passkeys · Settings"])
+  s79(["Folder row menu · Settings"])
+  s81(["Document keys · Keys and gestures"])
+  s82(["Open a row · Keys and gestures"])
+  s83(["Drop a file · Keys and gestures"])
   s8 -->|"a drop"| s44
   s13 -->|"a Documents row on a phone, or View"| s38
   s14 -->|"View or Edit here"| s38
@@ -851,11 +851,11 @@ flowchart LR
   s44 -->|"leaving with unsaved changes"| s43
   s45 -->|"Search"| s9
   s45 -->|"Explore"| s16
-  s77 -->|"Remove"| s43
   s78 -->|"Remove"| s43
-  s80 -->|"Edit"| s41
-  s81 -->|"a Markdown or HTML row"| s38
-  s82 -->|"the drop"| s44
+  s79 -->|"Remove"| s43
+  s81 -->|"Edit"| s41
+  s82 -->|"a Markdown or HTML row"| s38
+  s83 -->|"the drop"| s44
 ```
 
 ### `doc.sheet` Document sheet
@@ -1072,26 +1072,27 @@ flowchart LR
   s56["Outlook archive group"]
   s57["Files and documents group"]
   s58["Tray and screenshot group"]
-  s59["Remote access group"]
-  s60["Data structure group"]
-  s61["Data structure sheet"]
-  s62["Setting sheet"]
-  s63["Scan schedule"]
-  s64["Folders to scan"]
-  s65["Skipped folders"]
-  s66["Email folders"]
-  s67["Left out of the email index"]
-  s68["Mail downloads per run"]
-  s69["Outlook archiving"]
-  s70["Documents search"]
-  s71["Block remote content in HTML"]
-  s72["Reuse an open Explorer window"]
-  s73["Associate Markdown files with this app"]
-  s74["Tray click opens Quick search"]
-  s75["Screenshot"]
-  s76["Remote access"]
-  s77["Passkeys"]
-  s78["Folder row menu"]
+  s59["Security group"]
+  s60["Set password sheet"]
+  s61["Data structure group"]
+  s62["Data structure sheet"]
+  s63["Setting sheet"]
+  s64["Scan schedule"]
+  s65["Folders to scan"]
+  s66["Skipped folders"]
+  s67["Email folders"]
+  s68["Left out of the email index"]
+  s69["Mail downloads per run"]
+  s70["Outlook archiving"]
+  s71["Documents search"]
+  s72["Block remote content in HTML"]
+  s73["Reuse an open Explorer window"]
+  s74["Associate Markdown files with this app"]
+  s75["Tray click opens Quick search"]
+  s76["Screenshot"]
+  s77["Remote access"]
+  s78["Passkeys"]
+  s79["Folder row menu"]
   s9(["Search tab · Search"])
   s10(["Search not set up · Search"])
   s16(["Explore tab · Explore"])
@@ -1114,31 +1115,32 @@ flowchart LR
   s50 -->|"Outlook archive"| s56
   s50 -->|"Files and documents"| s57
   s50 -->|"Tray and screenshot"| s58
-  s50 -->|"Remote access"| s59
-  s50 -->|"Data structure"| s60
-  s54 -->|"Scan schedule"| s63
-  s54 -->|"Folders to scan"| s64
-  s54 -->|"Skipped folders"| s65
-  s55 -->|"Email folders"| s66
-  s55 -->|"Left out of the index"| s67
-  s55 -->|"Mail downloads"| s68
-  s56 -->|"Outlook archiving"| s69
+  s50 -->|"Security"| s59
+  s50 -->|"Data structure"| s61
+  s54 -->|"Scan schedule"| s64
+  s54 -->|"Folders to scan"| s65
+  s54 -->|"Skipped folders"| s66
+  s55 -->|"Email folders"| s67
+  s55 -->|"Left out of the index"| s68
+  s55 -->|"Mail downloads"| s69
+  s56 -->|"Outlook archiving"| s70
   s56 -->|"Outlook macro"| s49
-  s57 -->|"Documents search"| s70
-  s57 -->|"Remote content"| s71
-  s57 -->|"Explorer window"| s72
-  s57 -->|"Markdown files"| s73
-  s58 -->|"Tray click"| s74
-  s58 -->|"Screenshot"| s75
-  s59 -->|"Remote access"| s76
-  s59 -->|"Passkeys"| s77
-  s60 -->|"a database row"| s61
-  s64 -->|"a row's kebab"| s78
-  s65 -->|"a row's kebab"| s78
-  s66 -->|"a row's kebab"| s78
-  s67 -->|"a row's kebab"| s78
-  s77 -->|"Remove"| s43
+  s57 -->|"Documents search"| s71
+  s57 -->|"Remote content"| s72
+  s57 -->|"Explorer window"| s73
+  s57 -->|"Markdown files"| s74
+  s58 -->|"Tray click"| s75
+  s58 -->|"Screenshot"| s76
+  s59 -->|"Password"| s60
+  s59 -->|"Remote access"| s77
+  s59 -->|"Passkeys"| s78
+  s61 -->|"a database row"| s62
+  s65 -->|"a row's kebab"| s79
+  s66 -->|"a row's kebab"| s79
+  s67 -->|"a row's kebab"| s79
+  s68 -->|"a row's kebab"| s79
   s78 -->|"Remove"| s43
+  s79 -->|"Remove"| s43
 ```
 
 ### `settings.sheet` Settings page
@@ -1147,7 +1149,7 @@ flowchart LR
 - **Reach:** the gear in any tab's header
 - **Holds:**
   - the first-run card, when there is no config.json
-  - the groups Display, Available features, Scanning, Email, Outlook archive, Files and documents, Tray and screenshot, Remote access and Data structure
+  - the groups Display, Available features, Scanning, Email, Outlook archive, Files and documents, Tray and screenshot, Security and Data structure
 - **Does:** opens as the full Settings page over the tab and closes with × or Esc
 - **Leads to:**
   - [Set up folder-explorer](#settingssetup-set-up-folder-explorer) (no config.json)
@@ -1158,7 +1160,7 @@ flowchart LR
   - [Outlook archive group](#settingsoutlook-group-outlook-archive-group) (Outlook archive)
   - [Files and documents group](#settingsfiles-files-and-documents-group) (Files and documents)
   - [Tray and screenshot group](#settingstray-tray-and-screenshot-group) (Tray and screenshot)
-  - [Remote access group](#settingsremote-group-remote-access-group) (Remote access)
+  - [Security group](#sharedsecurity-security-group) (Security)
   - [Data structure group](#settingsdata-structure-data-structure-group) (Data structure)
 
 ### `settings.setup` Set up folder-explorer
@@ -1244,15 +1246,33 @@ flowchart LR
   - [Tray click opens Quick search](#settingstray-click-tray-click-opens-quick-search) (Tray click)
   - [Screenshot](#settingsscreenshot-screenshot) (Screenshot)
 
-### `settings.remote-group` Remote access group
+### `shared.security` Security group
 
 - **Root:** `data-surface`
+- **Reach:** Settings, Security
 - **Holds:**
+  - Password, showing Set, Not set in the attention tone, or Unknown
   - Remote access, showing On or Off
   - Passkeys, showing None or the number of devices
 - **Leads to:**
+  - [Set password sheet](#sharedset-password-set-password-sheet) (Password)
   - [Remote access](#settingsremote-remote-access) (Remote access)
   - [Passkeys](#settingspasskeys-passkeys) (Passkeys)
+
+### `shared.set-password` Set password sheet
+
+- **Root:** `data-surface`
+- **Reach:** Settings, Password
+- **Holds:**
+  - (stamped by the vendored security-settings component itself).
+  - a New password and a Confirm field, and Save
+- **Does:**
+  - Save stores the new password's hash; the next sign-in from another device uses it
+  - when the app started on this PC only for want of a password, offers Restart now (the app's own restart sheet) or Later
+- **States:**
+  - Save disabled until both fields have text; Saving… while the request is pending
+  - two entries that differ, a refusal or an unreachable app each say so under the fields
+  - Password saved, saying whether it applies now or at the next restart
 
 ### `settings.data-structure` Data structure group
 
@@ -1428,22 +1448,22 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s79["Search keys"]
-  s80["Document keys"]
-  s81["Open a row"]
-  s82["Drop a file"]
+  s80["Search keys"]
+  s81["Document keys"]
+  s82["Open a row"]
+  s83["Drop a file"]
   s13(["Results · Search"])
   s15(["Keyboard sheet · Search"])
   s41(["Document editor · Documents"])
   s38(["Document sheet · Documents"])
   s8(["Drop overlay · Chrome"])
   s44(["Document window · Documents"])
-  s13 -->|"keys line"| s79
-  s15 -->|"the table"| s79
-  s80 -->|"Edit"| s41
-  s81 -->|"a Markdown or HTML row"| s38
-  s82 -->|"the drag"| s8
-  s82 -->|"the drop"| s44
+  s13 -->|"keys line"| s80
+  s15 -->|"the table"| s80
+  s81 -->|"Edit"| s41
+  s82 -->|"a Markdown or HTML row"| s38
+  s83 -->|"the drag"| s8
+  s83 -->|"the drop"| s44
 ```
 
 ### `keys.search` Search keys
@@ -1574,7 +1594,7 @@ flowchart LR
 | [Settings page](#settingssheet-settings-page) | Outlook archive | [Outlook archive group](#settingsoutlook-group-outlook-archive-group) |
 | [Settings page](#settingssheet-settings-page) | Files and documents | [Files and documents group](#settingsfiles-files-and-documents-group) |
 | [Settings page](#settingssheet-settings-page) | Tray and screenshot | [Tray and screenshot group](#settingstray-tray-and-screenshot-group) |
-| [Settings page](#settingssheet-settings-page) | Remote access | [Remote access group](#settingsremote-group-remote-access-group) |
+| [Settings page](#settingssheet-settings-page) | Security | [Security group](#sharedsecurity-security-group) |
 | [Settings page](#settingssheet-settings-page) | Data structure | [Data structure group](#settingsdata-structure-data-structure-group) |
 | [Scanning group](#settingsscanning-scanning-group) | Scan schedule | [Scan schedule](#settingsschedule-scan-schedule) |
 | [Scanning group](#settingsscanning-scanning-group) | Folders to scan | [Folders to scan](#settingsroots-folders-to-scan) |
@@ -1590,8 +1610,9 @@ flowchart LR
 | [Files and documents group](#settingsfiles-files-and-documents-group) | Markdown files | [Associate Markdown files with this app](#settingsmd-assoc-associate-markdown-files-with-this-app) |
 | [Tray and screenshot group](#settingstray-tray-and-screenshot-group) | Tray click | [Tray click opens Quick search](#settingstray-click-tray-click-opens-quick-search) |
 | [Tray and screenshot group](#settingstray-tray-and-screenshot-group) | Screenshot | [Screenshot](#settingsscreenshot-screenshot) |
-| [Remote access group](#settingsremote-group-remote-access-group) | Remote access | [Remote access](#settingsremote-remote-access) |
-| [Remote access group](#settingsremote-group-remote-access-group) | Passkeys | [Passkeys](#settingspasskeys-passkeys) |
+| [Security group](#sharedsecurity-security-group) | Password | [Set password sheet](#sharedset-password-set-password-sheet) |
+| [Security group](#sharedsecurity-security-group) | Remote access | [Remote access](#settingsremote-remote-access) |
+| [Security group](#sharedsecurity-security-group) | Passkeys | [Passkeys](#settingspasskeys-passkeys) |
 | [Data structure group](#settingsdata-structure-data-structure-group) | a database row | [Data structure sheet](#settingsdata-structure-sheet-data-structure-sheet) |
 | [Folders to scan](#settingsroots-folders-to-scan) | a row's kebab | [Folder row menu](#settingsfolder-menu-folder-row-menu) |
 | [Skipped folders](#settingsexclude-skipped-folders) | a row's kebab | [Folder row menu](#settingsfolder-menu-folder-row-menu) |

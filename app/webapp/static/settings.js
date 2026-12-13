@@ -1,11 +1,13 @@
-/* Settings: text size, the Documents search switch, blocking remote content in HTML, default basis, how File Explorer opens, the Markdown association, what a tray click opens, every screenshot setting, remote access, the in-app schedule, and the folder lists for the scan and the email index. Each row of the pane shows its current value; a row with help text or a list opens its own sheet (settingDialog) holding the control, its note and its list. */
+/* Settings: text size, the Documents search switch, blocking remote content in HTML, default basis, how File Explorer opens, the Markdown association, what a tray click opens, every screenshot setting, the password, remote access, the in-app schedule, and the folder lists for the scan and the email index. Each row of the pane shows its current value; a row with help text or a list opens its own sheet (settingDialog) holding the control, its note and its list. */
 
-import { getJSON, postJSON } from './api.js';
+import { getJSON, postJSON, postRaw } from './api.js';
 import { DEFAULT_BASIS, readPref, state, writePref, setFeatures } from './state.js';
 import { fmtBytes } from './fmt.js';
 import { setSwitch, switchEl } from './_vendored/switch/switch.js';
 import { showToast } from './_vendored/toast/toast.js';
 import { folderList } from './folder-list.js';
+import { bindSecuritySettings } from './_vendored/security-settings/security-settings.js';
+import { openRestartSheet } from './_vendored/page-foot/restart-sheet.js';
 import { initDataStructure } from './_vendored/data-structure/data-structure.js';
 import { copyText } from './search-state.js';
 import { DEFAULTS, loadFailureText, serverSentence, settingsBody } from './config-defaults.js';
@@ -84,7 +86,7 @@ function render(body) {
   // What the running bind means is the server's one line (the fleet rule's hint), never restated here.
   let note = remote.hint;
   if (remote.restart_needed) note += ' Changed: restart the app to apply it (tray icon, Restart web app).';
-  if (cfg.remote_access && !remote.password_set) note += ' On this PC, run python -m src.password set and scripts/gen_token.py, then restart the app.';
+  if (cfg.remote_access && !remote.password_set) note += ' Set it under Security, Password, run scripts/gen_token.py once on this PC, then restart the app.';
   $('remoteNote').textContent = note;
 
   $('scheduleSelect').value = cfg.schedule;
@@ -352,6 +354,13 @@ function buildFeatureSwitches() {
   }
 }
 
+/** The Password sheet's save: a stored one also changes what the Remote access note says, so the pane is read again. */
+async function postPassword(url, body) {
+  const reply = await postRaw(url, body);
+  if (reply.res.ok) readSettings().catch((e) => console.warn('Settings could not be read again', e));
+  return { status: reply.res.status, body: reply.body };
+}
+
 export function initSettings(opts) {
   onRootsChanged = opts.onRootsChanged;
   onSearchChanged = opts.onSearchChanged;
@@ -423,6 +432,7 @@ export function initSettings(opts) {
   $('rootsAutoSlot').appendChild(autoSwitch);
   buildFolderLists();
   initPasskeys();
+  bindSecuritySettings($('securityPasswordRow'), { fetchJson: getJSON, postJson: postPassword, restart: openRestartSheet });
   $('emailBudget').addEventListener('change', (e) => save(withEmail({ download_budget_mb: e.target.value === '' ? null : Number(e.target.value) })));
   $('scheduleSelect').addEventListener('change', (e) => save({ schedule: e.target.value }));
   $('scheduleTime').addEventListener('change', (e) => { if (e.target.value) save({ schedule_time: e.target.value }); });
@@ -455,12 +465,16 @@ async function serverBuild() {
   }
 }
 
+async function readSettings() {
+  const body = settingsBody(await getJSON('/api/config'));
+  if (!body) throw new Error('not a settings body');
+  render(body);
+}
+
 export async function openSettings() {
   const d = $('settingsDialog');
   try {
-    const body = settingsBody(await getJSON('/api/config'));
-    if (!body) throw new Error('not a settings body');
-    render(body);
+    await readSettings();
   } catch (e) {
     console.warn('Settings could not be loaded', e);
     showToast(loadFailureText(await serverBuild()), 'error');

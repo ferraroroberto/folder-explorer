@@ -96,7 +96,7 @@ Press the gear for Settings. Under **Available features**, switch off every bloc
 
 ## 9. Optional: set the sign-in password and token (human)
 
-Needed only to open the app from a phone. This PC never asks for either.
+Needed only to open the app from a phone. This PC never asks for either. The first command is also available in the app, as Settings → Security → Password; the second is run here once.
 
 ```powershell
 & .\.venv\Scripts\python.exe -m src.password set

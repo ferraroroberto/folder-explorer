@@ -6,7 +6,7 @@ folder-explorer shows where the space on a Windows PC's drives goes, and finds f
 
 | Process | Started by | Does |
 |---|---|---|
-| Tray (`pythonw -m app.tray`) | `tray.bat`, by hand or at sign-in | starts the web app, or adopts one already answering, and respawns it if it dies (**Restart web app** replaces an adopted one too, if it runs from this checkout's `.venv`, and otherwise says it restarted nothing); holds the menu (**Rescan now**, **Restart web app**), the Quick search window and the region screenshot |
+| Tray (`pythonw -m app.tray`) | `tray.bat`, by hand or at sign-in | starts the web app, or adopts one already answering, and respawns it if it dies (**Restart web app** replaces an adopted one too, if it runs from this checkout's `.venv`, and otherwise says it restarted nothing); holds the menu (**Rescan now**, **Restart web app**), the Quick search window |
 | Web app (`python -m app.webapp`) | the tray, or `scripts\start.bat` without one | serves the page and the API, runs **Rescan** and the in-app schedule |
 | Disk scan (`python -m app.cli scan`) | a scheduler or you | walks the roots and writes their indexes; a scan started in the app or the tray runs inside that process instead |
 | Email stage (`python -m app.cli email index`) | every scan, the Scans tab, or you | indexes new and changed mail |
@@ -65,12 +65,11 @@ The one restart command restarts the tray and the web app, and fails unless a ne
 | You changed | Restart |
 |---|---|
 | Code under `src\` or `app\webapp\`, including the static files | the restart command (asset versions and the page bundle are made at start) |
-| Code under `app\tray\`, `src\snap\` or `src\search_window\` | the restart command; **Restart web app** does not reload the tray |
+| Code under `app\tray\` or `src\search_window\` | the restart command; **Restart web app** does not reload the tray |
 | `app\cli\`, `app\launcher.py` or `app\outlook.py` alone | nothing, each run is a new process |
 | A `requirements*.txt` file | `.\setup.bat`, then the restart command |
 | `remote_access` or `server` | **Restart web app** in the tray menu, or the restart command |
 | `port` | the restart command, with the new port |
-| The screenshot hotkey or the Screenshot block | the tray, with the restart command |
 | The first password, on an app that started on this PC only for want of one | the restart command, or **Restart now** in the Password sheet |
 | Other settings, a changed password or the token | nothing |
 
@@ -84,6 +83,5 @@ The running build is at `GET /api/version` and in the page footer. Compare it wi
 - [folder-search.md](folder-search.md) and [email-search.md](email-search.md): how results are ranked.
 - [archive.md](archive.md): filing mail from the app, the Outlook macro and the archive verbs.
 - [service-api.md](service-api.md): the API other apps call.
-- [snap.md](snap.md): the region screenshot.
 - [layout.md](layout.md): where code goes.
 - [install.md](install.md): update, migrate, uninstall.

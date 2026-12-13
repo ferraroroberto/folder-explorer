@@ -26,13 +26,13 @@ Search and Explore span the window on a wide desktop; Largest, Types and Scans k
 
 **Input modes.** A mouse gets the keyboard hints (the `/` badge, the keys line under the results, the keyboard button) and a double-click on an Explore row. A touch screen has none of those: a tap opens a Markdown or HTML row, and everything else is in the row's kebab. Dropping a Markdown or HTML file on the window opens it on every device that can drag.
 
-**Gating.** Four feature blocks (Settings, Available features) switch whole parts off: Email (the Emails mode, the Email index card, the Email settings group), Outlook archive (the Archive card, its group and its macro sheet), Documents (the Documents mode, the viewer, the editor and the drop target) and Screenshot (its settings row). An off block hides its screens and skips its background work.
+**Gating.** Three feature blocks (Settings, Available features) switch whole parts off: Email (the Emails mode, the Email index card, the Email settings group), Outlook archive (the Archive card, its group and its macro sheet) and Documents (the Documents mode, the viewer, the editor and the drop target). An off block hides its screens and skips its background work.
 
 **Who the viewer is.** On the PC itself the app opens files and folders for the caller. On any other device the menus say so and keep Copy path, and a request with no token is answered by the sign-in sheet.
 
 **Where state lives.** The mode and the query ride the URL (`#search?mode=emails&q=…`). Per-device choices live in `localStorage`: theme, text size, the last tab, the root, the Search mode, the last empty email list (painted at launch, replaced by the fresh one as soon as it arrives) and an unsaved editor draft. Everything else (the shortlist, the saved searches, the recent documents) lives on the server.
 
-**What this map leaves out.** The tray's own windows (the menu, Quick search, the Archive window and the region screenshot overlay) are desktop windows, not web pages; they are described in the README and docs/snap.md.
+**What this map leaves out.** The tray's own windows (the menu, Quick search, the Archive window) are desktop windows, not web pages; they are described in the README.
 
 ## Deep links and URL state
 
@@ -58,7 +58,7 @@ Search and Explore span the window on a wide desktop; Largest, Types and Scans k
 
 ## Where this map was checked
 
-Every surface above was opened on a disposable instance scanned over an invented tree, with the Outlook bridge and every desktop launch switched off, so the Archive card shows its not-ready state and no open action ran. Desktop was a 1440px window with a mouse; the phone was a 390 by 844 touch-emulated page; both themes were looked at. Not driven live, only read from the code: filing a real mail from the Archive sheet, the Outlook macro import, the Markdown association in the registry, the region screenshot overlay, and remote access with a certificate.
+Every surface above was opened on a disposable instance scanned over an invented tree, with the Outlook bridge and every desktop launch switched off, so the Archive card shows its not-ready state and no open action ran. Desktop was a 1440px window with a mouse; the phone was a 390 by 844 touch-emulated page; both themes were looked at. Not driven live, only read from the code: filing a real mail from the Archive sheet, the Outlook macro import, the Markdown association in the registry, and remote access with a certificate.
 
 Walked 2026-11-17 against build `62c8fc0`, at widths 390, 1440, themes light, dark.
 
@@ -74,7 +74,7 @@ Walked 2026-11-17 against build `62c8fc0`, at widths 390, 1440, themes light, da
 | [Scans](#scans) | 6 |
 | [Documents](#documents) | 9 |
 | [Archive and Outlook macro](#archive-and-outlook-macro) | 3 |
-| [Settings](#settings) | 30 |
+| [Settings](#settings) | 29 |
 | [Keys and gestures](#keys-and-gestures) | 4 |
 
 ## Chrome
@@ -99,7 +99,7 @@ flowchart LR
   s32(["Scans tab · Scans"])
   s21(["Size and On disk · Explore"])
   s44(["Document window · Documents"])
-  s83(["Drop a file · Keys and gestures"])
+  s82(["Drop a file · Keys and gestures"])
   s0 -->|"Search"| s9
   s0 -->|"Explore"| s16
   s0 -->|"Largest"| s22
@@ -112,7 +112,7 @@ flowchart LR
   s16 -->|"toolbar"| s1
   s22 -->|"toolbar"| s1
   s28 -->|"toolbar"| s1
-  s83 -->|"the drag"| s8
+  s82 -->|"the drag"| s8
 ```
 
 ### `chrome.nav` Nav
@@ -231,7 +231,7 @@ flowchart LR
   s47(["Archive card · Archive and Outlook macro"])
   s50(["Settings page · Settings"])
   s38(["Document sheet · Documents"])
-  s80(["Search keys · Keys and gestures"])
+  s79(["Search keys · Keys and gestures"])
   s44(["Document window · Documents"])
   s16(["Explore tab · Explore"])
   s48(["Archive sheet · Archive and Outlook macro"])
@@ -247,12 +247,12 @@ flowchart LR
   s10 -->|"Open Settings"| s50
   s13 -->|"a result"| s14
   s13 -->|"a Documents row on a phone, or View"| s38
-  s13 -->|"keys line"| s80
+  s13 -->|"keys line"| s79
   s14 -->|"View or Edit here"| s38
   s14 -->|"Open in new window"| s44
   s14 -->|"Show in Explore or Show folder"| s16
   s14 -->|"the Archive card"| s48
-  s15 -->|"the table"| s80
+  s15 -->|"the table"| s79
   s45 -->|"Search"| s9
 ```
 
@@ -823,11 +823,11 @@ flowchart LR
   s20(["Row menu · Explore"])
   s16(["Explore tab · Explore"])
   s9(["Search tab · Search"])
-  s78(["Passkeys · Settings"])
-  s79(["Folder row menu · Settings"])
-  s81(["Document keys · Keys and gestures"])
-  s82(["Open a row · Keys and gestures"])
-  s83(["Drop a file · Keys and gestures"])
+  s77(["Passkeys · Settings"])
+  s78(["Folder row menu · Settings"])
+  s80(["Document keys · Keys and gestures"])
+  s81(["Open a row · Keys and gestures"])
+  s82(["Drop a file · Keys and gestures"])
   s8 -->|"a drop"| s44
   s13 -->|"a Documents row on a phone, or View"| s38
   s14 -->|"View or Edit here"| s38
@@ -851,11 +851,11 @@ flowchart LR
   s44 -->|"leaving with unsaved changes"| s43
   s45 -->|"Search"| s9
   s45 -->|"Explore"| s16
+  s77 -->|"Remove"| s43
   s78 -->|"Remove"| s43
-  s79 -->|"Remove"| s43
-  s81 -->|"Edit"| s41
-  s82 -->|"a Markdown or HTML row"| s38
-  s83 -->|"the drop"| s44
+  s80 -->|"Edit"| s41
+  s81 -->|"a Markdown or HTML row"| s38
+  s82 -->|"the drop"| s44
 ```
 
 ### `doc.sheet` Document sheet
@@ -1071,7 +1071,7 @@ flowchart LR
   s55["Email group"]
   s56["Outlook archive group"]
   s57["Files and documents group"]
-  s58["Tray and screenshot group"]
+  s58["Tray group"]
   s59["Security group"]
   s60["Set password sheet"]
   s61["Data structure group"]
@@ -1089,10 +1089,9 @@ flowchart LR
   s73["Reuse an open Explorer window"]
   s74["Associate Markdown files with this app"]
   s75["Tray click opens Quick search"]
-  s76["Screenshot"]
-  s77["Remote access"]
-  s78["Passkeys"]
-  s79["Folder row menu"]
+  s76["Remote access"]
+  s77["Passkeys"]
+  s78["Folder row menu"]
   s9(["Search tab · Search"])
   s10(["Search not set up · Search"])
   s16(["Explore tab · Explore"])
@@ -1114,7 +1113,7 @@ flowchart LR
   s50 -->|"Email"| s55
   s50 -->|"Outlook archive"| s56
   s50 -->|"Files and documents"| s57
-  s50 -->|"Tray and screenshot"| s58
+  s50 -->|"Tray"| s58
   s50 -->|"Security"| s59
   s50 -->|"Data structure"| s61
   s54 -->|"Scan schedule"| s64
@@ -1130,17 +1129,16 @@ flowchart LR
   s57 -->|"Explorer window"| s73
   s57 -->|"Markdown files"| s74
   s58 -->|"Tray click"| s75
-  s58 -->|"Screenshot"| s76
   s59 -->|"Password"| s60
-  s59 -->|"Remote access"| s77
-  s59 -->|"Passkeys"| s78
+  s59 -->|"Remote access"| s76
+  s59 -->|"Passkeys"| s77
   s61 -->|"a database row"| s62
-  s65 -->|"a row's kebab"| s79
-  s66 -->|"a row's kebab"| s79
-  s67 -->|"a row's kebab"| s79
-  s68 -->|"a row's kebab"| s79
+  s65 -->|"a row's kebab"| s78
+  s66 -->|"a row's kebab"| s78
+  s67 -->|"a row's kebab"| s78
+  s68 -->|"a row's kebab"| s78
+  s77 -->|"Remove"| s43
   s78 -->|"Remove"| s43
-  s79 -->|"Remove"| s43
 ```
 
 ### `settings.sheet` Settings page
@@ -1149,7 +1147,7 @@ flowchart LR
 - **Reach:** the gear in any tab's header
 - **Holds:**
   - the first-run card, when there is no config.json
-  - the groups Display, Available features, Scanning, Email, Outlook archive, Files and documents, Tray and screenshot, Security and Data structure
+  - the groups Display, Available features, Scanning, Email, Outlook archive, Files and documents, Tray, Security and Data structure
 - **Does:** opens as the full Settings page over the tab and closes with × or Esc
 - **Leads to:**
   - [Set up folder-explorer](#settingssetup-set-up-folder-explorer) (no config.json)
@@ -1159,7 +1157,7 @@ flowchart LR
   - [Email group](#settingsemail-email-group) (Email)
   - [Outlook archive group](#settingsoutlook-group-outlook-archive-group) (Outlook archive)
   - [Files and documents group](#settingsfiles-files-and-documents-group) (Files and documents)
-  - [Tray and screenshot group](#settingstray-tray-and-screenshot-group) (Tray and screenshot)
+  - [Tray group](#settingstray-tray-group) (Tray)
   - [Security group](#sharedsecurity-security-group) (Security)
   - [Data structure group](#settingsdata-structure-data-structure-group) (Data structure)
 
@@ -1185,7 +1183,7 @@ flowchart LR
 
 - **Root:** `data-surface`
 - **Holds:**
-  - a switch each for Email, Outlook archive, Documents and Screenshot, with what each does and why one is not available here
+  - a switch each for Email, Outlook archive and Documents, with what each does and why one is not available here
   - a footnote on how a block that is off behaves
 - **Does:** a block that is off hides its screens, stops its background work and skips its calls, with no restart
 
@@ -1234,17 +1232,14 @@ flowchart LR
   - [Reuse an open Explorer window](#settingsexplorer-window-reuse-an-open-explorer-window) (Explorer window)
   - [Associate Markdown files with this app](#settingsmd-assoc-associate-markdown-files-with-this-app) (Markdown files)
 
-### `settings.tray` Tray and screenshot group
+### `settings.tray` Tray group
 
 - **Root:** `data-surface`
 - **Holds:**
   - Tray click, showing Quick search or Open app
-  - Screenshot, showing the hotkey, with the Screenshot block on
   - Update automatically, a switch, off by default
 - **Does:** Update automatically is kept by the server, not per device; with it on, the app pulls a newer version by itself when it starts and offers Restart in the startup notice, and never restarts without a tap
-- **Leads to:**
-  - [Tray click opens Quick search](#settingstray-click-tray-click-opens-quick-search) (Tray click)
-  - [Screenshot](#settingsscreenshot-screenshot) (Screenshot)
+- **Leads to:** [Tray click opens Quick search](#settingstray-click-tray-click-opens-quick-search) (Tray click)
 
 ### `shared.security` Security group
 
@@ -1400,21 +1395,8 @@ flowchart LR
 ### `settings.tray-click` Tray click opens Quick search
 
 - **Root:** `data-surface`
-- **Reach:** Settings, Tray and screenshot, Tray click
+- **Reach:** Settings, Tray, Tray click
 - **Holds:** an Opens Quick search switch and its note
-
-### `settings.screenshot` Screenshot
-
-- **Root:** `data-surface`
-- **Reach:** Settings, Tray and screenshot, Screenshot (Screenshot block on)
-- **Holds:**
-  - Hold to capture, Copy to clipboard, Copy the file too and Show loupe switches
-  - JPEG quality, File prefix and Hotkey
-  - Save folder, with Open folder on the PC
-  - a note under each
-- **Does:**
-  - every setting applies from the next capture, except the hotkey, which applies when the tray next starts
-  - the save folder is changed from the tray menu or config.json, never from this page
 
 ### `settings.remote` Remote access
 
@@ -1448,22 +1430,22 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  s80["Search keys"]
-  s81["Document keys"]
-  s82["Open a row"]
-  s83["Drop a file"]
+  s79["Search keys"]
+  s80["Document keys"]
+  s81["Open a row"]
+  s82["Drop a file"]
   s13(["Results · Search"])
   s15(["Keyboard sheet · Search"])
   s41(["Document editor · Documents"])
   s38(["Document sheet · Documents"])
   s8(["Drop overlay · Chrome"])
   s44(["Document window · Documents"])
-  s13 -->|"keys line"| s80
-  s15 -->|"the table"| s80
-  s81 -->|"Edit"| s41
-  s82 -->|"a Markdown or HTML row"| s38
-  s83 -->|"the drag"| s8
-  s83 -->|"the drop"| s44
+  s13 -->|"keys line"| s79
+  s15 -->|"the table"| s79
+  s80 -->|"Edit"| s41
+  s81 -->|"a Markdown or HTML row"| s38
+  s82 -->|"the drag"| s8
+  s82 -->|"the drop"| s44
 ```
 
 ### `keys.search` Search keys
@@ -1593,7 +1575,7 @@ flowchart LR
 | [Settings page](#settingssheet-settings-page) | Email | [Email group](#settingsemail-email-group) |
 | [Settings page](#settingssheet-settings-page) | Outlook archive | [Outlook archive group](#settingsoutlook-group-outlook-archive-group) |
 | [Settings page](#settingssheet-settings-page) | Files and documents | [Files and documents group](#settingsfiles-files-and-documents-group) |
-| [Settings page](#settingssheet-settings-page) | Tray and screenshot | [Tray and screenshot group](#settingstray-tray-and-screenshot-group) |
+| [Settings page](#settingssheet-settings-page) | Tray | [Tray group](#settingstray-tray-group) |
 | [Settings page](#settingssheet-settings-page) | Security | [Security group](#sharedsecurity-security-group) |
 | [Settings page](#settingssheet-settings-page) | Data structure | [Data structure group](#settingsdata-structure-data-structure-group) |
 | [Scanning group](#settingsscanning-scanning-group) | Scan schedule | [Scan schedule](#settingsschedule-scan-schedule) |
@@ -1608,8 +1590,7 @@ flowchart LR
 | [Files and documents group](#settingsfiles-files-and-documents-group) | Remote content | [Block remote content in HTML](#settingsremote-html-block-remote-content-in-html) |
 | [Files and documents group](#settingsfiles-files-and-documents-group) | Explorer window | [Reuse an open Explorer window](#settingsexplorer-window-reuse-an-open-explorer-window) |
 | [Files and documents group](#settingsfiles-files-and-documents-group) | Markdown files | [Associate Markdown files with this app](#settingsmd-assoc-associate-markdown-files-with-this-app) |
-| [Tray and screenshot group](#settingstray-tray-and-screenshot-group) | Tray click | [Tray click opens Quick search](#settingstray-click-tray-click-opens-quick-search) |
-| [Tray and screenshot group](#settingstray-tray-and-screenshot-group) | Screenshot | [Screenshot](#settingsscreenshot-screenshot) |
+| [Tray group](#settingstray-tray-group) | Tray click | [Tray click opens Quick search](#settingstray-click-tray-click-opens-quick-search) |
 | [Security group](#sharedsecurity-security-group) | Password | [Set password sheet](#sharedset-password-set-password-sheet) |
 | [Security group](#sharedsecurity-security-group) | Remote access | [Remote access](#settingsremote-remote-access) |
 | [Security group](#sharedsecurity-security-group) | Passkeys | [Passkeys](#settingspasskeys-passkeys) |

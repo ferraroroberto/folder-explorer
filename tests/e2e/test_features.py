@@ -17,7 +17,7 @@ from tests.e2e._waits import wait_until
 from tests.e2e.conftest import HANDOFF_POLL_MS, LIVE_PORT
 from tests.fixture_tree import DOCS_FOLDER
 
-BLOCKS = {"email": "Email", "archive": "Archive", "documents": "Documents", "screenshot": "Screenshot"}
+BLOCKS = {"email": "Email", "archive": "Archive", "documents": "Documents"}
 # The sheet scrolls, so its controls above or below the visible part sit outside the viewport; their own overflow is still linted.
 BELOW_FOLD = {dialog + tag: "outside the visible part of the scrolling sheet"
               for dialog in ("#settingsDialog ",) for tag in ("button", "input", "select", "[role=switch]", "label")}
@@ -72,16 +72,15 @@ def test_the_group_lists_every_block_on_by_default_and_lays_out_clean(page: Page
 
 def test_a_block_that_is_off_stays_off_after_a_reload(page: Page, app_url: str) -> None:
     _settings(page, app_url)
-    _flip(page, "screenshot", False)
-    expect(page.locator('#settingsDialog [data-open="screenshot"]')).to_be_hidden()
-    expect(page.locator("#featHintScreenshot")).to_contain_text("applies when the tray next starts")
-    assert page.request.post(app_url + "/api/snap/open-folder").status == 404
+    _flip(page, "documents", False)
+    expect(page.locator('#settingsDialog [data-open="markdown-search"]')).to_be_hidden()
+    assert page.request.get(app_url + "/api/doc/recent").status == 404
     page.reload()
     page.locator(".open-settings").first.click()
-    expect(page.locator("#featSlotScreenshot [role=switch]")).to_have_attribute("aria-checked", "false")
-    assert _off(page) == ["screenshot"]
-    _flip(page, "screenshot", True)
-    expect(page.locator('#settingsDialog [data-open="screenshot"]')).to_be_visible()
+    expect(page.locator("#featSlotDocuments [role=switch]")).to_have_attribute("aria-checked", "false")
+    assert _off(page) == ["documents"]
+    _flip(page, "documents", True)
+    expect(page.locator('#settingsDialog [data-open="markdown-search"]')).to_be_visible()
 
 
 def _docs_rows(page: Page, browser_name: str) -> Locator:

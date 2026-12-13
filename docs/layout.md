@@ -17,8 +17,7 @@ folder-explorer/
 │   │   ├── tray.py             # menu (left click: Quick search or Open), adopt-or-spawn, watchdog, breadcrumbs
 │   │   ├── respawn.py          # adopt-or-spawn, the menu restart and the watchdog's on_wedge, every spawn through the one RespawnGuard
 │   │   ├── single_instance.py  # vendored: named-mutex single instance + start lock
-│   │   ├── watchdog.py         # vendored: retry-with-backoff, health watchdog, breadcrumb log
-│   │   └── snap_menu.py        # the tray's Screenshot submenu over a SnapService, and its redraw when config.json changes
+│   │   └── watchdog.py         # vendored: retry-with-backoff, health watchdog, breadcrumb log
 │   └── webapp/
 │       ├── __main__.py         # `python -m app.webapp`: the fleet bind rule, tailnet cert renewal, serve.run
 │       ├── server.py           # FastAPI app: routers, sign-in gate, gzip, cache-busted static mount
@@ -74,8 +73,6 @@ folder-explorer/
 │   ├── duplicates/             # byte-identical files (docs/duplicates.md): candidates (from the index, with the exclusions), check (the fresh
 │   │                           #   listing before a read or a move), hasher (the only reader), stage (the run, its lock and history), repository
 │   │                           #   (hashes and runs in state.sqlite3), groups (the view's list), move (keep one, through reclaim/move.py)
-│   ├── snap/                   # the tray's region screenshot (docs/snap.md): core (geometry, hotkey and filename rules, no Tk), settings (the snap block of
-│   │                           #   config.json), hotkey (RegisterHotKey thread, DPI context), selection (the click-click and press-drag-release state machine, no Tk), overlay (the Tk overlay, loupe and save), clipboard, folder (show the save folder in File Explorer: the tray menu and Settings), service (the Tk thread the tray starts)
 │   ├── com_apartment.py        # the one COM apartment set-up (com_apartment()), used by every module that starts COM
 │   ├── desktop.py              # PC-only: open a mail in Outlook, a folder in File Explorer, a /doc app window
 │   ├── file_assoc.py           # PC-only: the per-user Markdown "Open with" registration (HKCU only) and its state
@@ -111,7 +108,7 @@ folder-explorer/
 │   ├── install/                # the entries that table declares, standard library only: startup (the opt-in Startup shortcut to tray.bat),
 │   │                           #   probes (sign-in token and password, app answering: the checklist's app-specific rows)
 │   ├── ps_script.py            # starts a repo PowerShell script under any execution policy (AllSigned included) without weakening it
-│   ├── features.py             # the feature blocks (email, archive, documents, screenshot): their keys, which are on, and whether each can run on this machine
+│   ├── features.py             # the feature blocks (email, archive, documents): their keys, which are on, and whether each can run on this machine
 │   ├── atomic_write.py         # the one atomic writer: text (config.json, .env) and bytes (a saved Markdown file); unique temp, cleanup on failure; swap_in renames a built file
 │   ├── runtime_files.py        # mkdir, lock-file open and SQLite connects for a path a caller names; raises on a path under a code folder
 │   ├── secrets_env.py          # the sign-in secrets in .env

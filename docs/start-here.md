@@ -6,7 +6,7 @@ A PC that already has an install is not a first install: use [Update](install.md
 
 ## 1. Check the prerequisites
 
-You need Windows 10 or 11, Git, and Python 3.11 or newer with Tk (the tray's screenshot needs it). Node is optional (the page loads faster with it), and so are Tailscale (phone access, steps 10 and 11) and Outlook (classic) (the archive features).
+You need Windows 10 or 11, Git, and Python 3.11 or newer with Tk (the tray's windows need it). Node is optional (the page loads faster with it), and so are Tailscale (phone access, steps 10 and 11) and Outlook (classic) (the archive features).
 
 ```powershell
 git --version

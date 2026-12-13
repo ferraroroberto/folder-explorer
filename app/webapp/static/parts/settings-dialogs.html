@@ -73,15 +73,6 @@
           </span>
           <span class="switch-slot" id="featSlotDocuments" data-track="feature-documents"></span>
         </label>
-        <label class="settings-row feature-row">
-          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-camera"></use></svg>
-          <span class="settings-row-text">
-            <span class="settings-row-label">Screenshot</span>
-            <span class="settings-row-hint" id="featWhyScreenshot" data-tone="attention"></span>
-            <span class="settings-row-hint" id="featHintScreenshot"></span>
-          </span>
-          <span class="switch-slot" id="featSlotScreenshot" data-track="feature-screenshot"></span>
-        </label>
       </section>
       <p class="settings-footnote">Every block is on by default. A block that is off hides its screens, stops its background work and skips its calls; this machine's choice is kept in config.json, which is never committed.</p>
       <h3 class="settings-group-label" id="groupScanning">Scanning</h3>
@@ -173,18 +164,12 @@
           <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
         </button>
       </section>
-      <h3 class="settings-group-label" id="groupTray">Tray and screenshot</h3>
+      <h3 class="settings-group-label" id="groupTray">Tray</h3>
       <section class="card settings-group" aria-labelledby="groupTray" data-surface="settings.tray">
         <button type="button" class="settings-row" aria-haspopup="dialog" data-open="tray-click" data-track="open-setting-tray-click">
           <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-mouse-pointer-2"></use></svg>
           <span class="settings-row-label">Tray click</span>
           <span class="settings-row-value" id="valTrayClick"></span>
-          <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
-        </button>
-        <button type="button" class="settings-row" aria-haspopup="dialog" data-open="screenshot" data-feature="screenshot" data-track="open-setting-screenshot">
-          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-camera"></use></svg>
-          <span class="settings-row-label">Screenshot</span>
-          <span class="settings-row-value" id="valScreenshot"></span>
           <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
         </button>
         <label class="settings-row auto-update-row" id="autoUpdateRow" hidden>
@@ -382,80 +367,6 @@
         </label>
       </section>
       <p class="settings-footnote" id="trayClickNote"></p>
-    </div>
-
-    <div data-setting="screenshot" data-title="Screenshot" data-surface="settings.screenshot" hidden>
-      <section class="card settings-group">
-        <label class="settings-row">
-          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-mouse-pointer-2"></use></svg>
-          <span class="settings-row-label">Hold to capture</span>
-          <span class="switch-slot" id="snapHoldSlot" data-track="snap-hold-to-capture"></span>
-        </label>
-      </section>
-      <p class="settings-footnote" id="snapHoldNote"></p>
-      <section class="card settings-group">
-        <label class="settings-row">
-          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-copy"></use></svg>
-          <span class="settings-row-label">Copy to clipboard</span>
-          <span class="switch-slot" id="snapClipboardSlot" data-track="snap-copy-to-clipboard"></span>
-        </label>
-      </section>
-      <p class="settings-footnote" id="snapClipboardNote"></p>
-      <section class="card settings-group">
-        <label class="settings-row">
-          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-copy"></use></svg>
-          <span class="settings-row-label">Copy the file too</span>
-          <span class="switch-slot" id="snapAsFileSlot" data-track="snap-copy-as-file"></span>
-        </label>
-      </section>
-      <p class="settings-footnote" id="snapAsFileNote"></p>
-      <section class="card settings-group">
-        <label class="settings-row">
-          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-search"></use></svg>
-          <span class="settings-row-label">Show loupe</span>
-          <span class="switch-slot" id="snapLoupeSlot" data-track="snap-show-loupe"></span>
-        </label>
-      </section>
-      <p class="settings-footnote" id="snapLoupeNote"></p>
-      <section class="card settings-group">
-        <label class="settings-row">
-          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-camera"></use></svg>
-          <span class="settings-row-label">JPEG quality</span>
-          <select class="settings-row-select" id="snapQuality" data-track="snap-jpeg-quality">
-            <option value="70">70</option>
-            <option value="80">80</option>
-            <option value="90">90</option>
-            <option value="95">95</option>
-            <option value="100">100</option>
-          </select>
-          <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
-        </label>
-      </section>
-      <p class="settings-footnote" id="snapQualityNote"></p>
-      <section class="card settings-group">
-        <label class="settings-row">
-          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-pencil"></use></svg>
-          <span class="settings-row-label">File prefix</span>
-          <input class="input-native setting-text" type="text" id="snapPrefix" maxlength="40" autocomplete="off" spellcheck="false" data-track="snap-file-prefix">
-        </label>
-      </section>
-      <p class="settings-footnote" id="snapPrefixNote"></p>
-      <section class="card settings-group">
-        <label class="settings-row">
-          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-keyboard"></use></svg>
-          <span class="settings-row-label">Hotkey</span>
-          <input class="input-native setting-text" type="text" id="snapHotkey" autocomplete="off" spellcheck="false" data-track="snap-hotkey">
-        </label>
-      </section>
-      <p class="settings-footnote" id="snapHotkeyNote"></p>
-      <section class="card settings-group">
-        <div class="settings-row">
-          <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-folder-open"></use></svg>
-          <span class="settings-row-label">Save folder</span>
-          <button type="button" class="button-surface setting-action" id="snapOpenFolder" data-track="snap-open-folder" hidden>Open folder</button>
-        </div>
-      </section>
-      <p class="settings-footnote"><span class="mono snap-folder-path" id="snapFolderPath"></span><span id="snapFolderNote"></span></p>
     </div>
 
     <div data-setting="remote" data-title="Remote access" data-surface="settings.remote" hidden>

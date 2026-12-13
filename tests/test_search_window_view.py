@@ -95,7 +95,7 @@ def test_typing_searches_after_a_pause_and_paints_the_rows(window: tuple[QuickSe
 
 def test_the_window_never_leans_on_tkinters_default_root(tk_root: tk.Tk, monkeypatch: pytest.MonkeyPatch,
                                                         caplog: pytest.LogCaptureFixture) -> None:
-    """In the tray the default root is the screenshot's, made first: a variable left to it never sees this window's typing.
+    """A Tk root made earlier in the process is the default one: a variable left to it never sees this window's typing.
 
     Switching the default root off makes any such variable raise, without starting a second Tcl interpreter here.
     """

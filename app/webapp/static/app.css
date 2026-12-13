@@ -413,7 +413,7 @@ button.list-row .lr-name { font-weight: 600; }
 .card.settings-group.settings-setup { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md); margin-top: var(--space-md); }
 /* A part of a feature block that is switched off (state.js marks <html data-features-off="email ..."): hidden by its markup, wherever it sits. */
 :is(html[data-features-off~="email"] [data-feature="email"], html[data-features-off~="archive"] [data-feature="archive"],
-  html[data-features-off~="documents"] [data-feature="documents"], html[data-features-off~="screenshot"] [data-feature="screenshot"]) { display: none !important; }
+  html[data-features-off~="documents"] [data-feature="documents"]) { display: none !important; }
 /* The Available features rows keep their hint lines whole: what the block covers, and why it can't run here. */
 .feature-row { align-items: flex-start; padding-block: 10px; }
 .feature-row .settings-row-hint { white-space: normal; overflow: visible; text-overflow: clip; }
@@ -426,7 +426,6 @@ button.list-row .lr-name { font-weight: 600; }
 .setting-intro { margin: 0 14px var(--gap); }
 .setting-editor { margin: 0 0 var(--gap); }
 .settings-footnote:empty { display: none; }
-.snap-folder-path { display: block; overflow-wrap: anywhere; color: var(--ink); }
 .detail-card .row.row-stack { flex-direction: column; align-items: stretch; gap: var(--space-sm); }
 .row-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .row-note { margin: 0; font-size: var(--font-body-sm); color: var(--muted); }

@@ -27,8 +27,7 @@ export const DEFAULTS = {
     archive_folder: 'Archive', category: 'Archived by task-os', dismiss_category: 'Dismissed by task-os',
     self_address: null, add_category: false, move_to_archive: false,
   },
-  snap: { folder: null, hotkey: 'ctrl+shift+a', jpeg_quality: 90, copy_to_clipboard: true, copy_as_file: true, file_prefix: 'snap', show_loupe: true, hold_to_capture: false },
-  features: { email: true, archive: true, documents: true, screenshot: true },
+  features: { email: true, archive: true, documents: true },
 };
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -52,11 +51,6 @@ export function settingsBody(raw) {
     config: configWithDefaults(raw.config),
     remote: { configured: true, running: 'off', would_be: 'off', restart_needed: false, password_set: false, hint: '', ...(isObject(raw.remote) ? raw.remote : {}) },
     archive: { ready: false, reason: 'This server does not report it', ...(isObject(raw.archive) ? raw.archive : {}) },
-    // Where screenshots go, and whether this device may open it (this PC only); an older server reports neither.
-    snap_folder: {
-      path: isObject(raw.snap_folder) && typeof raw.snap_folder.path === 'string' ? raw.snap_folder.path : '',
-      can_open: isObject(raw.snap_folder) && raw.snap_folder.can_open === true,
-    },
     index_bytes: typeof raw.index_bytes === 'number' ? raw.index_bytes : 0,
     // The feature blocks' states; an older server reports none, and every block is then on.
     features: Array.isArray(raw.features) ? raw.features : [],

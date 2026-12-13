@@ -1,4 +1,4 @@
-/* Settings: text size, the Documents search switch, blocking remote content in HTML, default basis, how File Explorer opens, the Markdown association, what a tray click opens, every screenshot setting, the password, remote access, the in-app schedule, and the folder lists for the scan and the email index. Each row of the pane shows its current value; a row with help text or a list opens its own sheet (settingDialog) holding the control, its note and its list. */
+/* Settings: text size, the Documents search switch, blocking remote content in HTML, default basis, how File Explorer opens, the Markdown association, what a tray click opens, the password, remote access, the in-app schedule, and the folder lists for the scan and the email index. Each row of the pane shows its current value; a row with help text or a list opens its own sheet (settingDialog) holding the control, its note and its list. */
 
 import { getJSON, postJSON, postRaw } from './api.js';
 import { DEFAULT_BASIS, readPref, state, writePref, setFeatures } from './state.js';
@@ -22,10 +22,6 @@ let assocSwitch = null;
 let categorySwitch = null;
 let moveSwitch = null;
 let traySwitch = null;
-let snapHoldSwitch = null;
-let snapClipboardSwitch = null;
-let snapAsFileSwitch = null;
-let snapLoupeSwitch = null;
 let autoSwitch = null;
 // The Data structure rows, built once in initSettings and read each time Settings opens.
 let dataStructure = null;
@@ -34,7 +30,7 @@ let onSearchChanged = () => {};
 // The four folder lists, built once in initSettings.
 const lists = {};
 // The feature blocks' switches by block key, built once in initSettings.
-const FEATURE_KEYS = ['email', 'archive', 'documents', 'screenshot'];
+const FEATURE_KEYS = ['email', 'archive', 'documents'];
 const featureSwitches = {};
 const cap = (key) => key[0].toUpperCase() + key.slice(1);
 let config = null;
@@ -76,11 +72,6 @@ function render(body) {
   $('trayClickNote').textContent = quick
     ? 'On: a left click on the tray icon opens the small Quick search window for folders and email. Open in the tray menu still opens this app.'
     : 'Off: a left click on the tray icon opens this app. Quick search stays in the tray menu.';
-  setSwitch(snapHoldSwitch, cfg.snap.hold_to_capture);
-  $('snapHoldNote').textContent = cfg.snap.hold_to_capture
-    ? 'On: the screenshot selects by pressing, dragging and releasing the left button.'
-    : 'Off: the screenshot selects with a click to start, a move, and a click to finish; no button is held. Applies from the next capture.';
-  renderSnap(cfg.snap, body.snap_folder);
   setSwitch(remoteSwitch, cfg.remote_access);
   remoteSwitch.setAttribute('aria-label', 'Remote access');
   // What the running bind means is the server's one line (the fleet rule's hint), never restated here.
@@ -120,7 +111,7 @@ function renderFeatures(list) {
     const info = list.find((b) => b.key === key);
     if (!info) continue;
     setSwitch(featureSwitches[key], info.enabled);
-    $('featHint' + cap(key)).textContent = info.covers + (info.restart ? ' A change applies when ' + info.restart + ' next starts.' : '');
+    $('featHint' + cap(key)).textContent = info.covers;
     $('featWhy' + cap(key)).textContent = info.available ? '' : 'Not available here: ' + info.reason + '.';
   }
 }
@@ -149,51 +140,7 @@ function renderValues(body) {
   set('valRemoteHtml', cfg.docs.block_remote_html ? 'Blocked' : 'Allowed');
   set('valExplorerWindow', cfg.desktop.reuse_explorer_window ? 'Reused' : 'New window');
   set('valTrayClick', cfg.tray.left_click === 'quick_search' ? 'Quick search' : 'Open app');
-  set('valScreenshot', cfg.snap.hotkey);
   set('valRemote', onOff(cfg.remote_access));
-}
-
-/** The screenshot rows: each shows what the tray's Screenshot menu holds, read from the same config.json block. */
-function renderSnap(snap, folder) {
-  setSwitch(snapClipboardSwitch, snap.copy_to_clipboard);
-  $('snapClipboardNote').textContent = snap.copy_to_clipboard
-    ? 'On: a saved screenshot is also put on the clipboard, ready to paste.'
-    : 'Off: a screenshot is only saved as a file.';
-  setSwitch(snapAsFileSwitch, snap.copy_as_file);
-  $('snapAsFileNote').textContent = snap.copy_as_file
-    ? 'On: with Copy to clipboard, Ctrl+V in a File Explorer folder pastes a copy of the file. Apps paste the image, though some attach the file instead.'
-    : 'Off: the clipboard holds only the image.';
-  setSwitch(snapLoupeSwitch, snap.show_loupe);
-  $('snapLoupeNote').textContent = snap.show_loupe
-    ? 'On: a magnifier follows the cursor while you select. F6 shows or hides it.'
-    : 'Off: no magnifier while you select. F6 shows it again.';
-  const quality = $('snapQuality');
-  // A quality set in config.json to a value the menu doesn't offer still shows as itself.
-  if (![...quality.options].some((o) => o.value === String(snap.jpeg_quality))) quality.add(new Option(String(snap.jpeg_quality), String(snap.jpeg_quality)));
-  quality.value = String(snap.jpeg_quality);
-  $('snapQualityNote').textContent = 'Higher keeps more detail and makes a bigger file. Applies from the next capture.';
-  $('snapPrefix').value = snap.file_prefix;
-  $('snapPrefixNote').textContent = 'Every file name starts with it, as ' + snap.file_prefix + '_date_time.jpg. Applies from the next capture.';
-  $('snapHotkey').value = snap.hotkey;
-  $('snapHotkeyNote').textContent = 'Ctrl, Shift, Alt or Win, then a letter, a digit, F1 to F24, PrintScreen or Space. Applies the next time the tray starts; if another app already owns the combo, the Screenshot menu in the tray says it is not running.';
-  $('snapFolderPath').textContent = folder.path;
-  $('snapOpenFolder').hidden = !folder.can_open;
-  $('snapFolderNote').textContent = 'Where screenshots are saved. It is changed from the tray menu or config.json on this PC, never from this page.';
-}
-
-async function openSnapFolder() {
-  try {
-    await postJSON('/api/snap/open-folder', {});
-  } catch (e) {
-    showToast('Could not open the folder: ' + serverSentence(e), 'error');
-  }
-}
-
-/** Save one screenshot setting; a refusal shows the validator's sentence and puts the saved value back. */
-async function saveSnap(change) {
-  const body = await save({ snap: change });
-  if (!body && shown) renderSnap(shown.config.snap, shown.snap_folder);
-  return body;
 }
 
 const ASSOC_TEXT = {
@@ -315,34 +262,6 @@ function buildFolderLists() {
   });
 }
 
-/** The screenshot sheet's four switches, its menus and fields, and Open folder. */
-function buildSnapControls() {
-  snapHoldSwitch = switchEl(false, {
-    label: 'Hold to capture',
-    onToggle: (next) => saveSnap({ hold_to_capture: next }),
-  });
-  $('snapHoldSlot').appendChild(snapHoldSwitch);
-  snapClipboardSwitch = switchEl(true, {
-    label: 'Copy to clipboard',
-    onToggle: (next) => saveSnap({ copy_to_clipboard: next }),
-  });
-  $('snapClipboardSlot').appendChild(snapClipboardSwitch);
-  snapAsFileSwitch = switchEl(true, {
-    label: 'Copy the file too',
-    onToggle: (next) => saveSnap({ copy_as_file: next }),
-  });
-  $('snapAsFileSlot').appendChild(snapAsFileSwitch);
-  snapLoupeSwitch = switchEl(true, {
-    label: 'Show loupe',
-    onToggle: (next) => saveSnap({ show_loupe: next }),
-  });
-  $('snapLoupeSlot').appendChild(snapLoupeSwitch);
-  $('snapQuality').addEventListener('change', (e) => saveSnap({ jpeg_quality: Number(e.target.value) }));
-  $('snapPrefix').addEventListener('change', (e) => saveSnap({ file_prefix: e.target.value }));
-  $('snapHotkey').addEventListener('change', (e) => saveSnap({ hotkey: e.target.value }));
-  $('snapOpenFolder').addEventListener('click', openSnapFolder);
-}
-
 /** One switch per feature block: a saved change re-reads Search, whose modes follow the Email and Documents blocks. */
 function buildFeatureSwitches() {
   for (const key of FEATURE_KEYS) {
@@ -402,7 +321,6 @@ export function initSettings(opts) {
     },
   });
   $('trayClickSlot').appendChild(traySwitch);
-  buildSnapControls();
   $('createConfig').addEventListener('click', createConfig);
   dataStructure = initDataStructure($('dataStructure'), {
     fetchJson: getJSON,

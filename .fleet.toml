@@ -331,7 +331,7 @@ history_phrases = true
 # [conventions_ratchet] -- fleet conventions as stdlib `ast` rules: every spawn
 # passes creationflags, app/ and src/ log instead of printing, no hardcoded drive
 # path, secrets are compared only in src/secret_compare.py, git runs only through
-# the vendored build identity, and the one password field is the vendored sign-in sheet, and the password route is held to the vendored login lock-out.
+# the vendored build identity, the only password fields are the vendored sign-in and security-settings sheets, and the password route is held to the vendored login lock-out.
 [conventions_ratchet]
 enabled        = true
 baseline       = ".ratchets/conventions.json"

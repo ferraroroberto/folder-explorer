@@ -199,6 +199,7 @@ class Index:
         items = [{"kind": "folder", **k} for k in kids] + [{"kind": "file", **self._file(r)} for r in files]
         key = "disk" if basis == "disk" else "size"
         items.sort(key=lambda it: it[key], reverse=True)
+        # security-exempt: the appended clauses are this class's own constants; the folder id and ext are bound
         direct = self.conn.execute(
             "SELECT COUNT(*) FROM files WHERE folder_id = ?" + shown, (fid, *args)
         ).fetchone()[0]
@@ -353,6 +354,7 @@ class Index:
         named: set[int] = set()
         for start in range(0, len(words), _SQL_CHUNK):
             chunk = words[start:start + _SQL_CHUNK]
+            # security-exempt: only ? marks are formatted into the SQL; every value is bound
             for (blob,) in self.conn.execute(
                     "SELECT ids FROM folder_words WHERE word IN (%s)" % ",".join("?" * len(chunk)), chunk):
                 named.update(unpack_ids(blob))
@@ -366,6 +368,7 @@ class Index:
         out: set[int] = set()
         for start in range(0, len(ordered), _SQL_CHUNK):
             chunk = ordered[start:start + _SQL_CHUNK]
+            # security-exempt: only ? marks are formatted into the SQL; every value is bound
             rows = self.conn.execute(
                 "SELECT id, lpath FROM folder_paths WHERE id IN (%s)" % ",".join("?" * len(chunk)), chunk)
             out.update(int(fid) for fid, path in rows if text in path.rpartition("/")[2])
@@ -377,6 +380,7 @@ class Index:
         spans: list[tuple[int, int]] = []
         for start in range(0, len(ids), _SQL_CHUNK):
             batch = ids[start:start + _SQL_CHUNK]
+            # security-exempt: only ? marks are formatted into the SQL; every value is bound
             rows = self.conn.execute(
                 "SELECT lo, hi FROM folders WHERE id IN (%s) ORDER BY lo" % ",".join("?" * len(batch)), batch)
             for lo, hi in rows:
@@ -441,6 +445,7 @@ class Index:
     def folder_rows(self, ids: list[int]) -> list[sqlite3.Row]:
         if not ids:
             return []
+        # security-exempt: only ? marks are formatted into the SQL; every value is bound
         return self.conn.execute(
             "SELECT id, name, depth, size, alloc, files, online_files FROM folders WHERE id IN (%s)" % ",".join("?" * len(ids)),
             ids,
@@ -496,6 +501,7 @@ class Index:
 
     def doc_folders(self, exts: Sequence[str]) -> list[tuple[int, int]]:
         """``(folder id, newest modified time)`` of every folder holding a file of one of ``exts``, newest first."""
+        # security-exempt: only ? marks are formatted into the SQL; every value is bound
         rows = self.conn.execute(
             "SELECT folder_id, MAX(mtime) m FROM files WHERE ext IN (%s) GROUP BY folder_id ORDER BY m DESC, folder_id"
             % ",".join("?" * len(exts)), list(exts)).fetchall()
@@ -503,6 +509,7 @@ class Index:
 
     def folders_without(self, exts: Sequence[str], limit: int) -> list[int]:
         """The ids, in scan order, of up to ``limit`` folders that hold no file of ``exts``."""
+        # security-exempt: only ? marks are formatted into the SQL; every value is bound
         rows = self.conn.execute(
             "SELECT id FROM folders WHERE id NOT IN (SELECT DISTINCT folder_id FROM files WHERE ext IN (%s)) ORDER BY id LIMIT ?"
             % ",".join("?" * len(exts)), [*exts, limit]).fetchall()

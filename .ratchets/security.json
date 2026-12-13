@@ -1,19 +1,4 @@
 {
   "version": 1,
-  "entries": [
-    {"key": "semgrep:python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args:scripts/standalone_restart.py:10b4f5033727", "file": "scripts/standalone_restart.py"},
-    {"key": "semgrep:python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1:src/email/batch/move.py:99284966309b", "file": "src/email/batch/move.py"},
-    {"key": "semgrep:sql-built-from-values:src/email/relaxed.py:ed0796ebee61", "file": "src/email/relaxed.py"},
-    {"key": "semgrep:sql-built-from-values:src/email/search.py:2ff209f831d0", "file": "src/email/search.py"},
-    {"key": "semgrep:sql-built-from-values:src/email/search.py:86e178231370", "file": "src/email/search.py"},
-    {"key": "semgrep:sql-built-from-values:src/index.py:099c1988c92c", "file": "src/index.py"},
-    {"key": "semgrep:sql-built-from-values:src/index.py:099c1988c92c#2", "file": "src/index.py"},
-    {"key": "semgrep:sql-built-from-values:src/index.py:099c1988c92c#3", "file": "src/index.py"},
-    {"key": "semgrep:sql-built-from-values:src/index.py:099c1988c92c#4", "file": "src/index.py"},
-    {"key": "semgrep:sql-built-from-values:src/index.py:2ff209f831d0", "file": "src/index.py"},
-    {"key": "semgrep:sql-built-from-values:src/index.py:7ad3bb0f2735", "file": "src/index.py"},
-    {"key": "semgrep:sql-built-from-values:src/index.py:a650f7e39b6a", "file": "src/index.py"},
-    {"key": "semgrep:sql-built-from-values:src/reclaim/find.py:2c6fdc046872", "file": "src/reclaim/find.py"},
-    {"key": "semgrep:sql-built-from-values:src/reclaim/find.py:b75b461957aa", "file": "src/reclaim/find.py"}
-  ]
+  "entries": []
 }

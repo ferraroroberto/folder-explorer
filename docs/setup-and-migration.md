@@ -49,7 +49,6 @@ On another computer, in `config.json`:
 
 - `roots`, `exclude`, `email.roots`, `email.exclude`: absolute folder paths. Change each to the folder on this machine, or set `roots` to `null` for every drive and OneDrive. Entries pointing at a folder that does not exist show as missing in Scans; the path rules (an email folder inside a scan root) are checked when you edit them in Settings.
 - `email.index_path`: `null` for this app's own index, otherwise the path of another app's index file on this machine.
-- `snap.folder`: the screenshot save folder, or `null` for `Pictures\snaps`.
 - `port`, `remote_access`: change only if the port is taken or the machine is not on the tailnet. With `remote_access` true and no certificate yet, the app stays on loopback.
 - `features`: switch off each block this machine lacks, in Settings or by setting its key to `false`.
 
@@ -62,25 +61,23 @@ Outside `config.json`, none of these travels with a copied file, so set each aga
 
 ## Moving over from the retired tools
 
-This app replaces email-archiver, the folder searcher tray and the automation repo's region screenshot tool (`snap`), which are retired.
+This app replaces email-archiver and the folder searcher tray, which are retired. Screenshots are not part of this app: [Overmark](https://github.com/ferraroroberto/overmark) takes them.
 
 - **The email index:** `email import --from <emails.db>` copies email-archiver's index in once; from then on this app is the index's only writer.
 - **The folder searcher's window:** the tray's Quick search window covers it: instant search over the saved index, words split on spaces or `;` and AND-ed over the full path, email-branch pruning, path-depth trimming, Enter, double-click to open in File Explorer, always on top, one window. Its Emails tab covers email-archiver's search and opening a found `.msg`.
 - **Callers:** other local apps run the archive verbs and `email index --root` here, and one looks folders up with `folders search --json`. It finds this checkout beside its own (an environment variable of its own overrides that). For one release it still falls back to email-archiver and the folder searcher's index file when this app is not found, and email-archiver's own scan hands over to `email index --fresh` here once its `database.path` points at this app's index.
-- **The screenshot hotkey:** the tray's **Screenshot** menu and the same default hotkey (`ctrl+shift+a`) replace the separate snap script. Its settings are the `snap` block of `config.json`, and the snaps land in the folder it names: set `snap.folder` to the folder you read them from (the default is `Pictures\snaps`).
 - **Nightly:** this app's scan replaces both email-archiver's scan and the folder searcher's scan in the nightly chain.
 - **Archiving a mail:** the Outlook macro and the Archive sheet replace email-archiver's archive dialog and its Stream Deck buttons.
 
 ## Available features
 
-**Settings → Available features** lists the feature blocks. Each is on by default, and the choice is saved in `config.json` under `features` (machine-local, never committed). A block that is off hides its screens, stops its background work and answers its API with "Switched off in Settings, Available features". Turning it on again restores it with no restart, except Screenshot (the tray starts it, so it applies the next time the tray starts).
+**Settings → Available features** lists the feature blocks. Each is on by default, and the choice is saved in `config.json` under `features` (machine-local, never committed). A block that is off hides its screens, stops its background work and answers its API with "Switched off in Settings, Available features". Turning it on again restores it with no restart.
 
 | Block | Covers | Needs on this machine |
 | --- | --- | --- |
 | Email | The email index and its search, mail previews with Show all, the email step of every scan (and `email index` on the command line, which then exits 4, "not set up here") and the Emails section of Scans. | `requirements-email.txt` (`extract-msg`, `rapidfuzz`) |
 | Outlook archive | The Archive sheet and window, the Outlook macro, Find in mailbox, the archive verbs (`email batch`, the Outlook bridge) and `/api/v1/archive`. | `requirements-outlook.txt` (`pywin32`), Outlook (classic) |
 | Documents | Opening, editing and dropping Markdown and HTML files, the Documents search mode and the Markdown "Open with" registration. | nothing beyond `requirements.txt` |
-| Screenshot | The tray's region screenshot and its hotkey. | `requirements-tray.txt` (`pystray`, `pillow`, `pywin32`, `mss`), a Tk-enabled Python |
 
 `setup.bat` installs every block's packages, so switching one on needs no install. The tray itself needs `requirements-tray.txt` and Tk: without them `tray.bat` starts nothing (it has no console to say why), while `scripts\start.bat` needs only `requirements.txt`.
 

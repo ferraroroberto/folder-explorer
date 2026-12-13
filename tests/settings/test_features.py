@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -24,10 +23,10 @@ def switch(tmp: Path, **blocks: bool) -> None:
 
 
 def test_every_block_is_on_by_default_and_listed(isolated: Path) -> None:
-    assert config.load()["features"] == {"email": True, "archive": True, "documents": True, "screenshot": True}
+    assert config.load()["features"] == {"email": True, "archive": True, "documents": True}
     with TestClient(app, client=LOCAL) as c:
         listed = c.get("/api/features").json()["features"]
-        assert [b["key"] for b in listed] == ["email", "archive", "documents", "screenshot"]
+        assert [b["key"] for b in listed] == ["email", "archive", "documents"]
         assert all(b["enabled"] for b in listed)
         assert all(b["covers"] and b["title"] for b in listed)
         assert c.get("/api/config").json()["features"] == listed
@@ -37,7 +36,7 @@ def test_a_choice_survives_a_restart_and_leaves_the_other_keys(isolated: Path) -
     write_config(isolated, port=9000, features={"documents": False})
     with TestClient(app, client=LOCAL) as c:
         body = c.post("/api/config", json={"features": {"email": False}}).json()
-        assert body["config"]["features"] == {"email": False, "archive": True, "documents": False, "screenshot": True}
+        assert body["config"]["features"] == {"email": False, "archive": True, "documents": False}
     saved = json.loads((isolated / "config.json").read_text(encoding="utf-8"))
     assert saved["features"] == {"documents": False, "email": False} and saved["port"] == 9000
     # A new process reads the file alone: nothing is held in memory.
@@ -190,34 +189,3 @@ def test_documents_on_again_restores_them(isolated: Path) -> None:
         c.post("/api/config", json={"features": {"documents": True}})
         assert c.get("/api/doc/recent").status_code == 200
         assert c.get("/api/search/docs").status_code == 200
-
-
-# ------------------------------------------------------------------------- screenshot
-
-
-def test_screenshot_off_never_loads_or_starts_the_service(isolated: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from app.tray import tray
-
-    seen: list[str] = []
-    switch(isolated, screenshot=False)
-    assert tray.start_screenshot(seen.append) is None
-    assert tray.screenshot_menu(None) == ()
-    assert seen and "switched off" in seen[0]
-    with TestClient(app, client=LOCAL) as c:
-        assert c.post("/api/snap/open-folder").status_code == 404
-
-
-def test_screenshot_on_starts_the_service_once(isolated: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from app.tray import tray
-    from src.snap import service
-
-    started: list[str] = []
-
-    class FakeService:
-        def start(self) -> None:
-            started.append("start")
-
-    monkeypatch.setattr(service, "SnapService", FakeService)
-    monkeypatch.setattr(tray.threading, "Thread", lambda target, **_k: type("T", (), {"start": lambda self: target()})())
-    snap: Any = tray.start_screenshot(lambda _m: None)
-    assert isinstance(snap, FakeService) and started == ["start"]

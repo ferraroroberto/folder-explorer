@@ -15,7 +15,6 @@ from typing import Any
 
 from src import features
 from src.atomic_write import atomic_write_text
-from src.snap import settings as snap_settings
 
 logger = logging.getLogger(__name__)
 
@@ -94,11 +93,6 @@ DEFAULTS: dict[str, Any] = {
     "outlook": {"archive_folder": "Archive", "category": "Archived by task-os",
                 "dismiss_category": "Dismissed by task-os", "self_address": None,
                 "add_category": False, "move_to_archive": False},
-    # The tray's region screenshot: its hotkey, the folder it saves into (null: Pictures\snaps), the JPEG quality,
-    # the filename prefix, whether it copies to the clipboard and shows the loupe, and whether a drag (not two clicks)
-    # selects. The tray menu writes them; Settings switches only hold_to_capture. Each applies from the next capture,
-    # except the hotkey, which applies at the next tray start.
-    "snap": dict(snap_settings.DEFAULTS),
     # Which feature blocks this machine runs (src/features.py): each on by default. A block switched off hides its UI,
     # stops its background work and skips its backend calls. Machine-local, like the rest of this file.
     "features": dict(features.DEFAULTS),
@@ -184,7 +178,6 @@ def _clean(raw: dict[str, Any]) -> dict[str, Any]:
     cfg["archive"] = _clean_archive(raw.get("archive"))
     cfg["duplicates"] = _clean_duplicates(raw.get("duplicates"))
     cfg["outlook"] = _clean_outlook(raw.get("outlook"))
-    cfg["snap"] = snap_settings.clean(raw.get("snap"))
     cfg["features"] = features.clean(raw.get("features"))
     return cfg
 
@@ -321,26 +314,12 @@ def validate_update(updates: dict[str, Any]) -> dict[str, Any]:
             value = _validate_folder_search(value)
         if key in _ONE_SETTING:
             _validate_one_setting(key, value)
-        if key == "snap":
-            value = _validate_snap(value)
         if key == "features":
             value = features.validate(value)
         if key == "outlook":
             value = _validate_outlook(value)
         out[key] = value
     return out
-
-
-# The snap keys a page may change; the save folder stays the PC's own (a phone must not choose where the PC writes files).
-SNAP_WEB_KEYS = frozenset(snap_settings.DEFAULTS) - {"folder"}
-
-
-def _validate_snap(value: Any) -> dict[str, Any]:
-    if not (isinstance(value, dict) and value):
-        raise ValueError("snap takes " + ", ".join(sorted(SNAP_WEB_KEYS)))
-    if "folder" in value:
-        raise ValueError("The save folder is changed from the tray menu or config.json on this PC, never from a page")
-    return snap_settings.validate(value)
 
 
 def _validate_one_setting(block: str, value: Any) -> None:
@@ -414,24 +393,10 @@ def save(updates: dict[str, Any]) -> dict[str, Any]:
     current = _current_file()
     for key, value in clean.items():
         # Settings sets one outlook key at a time; the other names the file holds stay as they are.
-        if key in ("outlook", "snap", "features"):
+        if key in ("outlook", "features"):
             held = current.get(key)
             value = {**(held if isinstance(held, dict) else {}), **value}
         current[key] = value
     atomic_write_text(config_path(), json.dumps(current, indent=2) + "\n")
     logger.info("ℹ️ settings saved: %s", ", ".join(sorted(clean)))
-    return load()
-
-
-def save_snap(updates: dict[str, Any]) -> dict[str, Any]:
-    """Merge checked region-screenshot settings into the file's ``snap`` block (the other keys stay as written) and return the new settings.
-
-    The tray menu writes this block; Settings reaches every key but ``folder``, through :func:`save`. A bad value raises ``ValueError`` before anything is written.
-    """
-    clean = snap_settings.validate(updates)
-    current = _current_file()
-    held = current.get("snap")
-    current["snap"] = {**(held if isinstance(held, dict) else {}), **clean}
-    atomic_write_text(config_path(), json.dumps(current, indent=2) + "\n")
-    logger.info("ℹ️ snap settings saved: %s", ", ".join(sorted(clean)))
     return load()

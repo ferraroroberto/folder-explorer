@@ -55,7 +55,7 @@ const listeners = new Set();
 /** Whether block ``key`` is switched on. */
 export const isOn = (key) => !(blocks[key] && blocks[key].enabled === false);
 
-/** The block's state as the server gave it: ``{key, title, covers, enabled, available, reason, restart}``, or null. */
+/** The block's state as the server gave it: ``{key, title, covers, enabled, available, reason}``, or null. */
 export const block = (key) => blocks[key] || null;
 
 /** Call ``fn`` after every change to the blocks' state; returns the call that stops it. */

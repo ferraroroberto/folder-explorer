@@ -241,7 +241,7 @@ def test_every_settings_row_is_one_line_with_a_glyph_on_a_phone_in_light_and_dar
     page.evaluate("t => { document.documentElement.dataset.theme = t; }", theme)
     expect(page.locator("#settingsDialog")).to_be_visible()
     assert page.evaluate(ROW_AUDIT) == []
-    for name in ("schedule", "budget", "outlook", "screenshot", "remote"):
+    for name in ("schedule", "budget", "outlook", "tray-click", "remote"):
         open_setting(page, name)
         assert page.evaluate(ROW_AUDIT) == [], name
         close_setting(page)

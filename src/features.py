@@ -1,7 +1,7 @@
 """Available features: the coarse blocks of the app a machine can switch off, and whether each can run here.
 
 A block is one coherent part that sits on one source or primitive (the email index, the Outlook bridge, the document
-files, the tray's hotkey). Each is on by default; ``config.json``'s ``features`` block holds the machine's choice and
+files). Each is on by default; ``config.json``'s ``features`` block holds the machine's choice and
 is never committed. A block switched off hides its UI, stops its background work and answers its API with a plain
 sentence; a block whose dependency is missing here stays switchable but is reported unavailable, with the reason.
 
@@ -20,13 +20,11 @@ OFF_SENTENCE = "Switched off in Settings, Available features"
 
 @dataclass(frozen=True)
 class Block:
-    """One feature block: its key in ``config.json``, its Settings title, what it covers, and where a change lands."""
+    """One feature block: its key in ``config.json``, its Settings title and what it covers."""
 
     key: str
     title: str
     covers: str
-    # None when a change applies at once; else the part that must restart for it to apply.
-    restart: Optional[str] = None
 
 
 BLOCKS: tuple[Block, ...] = (
@@ -36,8 +34,6 @@ BLOCKS: tuple[Block, ...] = (
           "Filing a mail from Outlook: the Archive sheet and window, the Outlook macro, Find in mailbox and the archive verbs over HTTP."),
     Block("documents", "Documents",
           "Opening, editing and dropping Markdown and HTML files, the Documents search mode and the Open with registration."),
-    Block("screenshot", "Screenshot",
-          "The tray's region screenshot and its hotkey.", restart="the tray"),
 )
 
 KEYS: tuple[str, ...] = tuple(b.key for b in BLOCKS)
@@ -83,11 +79,6 @@ def _missing(key: str) -> Optional[str]:
     if key == "documents":
         absent = [m for m in ("markdown_it", "pygments") if not _installed(m)]
         return "the document renderer isn't installed (" + ", ".join(absent) + ")" if absent else None
-    if key == "screenshot":
-        if sys.platform != "win32":
-            return "the screenshot needs Windows"
-        absent = [m for m in ("mss", "PIL", "tkinter") if not _installed(m)]
-        return "the screenshot's packages aren't installed (" + ", ".join(absent) + "; requirements-tray.txt)" if absent else None
     raise KeyError(key)
 
 
@@ -98,7 +89,7 @@ def status(cfg: dict[str, Any]) -> list[dict[str, Any]]:
     for block in BLOCKS:
         reason = _missing(block.key)
         out.append({"key": block.key, "title": block.title, "covers": block.covers, "enabled": chosen[block.key],
-                    "available": reason is None, "reason": reason, "restart": block.restart})
+                    "available": reason is None, "reason": reason})
     return out
 
 

@@ -82,8 +82,8 @@ class QuickSearchView:
         self.count = tk.Label(top, text="", bg=pal.card, fg=pal.muted, font=_font(SIZE_SMALL))
         self.count.pack(side="right")
         # Shown on the Emails tab only (``_paint_toggle``): the Folders tab always opens its folder.
-        # Each variable names its root: the tray's screenshot has a Tk root of its own, made first, so a variable without one
-        # lives in that interpreter and never sees what this window's widgets write.
+        # Each variable names its root: without one it lives in the default root's interpreter, which is another one whenever
+        # an earlier Tk root exists, and never sees what this window's widgets write.
         self.open_folder = tk.BooleanVar(root, value=self.model.open_folder)
         self.folder_toggle = tk.Checkbutton(top, text=OPEN_FOLDER, variable=self.open_folder, command=self._toggled, bg=pal.card,
                                             fg=pal.ink, activebackground=pal.card, activeforeground=pal.ink, selectcolor=pal.card_off,

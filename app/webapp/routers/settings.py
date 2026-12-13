@@ -6,7 +6,7 @@ import logging
 import os
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Body, Depends, Query, Request
 from fastapi.responses import JSONResponse
 
 from app.webapp.auth import is_pc_itself, require_this_pc
@@ -18,8 +18,6 @@ from app.webapp.state import REQUEST_STATS
 from src import config, features, file_assoc, folder_lists, store
 from src.health_routes import health_router
 from src.remote_bind import hint
-from src.snap import settings as snap_settings
-from src.snap.folder import open_save_folder
 
 logger = logging.getLogger(__name__)
 
@@ -53,8 +51,6 @@ def settings_body(pc: bool) -> dict[str, Any]:
     running = effective_state()
     return {
         "config": cfg,
-        # Where captures go once ~ and %VARS% expand, for the Screenshot rows; null in config.json means the Pictures folder.
-        "snap_folder": {"path": str(snap_settings.resolve(cfg["snap"]).folder), "can_open": pc},
         "remote": {
             "configured": cfg["remote_access"],
             "running": running,
@@ -107,19 +103,6 @@ def create_config(request: Request) -> JSONResponse:
         return JSONResponse({"detail": "config.json could not be created: " + (exc.strerror or "the file system refused")},
                             status_code=500)
     return JSONResponse({**settings_body(is_pc_itself(request)), "created": created})
-
-
-@router.post("/api/snap/open-folder", dependencies=[Depends(require("screenshot")), Depends(require_this_pc)])
-def post_snap_open_folder() -> dict[str, str]:
-    """Settings' Open folder for the screenshot save folder: File Explorer on this PC only, the folder named by config, never by the page."""
-    try:
-        open_save_folder(snap_settings.resolve(config.load()["snap"]).folder)
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
-    except (OSError, ValueError) as exc:
-        logger.warning("⚠️ snap: could not open the save folder: %s", exc)
-        raise HTTPException(status_code=422, detail="The save folder could not be opened: " + str(exc)) from exc
-    return {"status": "opened"}
 
 
 @router.post("/api/md-assoc", dependencies=[Depends(require("documents")), Depends(require_this_pc)])

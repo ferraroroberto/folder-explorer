@@ -32,7 +32,7 @@ EXISTING = {
     "port": 9001,
     "roots": ["X:\\invented"],
     "email": {"roots": ["Y:\\mail"], "download_budget_mb": 50, "custom_key": "kept"},
-    "snap": {"jpeg_quality": 70},
+    "archive": {"max_suggestions": 5},
     "features": "not an object",
     "unknown_block": {"a": 1},
 }
@@ -126,7 +126,7 @@ def test_an_existing_config_keeps_every_value_gains_the_missing_keys_and_is_back
             assert result[key] == value
     assert result["email"]["custom_key"] == "kept" and result["email"]["download_budget_mb"] == 50
     assert result["unknown_block"] == {"a": 1}
-    assert set(TEMPLATE) <= set(result) and set(TEMPLATE["snap"]) <= set(result["snap"])
+    assert set(TEMPLATE) <= set(result) and set(TEMPLATE["archive"]) <= set(result["archive"])
     assert (checkout / "config.json.bak-20260102-030405").read_text(encoding="utf-8") == original
     detail = next(detail for _status, item, detail in report.lines if item == "config.json")
     assert "9001" not in detail and "invented" not in detail  # key names only, never a value

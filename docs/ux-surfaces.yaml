@@ -32,13 +32,13 @@ notes: |
 
   **Input modes.** A mouse gets the keyboard hints (the `/` badge, the keys line under the results, the keyboard button) and a double-click on an Explore row. A touch screen has none of those: a tap opens a Markdown or HTML row, and everything else is in the row's kebab. Dropping a Markdown or HTML file on the window opens it on every device that can drag.
 
-  **Gating.** Four feature blocks (Settings, Available features) switch whole parts off: Email (the Emails mode, the Email index card, the Email settings group), Outlook archive (the Archive card, its group and its macro sheet), Documents (the Documents mode, the viewer, the editor and the drop target) and Screenshot (its settings row). An off block hides its screens and skips its background work.
+  **Gating.** Three feature blocks (Settings, Available features) switch whole parts off: Email (the Emails mode, the Email index card, the Email settings group), Outlook archive (the Archive card, its group and its macro sheet) and Documents (the Documents mode, the viewer, the editor and the drop target). An off block hides its screens and skips its background work.
 
   **Who the viewer is.** On the PC itself the app opens files and folders for the caller. On any other device the menus say so and keep Copy path, and a request with no token is answered by the sign-in sheet.
 
   **Where state lives.** The mode and the query ride the URL (`#search?mode=emails&q=…`). Per-device choices live in `localStorage`: theme, text size, the last tab, the root, the Search mode, the last empty email list (painted at launch, replaced by the fresh one as soon as it arrives) and an unsaved editor draft. Everything else (the shortlist, the saved searches, the recent documents) lives on the server.
 
-  **What this map leaves out.** The tray's own windows (the menu, Quick search, the Archive window and the region screenshot overlay) are desktop windows, not web pages; they are described in the README and docs/snap.md.
+  **What this map leaves out.** The tray's own windows (the menu, Quick search, the Archive window) are desktop windows, not web pages; they are described in the README.
 
   ## Deep links and URL state
 
@@ -64,7 +64,7 @@ notes: |
 
   ## Where this map was checked
 
-  Every surface above was opened on a disposable instance scanned over an invented tree, with the Outlook bridge and every desktop launch switched off, so the Archive card shows its not-ready state and no open action ran. Desktop was a 1440px window with a mouse; the phone was a 390 by 844 touch-emulated page; both themes were looked at. Not driven live, only read from the code: filing a real mail from the Archive sheet, the Outlook macro import, the Markdown association in the registry, the region screenshot overlay, and remote access with a certificate.
+  Every surface above was opened on a disposable instance scanned over an invented tree, with the Outlook bridge and every desktop launch switched off, so the Archive card shows its not-ready state and no open action ran. Desktop was a 1440px window with a mouse; the phone was a 390 by 844 touch-emulated page; both themes were looked at. Not driven live, only read from the code: filing a real mail from the Archive sheet, the Outlook macro import, the Markdown association in the registry, and remote access with a certificate.
 
 walk:
   date: 2026-11-17
@@ -1055,7 +1055,7 @@ surfaces:
       - the gear in any tab's header
     holds:
       - the first-run card, when there is no config.json
-      - the groups Display, Available features, Scanning, Email, Outlook archive, Files and documents, Tray and screenshot, Security and Data structure
+      - the groups Display, Available features, Scanning, Email, Outlook archive, Files and documents, Tray, Security and Data structure
     does:
       - opens as the full Settings page over the tab and closes with × or Esc
     links:
@@ -1074,7 +1074,7 @@ surfaces:
       - to: settings.files
         via: Files and documents
       - to: settings.tray
-        via: Tray and screenshot
+        via: Tray
       - to: shared.security
         via: Security
       - to: settings.data-structure
@@ -1108,7 +1108,7 @@ surfaces:
     title: Available features group
     root: data-surface
     holds:
-      - a switch each for Email, Outlook archive, Documents and Screenshot, with what each does and why one is not available here
+      - a switch each for Email, Outlook archive and Documents, with what each does and why one is not available here
       - a footnote on how a block that is off behaves
     does:
       - a block that is off hides its screens, stops its background work and skips its calls, with no restart
@@ -1179,19 +1179,16 @@ surfaces:
 
   - id: settings.tray
     area: settings
-    title: Tray and screenshot group
+    title: Tray group
     root: data-surface
     holds:
       - Tray click, showing Quick search or Open app
-      - Screenshot, showing the hotkey, with the Screenshot block on
       - Update automatically, a switch, off by default
     does:
       - Update automatically is kept by the server, not per device; with it on, the app pulls a newer version by itself when it starts and offers Restart in the startup notice, and never restarts without a tap
     links:
       - to: settings.tray-click
         via: Tray click
-      - to: settings.screenshot
-        via: Screenshot
 
   - id: shared.security
     area: settings
@@ -1406,24 +1403,9 @@ surfaces:
     title: Tray click opens Quick search
     root: data-surface
     reach:
-      - Settings, Tray and screenshot, Tray click
+      - Settings, Tray, Tray click
     holds:
       - an Opens Quick search switch and its note
-
-  - id: settings.screenshot
-    area: settings
-    title: Screenshot
-    root: data-surface
-    reach:
-      - Settings, Tray and screenshot, Screenshot (Screenshot block on)
-    holds:
-      - Hold to capture, Copy to clipboard, Copy the file too and Show loupe switches
-      - JPEG quality, File prefix and Hotkey
-      - Save folder, with Open folder on the PC
-      - a note under each
-    does:
-      - every setting applies from the next capture, except the hotkey, which applies when the tray next starts
-      - the save folder is changed from the tray menu or config.json, never from this page
 
   - id: settings.remote
     area: settings

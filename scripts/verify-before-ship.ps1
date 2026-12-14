@@ -143,10 +143,18 @@ $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-
 Invoke-Stage "runtime write probe (snapshot)" { & $py "scripts/runtime_write_ratchet.py" --snapshot $runtimeSnapshot }
 Invoke-Stage "pytest"            { & $py -m pytest -q tests --ignore=tests/e2e }
 $env:FOLDER_EXPLORER_E2E_AUTOBOOT = "1"
-# The per-test seconds /e2e-audit reads (.fleet.toml [e2e] junit_xml), overwritten each run.
 # Four workers, a fixed count so the load is the same on any box: each boots its own app and
 # browser context, and more workers add loopback sockets (tests/e2e/_port_pool.py).
-Invoke-Stage "e2e"               { & $py -m pytest -q tests/e2e -n 4 --junitxml ".pytest_cache/e2e-junit.xml" }
+# The per-test seconds /e2e-audit reads (.fleet.toml [e2e] progress_log): each browser run is
+# appended to the primary checkout's log, since a linked worktree goes when its issue ships.
+$commonDir = & git rev-parse --path-format=absolute --git-common-dir
+if ($LASTEXITCODE -eq 0 -and $commonDir) {
+    $env:FOLDER_EXPLORER_E2E_PROGRESS_LOG = Join-Path (Split-Path -Parent $commonDir) "webapp\e2e-progress.log"
+} else {
+    Write-Host "[NOT RECORDED] e2e timing - git did not name the primary checkout" -ForegroundColor Yellow
+}
+Invoke-Stage "e2e"               { & $py -m pytest -q tests/e2e -n 4 -p tests.e2e._progress_log }
+Remove-Item Env:\FOLDER_EXPLORER_E2E_PROGRESS_LOG -ErrorAction SilentlyContinue
 # The Mac nightly runs the request-budget tests on WebKit. 0 passes; 4 (WebKit not
 # installed) and 5 (no budget test) are "not run", printed as such and never as a
 # pass; anything else, 3 (not confirmed) included, fails the gate.

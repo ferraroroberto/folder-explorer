@@ -44,7 +44,7 @@ def test_a_saved_password_signs_in_at_once_and_is_never_logged(caplog: pytest.Lo
     caplog.set_level(logging.DEBUG)
     with TestClient(app, client=LOCAL) as pc, TestClient(app, client=PHONE) as phone:
         saved = pc.post(ROUTE, json={"password": NEW})
-        assert saved.status_code == 200 and saved.json() == {"restart_needed": False}
+        assert saved.status_code == 200 and saved.json() == {"restart_needed": False, "access_token_created": False}
         assert saved.headers["cache-control"] == "no-store"
         assert pc.get(ROUTE).json() == {"configured": True}
         assert phone.post("/api/login", json={"password": NEW}).json() == {"token": TOKEN}
@@ -63,7 +63,7 @@ def test_the_old_env_password_counts_as_set_until_a_new_one_replaces_it(monkeypa
 def test_a_restart_is_asked_for_only_when_the_app_started_without_a_password(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(EFFECTIVE_BIND_ENV, STATE_NO_PASSWORD)
     with TestClient(app, client=LOCAL) as c:
-        assert c.post(ROUTE, json={"password": NEW}).json() == {"restart_needed": True}
+        assert c.post(ROUTE, json={"password": NEW}).json() == {"restart_needed": True, "access_token_created": False}
 
 
 @pytest.mark.parametrize("body", [{}, {"password": ""}, {"password": 1234}, ["invented"]])

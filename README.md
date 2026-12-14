@@ -129,7 +129,7 @@ The last stdout line of a run is `GATE-RESULT: PASS` or `GATE-RESULT: FAIL`, on 
 
 ## Layout
 
-Where code goes: [docs/layout.md](docs/layout.md). Every screen, sheet, menu, Settings row and key, each under a stable id: [docs/ux-surface-map.md](docs/ux-surface-map.md). Agent instructions: [CLAUDE.md](CLAUDE.md).
+Where code goes: [docs/layout.md](docs/layout.md). Every screen, sheet, menu, Settings row and key, each under a stable id: [docs/ux-surfaces.yaml](docs/ux-surfaces.yaml) (`python scripts/ux_surface_map.py` writes it locally as a readable page with diagrams). Agent instructions: [CLAUDE.md](CLAUDE.md).
 
 ## License
 

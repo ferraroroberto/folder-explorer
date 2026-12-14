@@ -117,7 +117,7 @@ folder-explorer/
 │   └── (vendored)              # build_info, compression, login_alert, login_lockout, no_window, notify/, password, pooled_http, remote_bind, runtime_data, schema_routes, security_routes, shell_etag, subject_text, usage_log, js_bundle
 ├── tests/                      # unit tests on invented fixture trees; tests/e2e is the browser suite (one browser context per projection and worker shared by its cases, reset between cases, so the run
 │                               #   leaves few loopback sockets in TIME_WAIT; a case that jumps the page's timers takes `clock_page`, and one whose helper installs the clock itself takes `own_page`, each a context of its own, since a clock belongs to the whole context and the reset fails a case that leaves one on the shared context;
-│                               #   `_port_pool.py` heads a failure on `ERR_ADDRESS_IN_USE` with PORT POOL EXHAUSTED),
+│                               #   `_port_pool.py` heads a failure on `ERR_ADDRESS_IN_USE` with PORT POOL EXHAUSTED; `_progress_log.py` appends the gate's per-test timings to the primary checkout's log),
 │                               #   tests/archive the archive verbs over a fake Outlook (and the consumer contract),
 │                               #   tests/tray the tray's respawn path over a fake clock and process table,
 │                               #   tests/install the installer on temp checkouts, the standalone restart, and the clean-pull and AllSigned checks,

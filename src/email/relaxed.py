@@ -104,6 +104,7 @@ def _allowed(conn: sqlite3.Connection, q: Compiled) -> Optional[set[int]]:
         args.append(" AND ".join(q.strict))
     if not clauses:
         return None
+    # security-exempt: clauses holds only SQL this package writes; everything typed in the box is in args
     return {r[0] for r in conn.execute("SELECT e.id FROM emails e WHERE " + " AND ".join(clauses), args)}
 
 

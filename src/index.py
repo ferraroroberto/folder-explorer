@@ -211,6 +211,7 @@ class Index:
         if not self.knows_hidden():
             return None
         clause, args = self._ext_clause(ext)
+        # security-exempt: clause is empty or a literal from _ext_clause; the folder id and ext are bound
         files = self.conn.execute(
             "SELECT COUNT(*) FROM files WHERE folder_id = ? AND hidden != 0" + clause, (fid, *args)
         ).fetchone()[0]

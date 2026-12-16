@@ -188,6 +188,7 @@ class EmailIndex:
         where = " FROM emails e WHERE e.flag_status = ?"
         rows = self.conn.execute("SELECT " + self._select + where + " ORDER BY e.date_sent, e.id LIMIT ? OFFSET ?",
                                  (FLAG_FLAGGED, limit, max(0, offset))).fetchall()
+        # security-exempt: where is the literal clause set above; the flag value is bound
         total = int(self.conn.execute("SELECT COUNT(*)" + where, (FLAG_FLAGGED,)).fetchone()[0])
         return {"mails": [self._flagged_mail(r) for r in rows], "total": total}
 

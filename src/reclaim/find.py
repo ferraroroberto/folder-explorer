@@ -88,10 +88,12 @@ class Tree:
     def candidates(self) -> list[Any]:
         """Every folder whose name a rule can start from: one pass over the folders serves every rule."""
         names = sorted(rules.CANDIDATE_NAMES)
+        # security-exempt: only the constant column list and ? marks are built into the SQL; the names are bound
         return self.conn.execute(
             "SELECT " + _FOLDER_COLS + " FROM folders WHERE name COLLATE NOCASE IN (%s)" % ",".join("?" * len(names)), names).fetchall()
 
     def row(self, fid: int) -> Any:
+        # security-exempt: _FOLDER_COLS is this module's constant column list; the id is bound
         return self.conn.execute("SELECT " + _FOLDER_COLS + " FROM folders WHERE id = ?", (fid,)).fetchone()
 
     def folder(self, fid: int) -> _Folder:
@@ -124,6 +126,7 @@ class Tree:
         return any(row[0].casefold() in names for row in found)
 
     def children(self, fid: int) -> list[Any]:
+        # security-exempt: _FOLDER_COLS is this module's constant column list; the id is bound
         return self.conn.execute("SELECT " + _FOLDER_COLS + " FROM folders WHERE parent = ? ORDER BY lo", (fid,)).fetchall()
 
     def files(self, fid: int) -> list[Any]:

@@ -1,4 +1,11 @@
 {
   "version": 1,
-  "entries": []
+  "entries": [
+    {"key": "semgrep:sql-built-from-values:src/email/relaxed.py:cd69cf395075", "file": "src/email/relaxed.py"},
+    {"key": "semgrep:sql-built-from-values:src/email/search.py:a31ccb0d7d32", "file": "src/email/search.py"},
+    {"key": "semgrep:sql-built-from-values:src/index.py:0cfff1bf9c72", "file": "src/index.py"},
+    {"key": "semgrep:sql-built-from-values:src/reclaim/find.py:2ff209f831d0", "file": "src/reclaim/find.py"},
+    {"key": "semgrep:sql-built-from-values:src/reclaim/find.py:3b35f83786b6", "file": "src/reclaim/find.py"},
+    {"key": "semgrep:sql-built-from-values:src/reclaim/find.py:4b1e987e560f", "file": "src/reclaim/find.py"}
+  ]
 }

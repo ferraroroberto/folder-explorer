@@ -257,3 +257,82 @@ Undoes an apply: deletes the files and puts each mail back in the Inbox. Body: `
 ### `POST /api/v1/archive/index`
 
 Re-indexes one folder inside the email folders (`email index --root`), so the email index confirms what an `apply` filed there. It takes the email lock only, never waiting behind a disk scan. Body: `root` (a folder path), `wait` (seconds to wait for another email run, default 60, at most 600). `result` is `null`: the outcome is the answer. `done` means indexed; `busy` (409) another email run held the lock past `wait`; `not_in_email_folder` (422) the folder is outside the email folders; `email_index_not_set_up` (503); `failed` (500) the re-index broke.
+
+## Inbox
+
+`src/inbox_api.py` owns the states and the ids; `tests/archive/api/test_inbox_api_v1.py` pins them. For an app that works the owner's Outlook Inbox (a mail the owner sent himself from the phone, a screenshot) instead of rebuilding Outlook access. Each route runs the CLI's own verb (`email batch inbox-list`, `inbox-read`, `dismiss` or `apply`) as a windowless child through the one-Outlook-call lock the archive routes share, so a second call while one runs answers `busy`.
+
+The three reads change nothing in Outlook: no mail is marked read, moved or tagged, and an attachment is written only to a scratch file that is removed when the call ends. No mail text, subject or attachment name is logged. They sign in like the search routes (none on this PC, the token elsewhere). An instance started with `FOLDER_EXPLORER_OUTLOOK=off` answers `not-configured` and runs nothing.
+
+A read answers in the [search envelope](#the-search-envelope) with its own states, and `ok` is the only one that carries mail:
+
+| `state` | HTTP | When |
+| --- | --- | --- |
+| `ok` | 200 | the Inbox was read; an empty `mails` list really is an empty Inbox |
+| `not-found` | 404 | no mail with that id is in the Inbox (moved or filed since the list, or not an id this API issued), or the mail has no such attachment |
+| `outlook-unavailable` | 503 | Outlook is not running or does not answer, the mailbox has no store in it, or pywin32 is missing; open Outlook and call again |
+| `not-configured` | 503 | this PC can't read the Inbox: no `config.json`, an invalid `mailboxes.json`, or Outlook actions switched off for the instance |
+| `busy` | 409 | another Outlook call is running |
+| `too-large` | 413 | an attachment over the 20 MB cap; `size` says how large |
+| `error` | 500 / 502 / 504 | the call ran and failed, or the archiver gave no answer (`reason` says which) |
+
+### The id
+
+A mail is named by `id`: its Internet Message-ID as unpadded URL-safe base64, so one containing `/` still fits a path. Each listed mail also carries `message_id`, the plain form the archive verbs (`/api/v1/archive/plan`, `apply`) take. An id outlives the mail's place in the Inbox but not its stay in it: once the mail is archived the id is `not-found`.
+
+## `GET /api/v1/mail/inbox`
+
+| Parameter | Default | |
+| --- | --- | --- |
+| `limit` | 30 | 1 to 200 |
+
+The newest mails first (by the time they were received), read off the Outlook store without walking the rest of the Inbox.
+
+```json
+{"schema_version": 1, "state": "ok", "reason": null, "skipped_no_message_id": 0,
+ "mails": [{"id": "YUBleGFtcGxlLmludmFsaWQ", "message_id": "a@example.invalid", "date": "2026-03-03T08:00:00+01:00",
+            "sender": "ana@example.com", "subject": "Screenshot", "attachments": 1}]}
+```
+
+| Mail field | |
+| --- | --- |
+| `date` | when it was received, ISO 8601 with the local offset |
+| `sender` | the sender's SMTP address |
+| `subject` | as Outlook holds it, `Re:` and `Fwd:` kept |
+| `attachments` | the count Outlook reports, inline images included |
+
+A mail with no Message-ID has no identity to name it by, so it is left out and counted in `skipped_no_message_id`.
+
+## `GET /api/v1/mail/inbox/{id}`
+
+One mail, with its text. The body is the plain text Outlook renders, with `\n` line ends, cut to 20,000 characters (`body_truncated` says it was).
+
+```json
+{"schema_version": 1, "state": "ok", "reason": null,
+ "mail": {"id": "YUBleGFtcGxlLmludmFsaWQ", "message_id": "a@example.invalid", "date": "2026-03-03T08:00:00+01:00",
+          "sender": "ana@example.com", "recipients": "leo@example.org", "subject": "Screenshot",
+          "body": "Here it is.", "body_truncated": false, "attachments": [
+            {"n": 1, "name": "screenshot.png", "type": "image/png", "size": 184320, "inline": false}]}}
+```
+
+| Attachment field | |
+| --- | --- |
+| `n` | its place, counting from 1; the number the next route takes |
+| `name`, `type` | its file name, and its content type (the mail's own, else guessed from the name, else `application/octet-stream`) |
+| `size` | bytes, or `null` when Outlook does not report one |
+| `inline` | embedded in the HTML body (a signature logo); the same test the archiver uses to leave it out of a filing |
+
+## `GET /api/v1/mail/inbox/{id}/attachments/{n}`
+
+The attachment's bytes, as the response body: `Content-Type` is its `type` and `Content-Disposition` carries its name (`filename*`, UTF-8). Over 20 MB it answers `too-large` (413) without writing anything; a size Outlook did not report is checked on the saved copy. A missing mail or attachment is `not-found`; the same states as the read apply, as the JSON envelope.
+
+## `POST /api/v1/mail/inbox/{id}/archive`
+
+Takes the mail out of the Inbox. It writes, so it answers a caller on this PC only (`not_this_pc`, 403), and it answers in the [archive envelope](#the-answer), not the read states above.
+
+| Field | Default | |
+| --- | --- | --- |
+| `keep_copy` | `false` | `false` runs `dismiss`: the mail moves to the mailbox's archive folder in Outlook, is tagged apart from filed mail and leaves nothing on disk. `true` runs `apply`: its `.msg` (and attachments) is saved first, then the mail moves and is tagged. |
+| `folder_path` | none | where the copy goes; required with `keep_copy: true`, refused without it (422). A folder outside the email folders fails the mail as `bad_decision` and writes nothing. |
+
+An id that is not in the Inbox is `not-found` (404, `code` `not_in_inbox`). Nothing is confirmed unless the mail's `message_id` is in `confirmed`; after a copy, `POST /api/v1/archive/index` for `folder_path` is what confirms the email index holds it.

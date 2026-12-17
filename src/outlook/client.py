@@ -352,6 +352,31 @@ class OutlookClient(DraftSurface):
         """
         yield from self._iter_items(self._inbox().Items, preview_len)
 
+    def iter_inbox_newest(self, limit: int) -> Iterator[InboxMail]:
+        """Yield the ``limit`` most recently received Inbox mails, newest first, with no body preview.
+
+        Sorted on the collection Outlook hands back, so only the newest ``limit`` items are read off the
+        store, never the whole Inbox.
+        """
+        import win32com.client  # noqa: PLC0415
+
+        items = self._inbox().Items
+        items.Sort("[ReceivedTime]", True)
+        yielded = 0
+        for i in range(1, items.Count + 1):
+            if yielded >= limit:
+                return
+            try:
+                raw = items.Item(i)
+                if raw.Class != OL_CLASS_MAIL_ITEM:
+                    continue
+                mail = self._read_mail(win32com.client.Dispatch(raw), 0)
+            except Exception as exc:
+                logger.warning("Skipping unreadable Inbox item %d: %s", i, type(exc).__name__)
+                continue
+            yielded += 1
+            yield mail
+
     def iter_inbox_received_since(
         self, since: datetime, preview_len: int = BODY_PREVIEW_LENGTH
     ) -> Iterator[InboxMail]:

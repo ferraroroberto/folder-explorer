@@ -94,16 +94,15 @@ def _common(body: "ApplyBody | RevertBody | PlanBody") -> list[str]:
     return flags
 
 
-def _batch(request: Request, verb: str, flags: list[str], payload: Optional[tuple[str, list[dict[str, Any]]]] = None
-           ) -> JSONResponse:
-    """Run one ``email batch`` verb in a child and answer with its document classified."""
-    if not is_pc_itself(request):
-        return _respond(verb, *archive_api.refused(verb, archive_api.NOT_THIS_PC, "archiving works on the PC only", 403))
-    if bridge_off():
-        return _respond(verb, *archive_api.refused(verb, archive_api.OUTLOOK_OFF, OFF_REASON, 503))
+def run_verb(verb: str, flags: list[str], payload: Optional[tuple[str, list[dict[str, Any]]]] = None
+             ) -> tuple[Optional["subprocess.CompletedProcess[str]"], Optional[tuple[str, str, int]]]:
+    """Run one ``email batch`` verb in a child while holding the one-Outlook-call lock.
+
+    Returns ``(process, None)`` when the child ran to its end, else ``(None, (code, reason, status))`` for the
+    call that was refused as ``busy`` or that gave no process (``timeout``, ``spawn_failed``).
+    """
     if not _OUTLOOK.acquire(blocking=False):
-        return _respond(verb, *archive_api.refused(
-            verb, archive_api.BUSY, "an archive call is already running: one Outlook, one call at a time", 409))
+        return None, (archive_api.BUSY, "an archive call is already running: one Outlook, one call at a time", 409)
     try:
         with tempfile.TemporaryDirectory(prefix="folder-explorer-archive-") as scratch:
             # The payload carries archive paths (a path carries the mail's subject): it lives for this call only.
@@ -114,22 +113,38 @@ def _batch(request: Request, verb: str, flags: list[str], payload: Optional[tupl
                 flags = ["--%s=%s" % (payload[0], path), *flags]
             argv = ["email", "batch", "--start-timeout=%s" % START_TIMEOUT_S, verb, *flags]
             try:
-                proc = _spawn(argv, BATCH_TIMEOUT_S)
+                return _spawn(argv, BATCH_TIMEOUT_S), None
             except subprocess.TimeoutExpired:
-                return _respond(verb, *archive_api.unanswered(
-                    verb, archive_api.TIMEOUT, "no answer within %.0f s: Outlook may be showing a dialog nobody can "
-                    "see, and nothing is confirmed" % BATCH_TIMEOUT_S, 504))
+                return None, (archive_api.TIMEOUT, "no answer within %.0f s: Outlook may be showing a dialog nobody "
+                              "can see, and nothing is confirmed" % BATCH_TIMEOUT_S, 504)
             except OSError as exc:
-                return _respond(verb, *archive_api.unanswered(
-                    verb, archive_api.SPAWN_FAILED, "the archiver could not start: %s" % exc, 502))
+                return None, (archive_api.SPAWN_FAILED, "the archiver could not start: %s" % exc, 502)
     finally:
         _OUTLOOK.release()
+
+
+def document_of(verb: str, proc: "subprocess.CompletedProcess[str]") -> Any:
+    """The JSON document a verb's child printed, or ``None`` when it printed none."""
     try:
-        doc = json.loads(proc.stdout or "")
+        return json.loads(proc.stdout or "")
     except ValueError:
         logger.warning("⚠️ archive v1 %s exited %s with no document: %s", verb, proc.returncode, (proc.stderr or "")[-300:])
-        doc = None
-    return _respond(verb, *archive_api.from_document(verb, doc, proc.returncode))
+        return None
+
+
+def batch(request: Request, verb: str, flags: list[str], payload: Optional[tuple[str, list[dict[str, Any]]]] = None
+           ) -> JSONResponse:
+    """Run one ``email batch`` verb in a child and answer with its document classified."""
+    if not is_pc_itself(request):
+        return _respond(verb, *archive_api.refused(verb, archive_api.NOT_THIS_PC, "archiving works on the PC only", 403))
+    if bridge_off():
+        return _respond(verb, *archive_api.refused(verb, archive_api.OUTLOOK_OFF, OFF_REASON, 503))
+    proc, failure = run_verb(verb, flags, payload)
+    if failure is not None:
+        code, reason, status = failure
+        build = archive_api.refused if code == archive_api.BUSY else archive_api.unanswered
+        return _respond(verb, *build(verb, code, reason, status))
+    return _respond(verb, *archive_api.from_document(verb, document_of(verb, proc), proc.returncode))
 
 
 @router.post("/plan")
@@ -139,19 +154,19 @@ def plan(request: Request, body: PlanBody) -> JSONResponse:
     flags += ["--message-id=%s" % m for m in body.message_ids] + ["--search=%s" % t for t in body.search]
     flags += ["--since=%s" % body.since] if body.since is not None else []
     flags += ["--ref=%s" % body.ref] if body.ref is not None else []
-    return _batch(request, "plan", flags)
+    return batch(request, "plan", flags)
 
 
 @router.post("/apply")
 def apply(request: Request, body: ApplyBody) -> JSONResponse:
     """File each decided mail: write its ``.msg``, move it out of the Inbox and tag it."""
-    return _batch(request, "apply", _common(body), ("decisions", body.decisions))
+    return batch(request, "apply", _common(body), ("decisions", body.decisions))
 
 
 @router.post("/revert")
 def revert(request: Request, body: RevertBody) -> JSONResponse:
     """Undo an apply: delete the files and put each mail back in the Inbox."""
-    return _batch(request, "revert", _common(body), ("items", body.items))
+    return batch(request, "revert", _common(body), ("items", body.items))
 
 
 @router.post("/index")

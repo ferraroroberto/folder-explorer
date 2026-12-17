@@ -34,6 +34,7 @@ from app.webapp.routers import (
     duplicates,
     emails,
     explorer_v1,
+    inbox_v1,
     reclaim,
     scans,
     search,
@@ -118,6 +119,7 @@ def create_app() -> FastAPI:
     app.include_router(search_v1.router)
     app.include_router(search_v1.mail_router)
     app.include_router(archive_v1.router)
+    app.include_router(inbox_v1.router)
     app.include_router(explorer_v1.router)
     app.include_router(emails.router)
     app.include_router(archive.router)

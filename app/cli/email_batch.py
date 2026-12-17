@@ -17,6 +17,9 @@ one the caller approved (`read` reports it).
     python -m app.cli email batch apply --decisions decisions.json [--renumber] [--category <name>]
     python -m app.cli email batch revert --items revert.json [--renumber] [--category <name>]
     python -m app.cli email batch dismiss --message-id <id> [--message-id <id> ...] [--category <name>]
+    python -m app.cli email batch inbox-list [--limit N]
+    python -m app.cli email batch inbox-read --message-id <id> [--max-body CHARS]
+    python -m app.cli email batch inbox-read --message-id <id> --attachment N --out FILE [--max-bytes B]
     python -m app.cli email batch renumber --folder "<a folder>" [--dry-run]
     python -m app.cli email batch fix-cut-names [--apply | --revert <undo log>] [--root FOLDER] [--wait S]
     python -m app.cli email batch draft --spec spec.json
@@ -84,7 +87,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from app.cli import cut_names
+from app.cli import cut_names, inbox_verbs
 from src import config, store
 from src.com_apartment import ComUnavailableError, com_apartment
 from src.email.batch import common as batch_common
@@ -514,6 +517,7 @@ def _build_parser() -> argparse.ArgumentParser:
     mailbox_verbs = [_add_plan_parser(sub)]
     mailbox_verbs += _add_apply_revert_parsers(sub)
     mailbox_verbs.append(_add_dismiss_parser(sub))
+    mailbox_verbs += inbox_verbs.add_parsers(sub)
     _add_renumber_parser(sub)
     cut_names.add_parser(sub)
     mailbox_verbs += _add_draft_read_send_parsers(sub)
@@ -601,6 +605,8 @@ def _read_request(args: argparse.Namespace, cfg: dict[str, Any]) -> _Request:
                 raise ValueError("dismiss needs at least one --message-id")
             if not all(normalize_message_id(raw) for raw in args.message_ids):
                 raise ValueError("--message-id must not be blank")
+        if verb in inbox_verbs.VERBS:
+            inbox_verbs.check(args)
         if verb in ("apply", "revert", "dismiss") and args.category is not None:
             request.category = args.category.strip()
             if not request.category:
@@ -706,6 +712,8 @@ def _dispatch(
         return dismiss.dismiss(
             client, cfg, args.message_ids, category=request.category, mailbox=mailbox,
         )
+    if verb in inbox_verbs.VERBS:
+        return inbox_verbs.run(client, args)
     if verb == "draft":
         self_address = draft.resolve_self_address(cfg, client, mailbox)
         if self_address is None:

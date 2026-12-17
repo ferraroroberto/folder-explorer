@@ -31,7 +31,7 @@ folder-explorer/
 │       ├── routers/            # browse (tree, folder, top, percentile, types, summary), docs (the document viewer), search, emails, scans, settings,
 │       │                       #   archive (the Archive sheet and the macro's hand-off), search_v1 (the
 │       │                       #   versioned search, flagged-mail and filed-mail API other apps call, docs/service-api.md), archive_v1 (the archive
-│       │                       #   verbs over HTTP, each run as the CLI's child), explorer_v1 (the front File Explorer folder, for a caller on this PC), shortlist (the cleanup shortlist: files marked in Largest, in state.sqlite3), reclaim (Reclaimable's list and move, and the passkey routes), duplicates (the identical files' list, the run button and keeping one copy), data_structure (Settings > Data structure's GET /api/schema)
+│       │                       #   verbs over HTTP, each run as the CLI's child), inbox_v1 (the Inbox's list, one mail with its attachments, and archiving it, on archive_v1's one-Outlook-call lock), explorer_v1 (the front File Explorer folder, for a caller on this PC), shortlist (the cleanup shortlist: files marked in Largest, in state.sqlite3), reclaim (Reclaimable's list and move, and the passkey routes), duplicates (the identical files' list, the run button and keeping one copy), data_structure (Settings > Data structure's GET /api/schema)
 │       └── static/             # the PWA: index.html, one ES module per view, app.css, tokens.css, icons;
 │                           #   state.js also holds the page's view of the feature blocks (`isOn`, and `data-features-off` on `<html>`, which app.css reads to hide a block's `[data-feature]` parts);
                           #   parts/icon-sprite.html is the inline icon sprite and parts/settings-dialogs.html the Settings page and its setting sheet, each spliced into index.html where its include line stands;
@@ -54,6 +54,7 @@ folder-explorer/
 │   ├── folder_match.py         # how a search word matches: accent folding, one-edit spellings, near-match score
 │   ├── search_api.py           # the v1 search contract: its states, hit shapes and the page link
 │   ├── archive_api.py          # the v1 archive contract: outcomes, acknowledged vs confirmed, the envelope
+│   ├── inbox_api.py            # the v1 Inbox contract: the read states, and the path-safe id of a mail
 │   ├── this_pc.py              # is a client address one of this machine's own addresses (the PC through its tailnet name)
 │   ├── stage_timer.py          # per-stage millisecond breadcrumbs (the macro's entry, the ranking) and the process's age
 │   ├── archive_window/         # the macro's Archive window (Tk), shown by default or when no page is open on this PC: model (what each
@@ -86,9 +87,10 @@ folder-explorer/
 │   │   │                       #   filed_log (which mails were filed on which day, in state.sqlite3)
 │   │   ├── subject_audit.py    # `email subjects`: the read-only dry run for names cut by the old reply-prefix rule (`fix-cut-names` renames from it)
 │   │   ├── batch/              # the archive verbs: verbs (plan, apply, mailboxes, renumber), fix_cut_names, revert,
-│   │   │                       #   dismiss, draft, send, find, sync, move, common (the envelope)
+│   │   │                       #   dismiss, inbox_read (the Inbox's list, one mail, one attachment), draft, send, find, sync, move, common (the envelope)
 │   │   └── reader.py           # the only module that opens a file (a .msg; its callers: scanning.md, "What opens a file")
 │   ├── outlook/                # every COM call: client, drafts, sending (the one Send), syncing, stores, process,
+│   │                           #   attachments (one mail's text and attachment bytes),
 │   │                           #   bridge (attach, the mail at hand, a mail by its ids, Display)
 │   ├── scanner.py              # the walk and the index writer
 │   ├── index.py                # every query over an index, and the open-index pool

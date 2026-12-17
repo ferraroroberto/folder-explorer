@@ -241,3 +241,53 @@ def test_search_lists_every_document_and_a_row_opens_the_viewer(page: Page, app_
     expect(sheet.locator('[data-doc-act="download"]')).to_be_visible()
     assert_layout_clean(page, allow=SHEET_SCROLLER)
     assert flagged and errors == []
+
+
+def test_the_outline_switch_gives_the_text_the_app_width_and_is_remembered(page: Page, app_url: str, browser_name: str) -> None:
+    errors = _errors(page)
+    page.goto(app_url + "/doc?" + urlencode(_guide(page, app_url)))
+    expect(page.locator("#docTitle")).to_have_text("guide.md")
+    pin = page.locator("#docOutlinePin")
+    if browser_name == "webkit":
+        expect(pin).to_be_hidden()  # a phone has no sidebar to hide: the header button stays its popover
+        expect(page.locator("#docOutlineBtn")).to_be_visible()
+        return
+    outline, body, app = page.locator("#docOutline"), page.locator("#docBody"), page.locator(".doc-app")
+    expect(pin).to_be_visible()
+    expect(pin).to_have_attribute("aria-pressed", "true")
+    assert_no_overlap([pin, page.locator(".doc-mode")])
+    expect(outline).to_be_visible()
+    narrow = body.bounding_box()["width"]
+
+    pin.click()
+    expect(outline).to_be_hidden()
+    expect(pin).to_have_attribute("aria-pressed", "false")
+    expect(pin).to_have_attribute("title", "Show outline")
+    # The text spans the app's own width (inside its padding), not the screen's: the rail still sits beside it.
+    wide, box, vw = body.bounding_box(), app.bounding_box(), page.viewport_size["width"]
+    assert wide["width"] > narrow + 260
+    assert abs(wide["width"] - (box["width"] - 2 * 12)) <= 1
+    assert box["x"] > 0 and box["x"] + box["width"] <= vw
+    _themes(page, lambda: expect(body.locator("h1")).to_be_visible())
+
+    # The choice follows the reader to another document and through a reload.
+    body.locator("a", has_text="second page").click()
+    expect(page.locator("#docTitle")).to_have_text("watering.md")
+    expect(outline).to_be_hidden()
+    page.reload()
+    expect(page.locator("#docTitle")).to_have_text("watering.md")
+    expect(outline).to_be_hidden()
+    expect(pin).to_have_attribute("aria-pressed", "false")
+
+    pin.click()
+    expect(outline).to_be_visible()
+    assert abs(body.bounding_box()["width"] - narrow) <= 1
+
+    # Edit uses the whole window and drops the switch; View brings both back.
+    pin.click()
+    page.locator('.doc-mode [data-mode="edit"]').click()
+    expect(pin).to_be_hidden()
+    page.locator('.doc-mode [data-mode="view"]').click()
+    expect(pin).to_be_visible()
+    expect(outline).to_be_hidden()
+    assert errors == []

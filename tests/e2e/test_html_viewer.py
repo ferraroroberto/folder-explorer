@@ -193,3 +193,27 @@ def test_a_dropped_html_file_opens_its_own_window_editable_or_read_only(page: Pa
         assert set(body) == allowed[route], (route, sorted(body))
         assert "Invented" not in json.dumps({k: v for k, v in body.items() if k != "text"}), (route, body)
     assert errors == []
+
+
+@pytest.mark.desktop_only
+def test_the_outline_switch_widens_an_html_page_in_its_own_window(page: Page, app_url: str) -> None:
+    errors = _errors(page)
+    loc = {k: v for k, v in _file(page, app_url, "page.html").items() if k in ("root", "scan", "id")}
+    # A page with no headings has a sidebar only while another document is in Recent, so open one first.
+    page.goto(app_url + "/doc?" + urlencode({k: v for k, v in _file(page, app_url, "sketch.htm").items() if k in ("root", "scan", "id")}))
+    expect(page.frame_locator("#docBody iframe.doc-frame").locator("h1")).to_have_text("Sketch")
+    page.goto(app_url + "/doc?" + urlencode(loc))
+    expect(page.frame_locator("#docBody iframe.doc-frame").locator("h1")).to_be_visible()
+    pin, outline, body = page.locator("#docOutlinePin"), page.locator("#docOutline"), page.locator("#docBody")
+    expect(outline).to_be_visible()
+    narrow = body.bounding_box()["width"]
+    pin.click()
+    expect(outline).to_be_hidden()
+    assert body.bounding_box()["width"] > narrow + 260
+    for theme in ("light", "dark"):
+        page.evaluate("t => { document.documentElement.dataset.theme = t; }", theme)
+        assert_layout_clean(page)
+    page.reload()
+    expect(page.frame_locator("#docBody iframe.doc-frame").locator("h1")).to_be_visible()
+    expect(outline).to_be_hidden()
+    assert errors == []

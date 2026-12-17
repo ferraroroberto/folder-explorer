@@ -938,7 +938,7 @@ surfaces:
       - a dropped file opened from the app
     holds:
       - the header (the file's name, its folder, an outline button, Save, the theme toggle)
-      - a View / Edit switch
+      - a View / Edit switch, and on a wide window a button beside it that hides or shows the outline
       - the document or the editor, with the outline and recent documents beside it
     does:
       - the nav leads back into the app on a tab, asking first when there are unsaved changes
@@ -947,7 +947,7 @@ surfaces:
       - "a dropped file has no address of its own: read-only with the mode switch hidden, or, when the browser gave its handle, with View / Edit and Save writing back to the file"
       - an address that names no document says so
       - the browser asks before the window closes with unsaved changes
-    desktop: the outline sits beside the text from 1100px with a mouse; elsewhere it is a popover under the header
+    desktop: the outline sits beside the text from 1100px with a mouse, and the button beside View / Edit hides it so the text takes the app's full width, kept across documents; elsewhere it is a popover under the header
     links:
       - to: doc.nav
         via: nav
@@ -981,7 +981,7 @@ surfaces:
     title: Outline and recent documents
     root: data-surface
     reach:
-      - the sidebar of the document window (a popover under the header on a narrow window)
+      - the sidebar of the document window, unless hidden with the button beside View / Edit (a popover under the header on a narrow window)
     holds:
       - the outline, when the document has headings
       - Recent, the documents opened last, which the server shares across windows and devices

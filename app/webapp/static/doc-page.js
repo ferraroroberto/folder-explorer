@@ -13,7 +13,7 @@
 
 import { authHeaders, getJSON } from './api.js';
 import { esc } from './fmt.js';
-import { APP } from './state.js';
+import { APP, readPref, writePref } from './state.js';
 import { docUrl, drawDoc, fetchDoc, locFromUrl, outlineHtml, scrollToHeading, stateHtml, wireDocHost } from './doc-view.js';
 import { createDocHost } from './dochost/doc-host.js';
 import { initDrop } from './doc-drop.js';
@@ -55,12 +55,27 @@ function toApp(tab) {
   go('/');
 }
 
+// Whether a wide window shows the sidebar; kept across documents and reloads.
+let outlineShown = readPref('docOutline', 'on') !== 'off';
+// What the last draw found: an outline or recent documents to show.
+let hasSide = false;
+
+/** The sidebar and its switch for the window as it is now; a hidden sidebar frees the text to the app's full width (doc.css, ``is-outline-off``). */
 function placeOutline(hasOutline) {
+  hasSide = hasOutline;
   const side = $('docOutline');
+  const pin = $('docOutlinePin');
+  // A dropped file without Edit has no mode bar to hold the switch, so its sidebar stays.
+  const canHide = hasOutline && WIDE.matches && !document.querySelector('.doc-modebar').hidden;
+  const hidden = canHide && !outlineShown;
   $('docOutlineBtn').hidden = !hasOutline || WIDE.matches;
-  side.hidden = !hasOutline || !WIDE.matches;
+  side.hidden = !hasOutline || !WIDE.matches || hidden;
   side.classList.toggle('is-popover', !WIDE.matches);
   $('docOutlineBtn').setAttribute('aria-expanded', 'false');
+  pin.hidden = !canHide;
+  pin.setAttribute('aria-pressed', String(!hidden));
+  pin.title = hidden ? 'Show outline' : 'Hide outline';
+  document.body.classList.toggle('is-outline-off', hidden);
 }
 
 /** The documents opened last, from the server (so every window and device shares them); empty when it can't say. */
@@ -162,6 +177,11 @@ function boot() {
     onExplore: () => toApp('explore'),
     onAnchor: () => { if (!WIDE.matches) $('docOutline').hidden = true; },
     getLoc: () => loc,
+  });
+  $('docOutlinePin').addEventListener('click', () => {
+    outlineShown = !outlineShown;
+    writePref('docOutline', outlineShown ? 'on' : 'off');
+    placeOutline(hasSide);
   });
   $('docOutlineBtn').addEventListener('click', () => {
     const open = $('docOutline').hidden;

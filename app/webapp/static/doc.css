@@ -154,12 +154,16 @@
   /* With no outline and no recent documents the sidebar is hidden, and the text takes the one column, not the sidebar's. */
   .doc-layout:has(> .doc-side[hidden]) { grid-template-columns: minmax(0, var(--layout-measure)); }
   .doc-side { position: sticky; top: var(--gap); max-height: calc(100vh - 2 * var(--gap)); overflow: auto; }
+  /* Outline switched off: the text takes the app's full width, as the editor does. */
+  .doc-window.is-outline-off .doc-app { max-width: none; }
+  .doc-window.is-outline-off .doc-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ------------------------------------------------------------- the editor */
 .doc-modebar { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
 .doc-modebar[hidden] { display: none; }
 .doc-modebar .doc-mode { flex: none; width: 176px; }
+.doc-outline-pin[hidden] { display: none; }
 .doc-modebar .doc-where { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .doc-dialog .doc-modebar { margin: 0 0 var(--space-sm); }
 .doc-save { flex: none; }

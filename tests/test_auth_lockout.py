@@ -94,9 +94,9 @@ def test_the_pc_itself_is_never_locked_out(notifier: FakeNotifier) -> None:
 
 def test_stored_hash_replaces_the_legacy_password(clock: FakeClock, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(password.ENV_VAR, str(tmp_path / "app_password.json"))
-    password.set_password("4321")
+    password.set_password("43214321")
     with TestClient(app, client=PHONE) as c:
-        assert c.post("/api/login", json={"password": "4321"}).json() == {"token": TOKEN}
+        assert c.post("/api/login", json={"password": "43214321"}).json() == {"token": TOKEN}
         assert c.post("/api/login", json={"password": PASSWORD}).status_code == 401
 
 

@@ -26,14 +26,15 @@ from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
+from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.webapp.bind import CERT_DIR, cert_host
 from src import password
+from src.local_caller import forwarded_by_proxy, is_local_caller
 from src.login_alert import build_login_alert
 from src.login_lockout import LoginLockout, retry_after_header
 from src.notify import Notifier, TelegramConfig, build_notifier
-from src.remote_bind import requires_sign_in
 from src.secret_compare import secrets_equal
 from src.secrets_env import (
     PASSWORD_VAR,
@@ -94,6 +95,21 @@ def _names_this_pc(named: str) -> bool:
     return True
 
 
+def _peer_is_this_pc(scope_or_request: Any) -> bool:
+    """Whether the socket's peer is this machine and no proxy or tunnel forwarded the request.
+
+    ``is_local_caller`` answers for loopback. The app also binds the tailnet directly, so the PC opening it through
+    its own tailnet or LAN address arrives from that address, not from loopback; that is this PC too, unless a proxy
+    header says the peer is a hop for some other caller.
+    """
+    scope = scope_or_request.scope if hasattr(scope_or_request, "scope") else scope_or_request
+    headers = Headers(scope=scope)
+    peer = _client(scope_or_request)
+    if forwarded_by_proxy(headers):
+        return False
+    return is_local_caller(peer, headers) or is_local_address(peer)
+
+
 def is_pc_itself(scope_or_request: Any) -> bool:
     """True for a caller on this PC: it needs no token and is never locked out.
 
@@ -103,8 +119,7 @@ def is_pc_itself(scope_or_request: Any) -> bool:
     other site's name can still reach loopback, so the request must also name
     this PC: an address, ``localhost``, the computer's name or the certificate's.
     """
-    peer = _client(scope_or_request)
-    if requires_sign_in(peer) and not is_local_address(peer):
+    if not _peer_is_this_pc(scope_or_request):
         return False
     named = _named_host(scope_or_request)
     if _names_this_pc(named):

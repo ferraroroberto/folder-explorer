@@ -102,6 +102,11 @@ function repaintCard() {
 
 // --------------------------------------------------------------- sheet
 
+/** The line that says the sheet was opened from Outlook's button; fixed markup, empty otherwise. */
+function sourceNote() {
+  return A.fromMacro ? '<p class="arch-source">' + glyph('archive') + 'Opened from the Archive button in Outlook</p>' : '';
+}
+
 function errorBlock(title, message, retry) {
   return '<div class="pv-error" role="alert">' + glyph('triangle-alert') + '<div><strong>' + esc(title) + '</strong><p>' + esc(message) + '</p>' +
     (retry ? '<button type="button" class="button-ghost" id="archRetry" data-track="archive-retry">Try again</button>' : '') + '</div></div>';
@@ -167,17 +172,16 @@ function savedAs(choice) {
 
 function renderArchive() {
   const d = A.doc;
-  const source = A.fromMacro ? '<p class="arch-source">' + glyph('archive') + 'Opened from the Archive button in Outlook</p>' : '';
   $('archiveActions').hidden = !d.ok;
   if (!d.ok) {
-    $('archiveBody').innerHTML = source + errorBlock('Couldn\'t open the mail', d.error.message, !A.fromMacro);
+    $('archiveBody').innerHTML = sourceNote() + errorBlock('Couldn\'t open the mail', d.error.message, !A.fromMacro);
     $('archiveActions').innerHTML = '';
     return;
   }
   const opts = options();
   const choice = opts[A.choice] || null;
   const filed = d.already_archived;
-  $('archiveBody').innerHTML = source + mailHtml(d.mail) +
+  $('archiveBody').innerHTML = sourceNote() + mailHtml(d.mail) +
     (filed ? '<p class="arch-filed tone-attention-text">Already archived as ' + esc(underRoot(filed)) + '</p>' +
       '<div class="row"><span>Archive a copy anyway</span><button type="button" class="toggle' + (A.copy ? ' on' : '') + '" role="switch" aria-checked="' + A.copy +
       '" id="archCopy" aria-label="Archive a copy anyway" data-track="archive-copy"><span class="knob"></span><span class="toggle-label">' + (A.copy ? 'ON' : 'OFF') + '</span></button></div>' : '') +
@@ -282,7 +286,7 @@ async function followUp(token) {
   for (let round = 0; round < FOLLOW_UP_ROUNDS; round++) {
     let r;
     try {
-      r = await getJSON('/api/archive/followup?token=' + encodeURIComponent(token) + '&wait=20');
+      r = await getJSON('/api/archive/followup?wait=20', { 'X-Filing-Token': token });
     } catch (e) {
       showToast(NOT_CONFIRMED + ': ' + e.message, 'error');
       return;

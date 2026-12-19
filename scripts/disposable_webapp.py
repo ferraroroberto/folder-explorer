@@ -19,7 +19,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -27,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src import safe_outbound  # noqa: E402
 from tests.e2e._scan_capture import NO_WINDOW, run_utf8  # noqa: E402
 from tests.email_fixture import build_email_index  # noqa: E402
 from tests.fixture_tree import add_docs, add_hidden, build_tree  # noqa: E402
@@ -50,9 +50,8 @@ def _free_port() -> int:
 
 def _healthy(url: str) -> bool:
     try:
-        with urllib.request.urlopen(url + "/healthz", timeout=1) as r:
-            return r.status == 200
-    except OSError:
+        return safe_outbound.fetch(url + "/healthz", timeout=1, allow_loopback=True).status == 200
+    except (OSError, safe_outbound.OutboundRefused):
         return False
 
 

@@ -133,9 +133,9 @@ def test_the_macro_hands_the_mail_to_an_open_page_which_files_it(fake: SimpleNam
         assert filed["ok"] and filed["follow_up"] and fake.item.Categories == "Filed"
         assert Path(filed["files"][0]).name == "001 - Kickoff agenda.msg" and Path(filed["files"][0]).is_file()
         assert fake.spawned == [("archive", str(Path(dest).resolve()))]
-        after = c.get("/api/archive/followup", params={"token": handed["token"]}).json()
+        after = c.get("/api/archive/followup", headers={"X-Filing-Token": handed["token"]}).json()
         assert after == {"done": True, "result": {"ok": True, "error": None, "categorized": True, "moved": False, "indexing": True}}
-        assert c.get("/api/archive/followup", params={"token": handed["token"]}).status_code == 404
+        assert c.get("/api/archive/followup", headers={"X-Filing-Token": handed["token"]}).status_code == 404
         again = c.post("/api/archive/file", json={"token": handed["token"], "folder": dest})
         assert again.status_code == 404
 
@@ -152,7 +152,7 @@ def test_with_the_switch_off_the_sheet_offers_no_category_and_the_server_stamps_
         dest = handed["suggestions"][0]["folder_path"]
         filed = c.post("/api/archive/file", json={"token": handed["token"], "folder": dest, "category": "Filed"}).json()
         assert filed["ok"] and filed["category"] == "" and fake.item.Categories == ""
-        after = c.get("/api/archive/followup", params={"token": handed["token"]}).json()["result"]
+        after = c.get("/api/archive/followup", headers={"X-Filing-Token": handed["token"]}).json()["result"]
         assert after["ok"] and not after["categorized"]
 
 
@@ -166,7 +166,7 @@ def test_the_page_hears_the_move_to_the_archive_folder_after_the_save(fake: Simp
         dest = handed["suggestions"][0]["folder_path"]
         filed = c.post("/api/archive/file", json={"token": handed["token"], "folder": dest}).json()
         assert filed["ok"] and Path(filed["files"][0]).is_file()
-        after = c.get("/api/archive/followup", params={"token": handed["token"]}).json()["result"]
+        after = c.get("/api/archive/followup", headers={"X-Filing-Token": handed["token"]}).json()["result"]
         assert after["ok"] and after["moved"] is True
     assert fake.client.moves == [(fake.item.message_id, "Archive")] and fake.client.folders[None] == []
 
@@ -183,7 +183,7 @@ def test_a_move_the_page_cannot_get_is_a_failed_follow_up_and_the_file_stays(
         dest = handed["suggestions"][0]["folder_path"]
         filed = c.post("/api/archive/file", json={"token": handed["token"], "folder": dest}).json()
         assert filed["ok"] and Path(filed["files"][0]).is_file()
-        after = c.get("/api/archive/followup", params={"token": handed["token"]}).json()["result"]
+        after = c.get("/api/archive/followup", headers={"X-Filing-Token": handed["token"]}).json()["result"]
         assert not after["ok"] and after["moved"] is False and after["error"]["code"] == "move_failed"
     assert fake.client.folders[None] == [fake.item]
 
@@ -340,14 +340,17 @@ def test_a_follow_up_that_hangs_or_stops_silently_is_reported_not_confirmed(monk
 def test_the_follow_up_route_says_running_then_gives_the_result_once(fake: SimpleNamespace) -> None:
     follow = archive_routes.FOLLOW_UPS
     with TestClient(app, client=LOCAL) as c:
-        assert c.get("/api/archive/followup", params={"token": "t1"}).status_code == 404
+        assert c.get("/api/archive/followup", headers={"X-Filing-Token": "t1"}).status_code == 404
         follow.start("t1")
-        assert c.get("/api/archive/followup", params={"token": "t1"}).json() == {"done": False}
+        assert c.get("/api/archive/followup", headers={"X-Filing-Token": "t1"}).json() == {"done": False}
         follow.finish("t1", {"ok": False, "error": {"code": "category_failed", "message": "no tag"}})
-        assert c.get("/api/archive/followup", params={"token": "t1", "wait": 1}).json()["result"]["error"]["message"] == "no tag"
-        assert c.get("/api/archive/followup", params={"token": "t1"}).status_code == 404
+        assert c.get("/api/archive/followup", params={"wait": 1}, headers={"X-Filing-Token": "t1"}).json()["result"]["error"]["message"] == "no tag"
+        assert c.get("/api/archive/followup", headers={"X-Filing-Token": "t1"}).status_code == 404
+        # A token in the URL is never read: it would land in logs and history.
+        follow.start("t2")
+        assert c.get("/api/archive/followup", params={"token": "t2"}).status_code == 422
     with TestClient(app, client=REMOTE) as c:
-        assert c.get("/api/archive/followup", params={"token": "t1"}, headers={"Authorization": "Bearer nope"}).status_code in (401, 403)
+        assert c.get("/api/archive/followup", headers={"X-Filing-Token": "t1", "Authorization": "Bearer nope"}).status_code in (401, 403)
 
 
 def test_a_folder_the_window_finds_takes_the_mail_like_any_filing(fake: SimpleNamespace, monkeypatch: pytest.MonkeyPatch) -> None:

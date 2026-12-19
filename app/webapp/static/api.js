@@ -64,8 +64,9 @@ export async function answered(res) {
 export const getRaw = async (path) => answered(await api(path));
 export const postRaw = async (path, body) => answered(await postRes(path, body));
 
-export async function getJSON(path) {
-  return parse(await api(path));
+/** GET ``path`` as JSON; ``headers`` carries a value that must stay out of the URL. */
+export async function getJSON(path, headers) {
+  return parse(await api(path, headers ? { headers } : undefined));
 }
 
 export async function postJSON(path, body) {

@@ -32,14 +32,12 @@ import json
 import logging
 import ssl
 import sys
-import urllib.error
-import urllib.request
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from typing import Any, Optional
 
 from app.webapp.bind import resolve_bind
-from src import config, features, store
+from src import config, features, safe_outbound, store
 from src.com_apartment import com_apartment
 from src.email import archive_sheet
 from src.email.archive import DATE_PREFIX_CHOICES
@@ -241,13 +239,16 @@ def _post_json(url: str, doc: dict[str, Any], timeout: float) -> tuple[int, dict
     unverified = ssl.create_default_context()
     unverified.check_hostname = False
     unverified.verify_mode = ssl.CERT_NONE
-    req = urllib.request.Request(url, data=json.dumps(doc).encode("utf-8"), method="POST",
-                                 headers={"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout, context=unverified) as r:
-            return r.status, json.loads(r.read() or b"{}")
-    except urllib.error.HTTPError as exc:
-        return exc.code, {}
+        resp = safe_outbound.fetch(url, method="POST", body=json.dumps(doc).encode("utf-8"),
+                                   headers={"Content-Type": "application/json"}, timeout=timeout,
+                                   allow_loopback=True, tls_context=unverified)
+    except safe_outbound.OutboundRefused as exc:
+        raise OSError("the app's address was refused: %s" % exc) from exc
+    if resp.status >= 400:
+        return resp.status, {}
+    try:
+        return resp.status, json.loads(resp.body or b"{}")
     except ValueError as exc:
         raise OSError("the app's answer isn't JSON") from exc
 

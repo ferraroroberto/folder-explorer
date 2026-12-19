@@ -10,11 +10,9 @@ from __future__ import annotations
 import json
 import ssl
 import sys
-import urllib.error
-import urllib.request
 from pathlib import Path
 
-from src import config, password
+from src import config, password, safe_outbound
 from src.secrets_env import TOKEN_VAR, read_env_file
 
 _PROBE_TIMEOUT_S = 2.0
@@ -41,9 +39,11 @@ def served_sha(port: int) -> str | None:
     for scheme in ("https", "http"):
         url = f"{scheme}://127.0.0.1:{port}/api/version"
         try:
-            with urllib.request.urlopen(url, timeout=_PROBE_TIMEOUT_S, context=ctx) as resp:
-                body = json.loads(resp.read().decode("utf-8"))
-        except (OSError, urllib.error.URLError, ValueError):
+            resp = safe_outbound.fetch(url, timeout=_PROBE_TIMEOUT_S, allow_loopback=True, tls_context=ctx)
+            if resp.status >= 400:
+                continue
+            body = json.loads(resp.body.decode("utf-8"))
+        except (OSError, safe_outbound.OutboundRefused, ValueError):
             continue
         if isinstance(body, dict) and isinstance(body.get("git_sha"), str):
             return body["git_sha"]

@@ -40,13 +40,11 @@ import ssl
 import subprocess
 import sys
 import time
-import urllib.error
-import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from src import config
+from src import config, safe_outbound
 from src.build_info import resolve_git_sha
 from src.no_window import NO_WINDOW
 
@@ -226,9 +224,11 @@ def _served_sha(url: str) -> str | None:
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
     try:
-        with urllib.request.urlopen(url, timeout=2, context=ctx) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-    except (OSError, urllib.error.URLError, ValueError):
+        resp = safe_outbound.fetch(url, timeout=2, allow_loopback=True, tls_context=ctx)
+        if resp.status >= 400:
+            return None
+        body = json.loads(resp.body.decode("utf-8"))
+    except (OSError, safe_outbound.OutboundRefused, ValueError):
         return None
     # This app's version body carries git_sha and asset_hash (app/webapp/build.py); anything else is not it.
     if not isinstance(body, dict) or "asset_hash" not in body:

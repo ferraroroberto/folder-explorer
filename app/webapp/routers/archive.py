@@ -32,7 +32,7 @@ import time
 import uuid
 from typing import Any, Callable, Optional
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Body, Depends, Header, HTTPException, Query, Request
 
 from app.webapp.auth import is_pc_itself, require_this_pc
 from app.webapp.feature_gate import require
@@ -413,11 +413,12 @@ def file_mail(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
 
 
 @router.get("/archive/followup", dependencies=[Depends(require_this_pc)])
-async def followup(request: Request, token: str = Query(..., max_length=64),
+async def followup(request: Request, token: str = Header(..., alias="X-Filing-Token", max_length=64),
                    wait: float = Query(0.0, ge=0.0, le=PENDING_WAIT_MAX_S)) -> dict[str, Any]:
     """What followed a filing (the category, the indexing): ``{"done": false}`` while it runs, then ``{"done": true, "result"}``.
 
     ``wait`` holds the poll open until it ends; the result is given once, and 404 says no filing under that token is known.
+    The token rides in a header, not the URL, so it never lands in an access log, the history or a Referer.
     """
     deadline = time.monotonic() + wait
     while True:

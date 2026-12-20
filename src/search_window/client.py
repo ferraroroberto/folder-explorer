@@ -76,6 +76,7 @@ class SearchClient:
             if self._send is not None:
                 response = self._send(method, path, **kwargs)
             else:
+                # security-exempt: base() is the app's own loopback bind address; each path is a literal or an integer row id from this window's own calls, so no mail, page or request text reaches the URL
                 response = pooled_request(method, self._base() + path, timeout=TIMEOUT_S, session=_SESSION, **kwargs)
         except requests.RequestException as exc:
             logger.info("ℹ️ quick search: the web app is unreachable (%s)", type(exc).__name__)

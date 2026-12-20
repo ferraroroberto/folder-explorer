@@ -191,6 +191,7 @@ function contentsHtml() {
 export function renderContents() {
   if (!contents) return;
   const html = contentsHtml();
+  // security-exempt: `html` is contentsHtml()'s markup, which escapes every name with esc(); the rest are literals and esc()
   $('contentsDock').innerHTML = '<div class="card-head"><h2 class="card-title">' + glyph('folder') + esc(contents.folder.name) +
     '</h2><span class="card-head-meta">' + (contents.mode === 'direct' ? 'Biggest first' : 'Every nested file') + '</span></div>' + html;
   wireRowMenus($('contentsDock'));

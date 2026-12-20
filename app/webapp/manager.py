@@ -62,6 +62,7 @@ class WebappManager:
         """``/healthz`` answers 200 over either scheme."""
         for scheme in ("https", "http"):
             try:
+                # security-exempt: a literal loopback address, the configured port and a literal path; nothing from a request or a page reaches the URL
                 r = pooled_request("GET", "%s://127.0.0.1:%d/healthz" % (scheme, self.port), timeout=_PROBE_TIMEOUT_S,
                                    session=_SESSION)
                 if r.status_code == 200:

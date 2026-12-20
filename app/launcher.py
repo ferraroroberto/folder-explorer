@@ -45,6 +45,7 @@ def _send(place: Place) -> Any:
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
     except ImportError:
         pass
+    # security-exempt: the URL is this app's own loopback bind address plus a literal path; no request, mail or page supplies any part of it
     return pooled_request("POST", resolve_bind(config.load()).local_url + "/api/doc/find", timeout=TIMEOUT_S,
                           session=session, json=place.as_request())
 

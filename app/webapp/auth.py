@@ -204,6 +204,7 @@ class SignInMiddleware:
 
     def _allowed(self, scope: Scope) -> bool:
         if is_pc_itself(scope):
+            # security-exempt: __call__ has already refused a cross-site unsafe method (_other_site_mark) and an opaque origin, so this admits this PC's own pages and scripts
             return True
         path = scope.get("path", "")
         if path in _OPEN_EXACT or path.startswith(_OPEN_PREFIXES):

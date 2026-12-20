@@ -57,7 +57,7 @@ function renderChrome() {
   const ui = MODE_UI[mode] || MODE_UI.emails;
   $('searchOn').dataset.mode = mode || '';
   box().placeholder = ui.placeholder;
-  $('resultsTitle').innerHTML = glyph(ui.glyph) + ui.title;
+  $('resultsTitle').innerHTML = glyph(ui.glyph) + esc(ui.title);
   renderOutlookCard(st, mode);
   $('searchOff').hidden = !!mode;
   $('searchOn').hidden = !mode;

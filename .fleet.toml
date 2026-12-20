@@ -85,7 +85,7 @@ type   = "BodyState"
 # scaffold commit each came from. Re-vendor from there, never edit the copy.
 [vendored]
 security_ratchet = { src = "scripts/ratchets/security_ratchet.py", sha = "ed092e26e7588cd77ae80a376ab73d7d0eb663cf", dest = "scripts/security_ratchet.py" }
-security_rules = { src = "scripts/ratchets/security_rules.yaml", sha = "e57295be17e9dc717f7844c338fb2caff84b65e9", dest = "scripts/security_rules.yaml" }
+security_rules = { src = "scripts/ratchets/security_rules.yaml", sha = "2283942d72dab46a26c91cca72d50b053d4e1c19", dest = "scripts/security_rules.yaml" }
 webhook_replay = { src = "src/webhook_replay.py", sha = "6eb88a26d3de361324c6af0d2e617a7de18a4b1c", dest = "src/webhook_replay.py" }
 security_contract_template = { src = "tests/security/test_security_contract.py.template", sha = "ed092e26e7588cd77ae80a376ab73d7d0eb663cf", dest = "tests/security/test_security_contract.py.template" }
 security_contract = { src = "tests/security/_security_contract.py", sha = "6eb88a26d3de361324c6af0d2e617a7de18a4b1c", dest = "tests/security/_security_contract.py" }
@@ -133,7 +133,7 @@ no_window = { src = "src/no_window.py", sha = "fe8cc1bdbd038ed65947186248df13072
 shell_etag = { src = "src/shell_etag.py", sha = "a94dbf39864c4dd19bcd07a516a04466010a9b8c", dest = "src/shell_etag.py" }
 js_bundle = { src = "src/js_bundle.py", sha = "24cf030d96ed0ef528a0c3d6634ffc76c410f807", dest = "src/js_bundle.py" }
 webapp_serve = { src = "app/webapp/serve.py", sha = "b2aee10ff3db033495dc535e6993ec6a331b98b6", dest = "app/webapp/serve.py" }
-pooled_http = { src = "src/pooled_http.py", sha = "fe8cc1bdbd038ed65947186248df13072eceb25a", dest = "src/pooled_http.py" }
+pooled_http = { src = "src/pooled_http.py", sha = "2283942d72dab46a26c91cca72d50b053d4e1c19", dest = "src/pooled_http.py" }
 single_instance = { src = "app/tray/single_instance.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/tray/single_instance.py" }
 local_caller = { src = "src/local_caller.py", sha = "96727f46aa6fa96f9aa40d8789be2436ee211286", dest = "src/local_caller.py" }
 remote_bind = { src = "src/remote_bind.py", sha = "96727f46aa6fa96f9aa40d8789be2436ee211286", dest = "src/remote_bind.py" }

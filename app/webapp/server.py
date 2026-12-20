@@ -25,7 +25,6 @@ from starlette.types import Scope
 
 from app.webapp import auth
 from app.webapp.build import BUILD_INFO, STATIC_DIR
-from app.webapp.security_headers import SecurityHeadersMiddleware
 from app.webapp.routers import (
     archive,
     archive_v1,
@@ -43,6 +42,7 @@ from app.webapp.routers import (
     settings,
     shortlist,
 )
+from app.webapp.security_headers import SecurityHeadersMiddleware
 from app.webapp.state import EMAILS, POOL, REQUEST_STATS, refresh_pool
 from src import config, scan_runner, store
 from src.compression import StreamSafeGZipMiddleware

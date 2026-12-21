@@ -67,6 +67,7 @@ _DAY_CACHE = "public, max-age=86400"
 _DAILY_SUFFIXES = frozenset({".webmanifest", ".png", ".ico", ".svg"})
 
 
+# static-mount-exempt: this repo's own static mount; moving it to static_mount.py is its own change
 class CachingStaticFiles(StaticFiles):
     """``StaticFiles`` with a per-suffix ``Cache-Control`` and hash-stamped JS imports."""
 

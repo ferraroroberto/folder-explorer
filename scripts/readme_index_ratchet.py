@@ -69,6 +69,7 @@ class ConfigError(RuntimeError):
     """The baseline file is unusable."""
 
 
+@dataclass(frozen=True)
 class Bullet:
     key: str
     words: int

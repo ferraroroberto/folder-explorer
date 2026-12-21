@@ -69,11 +69,6 @@ class ConfigError(RuntimeError):
     """The baseline file is unusable."""
 
 
-class NotConfirmed(RuntimeError):
-    """README.md could not be read."""
-
-
-@dataclass(frozen=True)
 class Bullet:
     key: str
     words: int

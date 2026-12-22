@@ -1,6 +1,6 @@
 """The filing log over a fake Outlook: what each filing path lists, what revert and the renames do to it.
 
-The route's own contract is pinned in tests/test_search_api_v1.py. Invented trees and mail throughout; no live mailbox.
+The route's own contract is pinned in tests/api/search/test_search_api_v1.py. Invented trees and mail throughout; no live mailbox.
 """
 
 from __future__ import annotations

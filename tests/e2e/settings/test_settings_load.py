@@ -14,7 +14,7 @@ from playwright.sync_api import Page, Route, expect
 
 from tests.e2e._layout_lint import assert_layout_clean
 from tests.e2e._settings import close_setting, open_setting
-from tests.e2e.test_settings_folders import BELOW_FOLD
+from tests.e2e.settings.test_settings_folders import BELOW_FOLD
 
 RAW_ERROR = "Cannot read properties"
 CREATED_TOAST = "config.json created"

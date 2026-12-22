@@ -122,13 +122,13 @@ folder-explorer/
 │                               #   tests/archive the archive verbs over a fake Outlook (and the consumer contract),
 │                               #   tests/tray the tray's respawn path over a fake clock and process table,
 │                               #   tests/install the installer on temp checkouts, the standalone restart, and the clean-pull and AllSigned checks,
-│                               #   tests/scan what a scan logs: the progress heartbeat over a fake clock, each root's result as it ends,
-│                               #   tests/harness the e2e harness's own checks (the port-pool failure naming),
-│                               #   tests/search folder search: matching, accents and near words, the tiers and their timing on a large synthetic index,
+│                               #   tests/unit/scan what a scan logs: the progress heartbeat over a fake clock, each root's result as it ends,
+│                               #   tests/unit/harness the e2e harness's own checks (the port-pool failure naming),
+│                               #   tests/unit/search folder search: matching, accents and near words, the tiers and their timing on a large synthetic index,
 │                               #   tests/repo checks over the repo's own source (each shared rule spelled in one module),
 │                               #   tests/duplicates runs and moves over an invented drive whose files hold bytes in memory, and the reader on temp files,
 │                               #   tests/e2e/_surface.py (vendored) is the `surface(page, id)` hook: a no-op in the gate, and under the design review's capture a test that calls it records that open surface in light and dark,
-│                               #   tests/js the front-end state tables under Node (run by tests/test_body_state_js.py)
+│                               #   tests/js the front-end state tables under Node (run by tests/unit/core/test_body_state_js.py)
 ├── scripts/                    # the gate, the fourteen vendored ratchets (the UX surface one with its map generator), this
 │                               #   repo's own readme_index_ratchet.py (README feature-bullet word count), gen_icons,
 │                               #   gen_tailscale_cert, gen_token, standalone_restart (tray.bat --restart on a PC without the shared

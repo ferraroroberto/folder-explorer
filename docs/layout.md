@@ -109,7 +109,6 @@ folder-explorer/
 │   ├── ports_scan.py           # vendored from project-scaffolding, never edited here: which TCP ports have a listener, a refused, timed-out or partial scan being unknown, never free (the installer reads it through installer_migrate.py)
 │   ├── install/                # the entries that table declares, standard library only: startup (the opt-in Startup shortcut to tray.bat),
 │   │                           #   probes (sign-in token and password, app answering: the checklist's app-specific rows)
-│   ├── ps_script.py            # starts a repo PowerShell script under any execution policy (AllSigned included) without weakening it
 │   ├── features.py             # the feature blocks (email, archive, documents): their keys, which are on, and whether each can run on this machine
 │   ├── atomic_write.py         # the one atomic writer: text (config.json, .env) and bytes (a saved Markdown file); unique temp, cleanup on failure; swap_in renames a built file
 │   ├── runtime_files.py        # mkdir, lock-file open and SQLite connects for a path a caller names; raises on a path under a code folder

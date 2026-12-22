@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from src import winfs
+from src import index, winfs
 from src.index import Index, IndexPool, open_index
 from src.scanner import extension, scan_to_index
 from tests.fixture_tree import FILES, TOTAL_BYTES, build_tree
@@ -167,3 +167,56 @@ def test_pool_reuses_and_retires_connections(tmp_path: Path) -> None:
     pool.retire(set())
     path.unlink()  # closed, so Windows lets it go
     assert not path.exists()
+
+
+def _plans(ix: Index, call) -> tuple[object, bool]:
+    """``call``'s result and whether it read the size index."""
+    seen: list[str] = []
+    ix.conn.set_trace_callback(seen.append)
+    try:
+        result = call()
+    finally:
+        ix.conn.set_trace_callback(None)
+    return result, any("INDEXED BY" in s for s in seen)
+
+
+@pytest.fixture()
+def tied(tmp_path: Path) -> Index:
+    """Two folders of invented files, many of the same length, so the order among equals shows."""
+    def files(prefix: str, n: int) -> dict:
+        return {"%s-%02d.bin" % (prefix, i): (100 * (i % 3 + 1), 100 * (i % 3 + 1), 0x20) for i in range(n)}
+
+    root = str(Path(tmp_path.anchor) / "fake")
+    tree = {"Big": files("big", 30), "Mid": files("mid", 8), "Small": files("small", 2)}
+    scan_to_index(root, tmp_path / "tied.sqlite3", lister=_fake_lister(tree))
+    return Index(open_index(tmp_path / "tied.sqlite3"))
+
+
+@pytest.mark.parametrize("basis", ["size", "disk"])
+def test_both_plans_return_the_same_rows(tied: Index, monkeypatch: pytest.MonkeyPatch, basis: str) -> None:
+    big = _child(tied, 0, "Big")["id"]
+    for fid in (0, big):
+        for listing, call in ((True, lambda: tied.largest(fid, 7, basis, None)),
+                              (False, lambda: tied.percentile(fid, 20, basis, None))):
+            by_size, used = _plans(tied, call)
+            # A walk of nothing always ends short, so the same call reads the folder's own files.
+            with monkeypatch.context() as m:
+                m.setattr(index, "SIZE_INDEX_LIST_WALK", 0)
+                m.setattr(index, "SIZE_INDEX_PERCENTILE_WALK", 0)
+                by_folder = call()
+            assert by_size == by_folder
+            # Big holds three quarters of the root: enough for a list, not for a percentile.
+            assert used == (listing or fid == 0)
+
+
+def test_a_short_size_index_walk_falls_back(tied: Index, monkeypatch: pytest.MonkeyPatch) -> None:
+    whole = tied.largest(0, 7, "size", None)
+    monkeypatch.setattr(index, "SIZE_INDEX_LIST_WALK", 3)
+    short, used = _plans(tied, lambda: tied.largest(0, 7, "size", None))
+    assert used and short == whole
+
+
+def test_a_small_folder_and_a_type_filter_skip_the_size_index(tied: Index) -> None:
+    small = _child(tied, 0, "Small")["id"]
+    assert not _plans(tied, lambda: tied.largest(small, 3, "size", None))[1]
+    assert not _plans(tied, lambda: tied.largest(0, 3, "size", "bin"))[1]

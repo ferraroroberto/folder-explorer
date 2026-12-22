@@ -43,6 +43,18 @@ MAX_VOCABULARY = 1_000_000
 # Above every character, so ``word < prefix + _PAST_PREFIX`` ends a prefix's key range.
 _PAST_PREFIX = "\U0010ffff"
 
+# The largest files can be read off the size index, which covers the whole root: fast when the folder holds
+# much of it, far slower than reading the folder's own files when it does not. So it is tried only for a
+# folder with this share of the root's files, and the walk is capped, since a big share can still hold few
+# big files; a walk that ends short falls back to the folder's own files.
+SIZE_INDEX_LIST_SHARE = 0.1
+# Files walked for a list of at most MAX_CONTENTS rows: tens of milliseconds wasted when it falls short.
+SIZE_INDEX_LIST_WALK = 5_000
+# A percentile asks for so many rows that only a folder holding nearly the whole root gains.
+SIZE_INDEX_PERCENTILE_SHARE = 0.9
+# A percentile's cap, as a multiple of the rows it asks for.
+SIZE_INDEX_PERCENTILE_WALK = 2
+
 
 def column(basis: str) -> str:
     """The files/folders column a basis sorts and sums by."""
@@ -173,16 +185,34 @@ class Index:
         cache[folder_id] = result
         return result
 
+    def _heaviest(self, folder: sqlite3.Row, col: str, k: int, ext: Optional[str], show_hidden: bool,
+                  share_needed: float, walk: int, columns: str = "rowid id, *") -> list[sqlite3.Row]:
+        """The ``k`` heaviest files of the folder's subtree by ``col``.
+
+        A folder big enough for the size index is read either way, so there equal files are ordered by row
+        id to give the same rows both ways; see ``SIZE_INDEX_LIST_SHARE``. Elsewhere they stay unordered:
+        ordering them makes SQLite's sort several times slower where many files are equal.
+        """
+        clause, args = self._ext_clause(ext)
+        where = " WHERE folder_id BETWEEN ? AND ?" + clause + self._visible(show_hidden)
+        bound = (folder["lo"], folder["hi"], *args)
+        order = " ORDER BY " + col + " DESC"
+        if ext is None and int(folder["files"]) >= share_needed * int(self.folder(0)["files"]):
+            # security-exempt: col is from column(), columns and clauses are this class's own constants; values are bound
+            rows = self.conn.execute(
+                "SELECT * FROM (SELECT rowid id, " + columns.removeprefix("rowid id, ") + " FROM files INDEXED BY files_"
+                + col + order + ", rowid DESC LIMIT ?)" + where + order + ", id DESC LIMIT ?",
+                (walk, *bound, k),
+            ).fetchall()
+            if len(rows) == k:
+                return rows
+            order += ", rowid DESC"
+        return self.conn.execute("SELECT " + columns + " FROM files" + where + order + " LIMIT ?", (*bound, k)).fetchall()
+
     def largest(self, fid: int, n: int, basis: str, ext: Optional[str], show_hidden: bool = True) -> list[dict[str, Any]]:
         """The ``n`` largest files anywhere under the folder, each with its path below it."""
         f = self.folder(fid)
-        col = column(basis)
-        clause, args = self._ext_clause(ext)
-        rows = self.conn.execute(
-            "SELECT rowid id, * FROM files WHERE folder_id BETWEEN ? AND ?" + clause + self._visible(show_hidden)
-            + " ORDER BY " + col + " DESC LIMIT ?",
-            (f["lo"], f["hi"], *args, n),
-        ).fetchall()
+        rows = self._heaviest(f, column(basis), n, ext, show_hidden, SIZE_INDEX_LIST_SHARE, SIZE_INDEX_LIST_WALK)
         cache: dict[int, list[str]] = {}
         return [self._file(r, self._rel_path(int(r["folder_id"]), fid, cache)) for r in rows]
 
@@ -265,27 +295,23 @@ class Index:
         if n == 0:
             return {"p": p, "files": 0, "count": 0, "bytes": 0, "whole": whole, "share": 0.0, "threshold": 0, "where": []}
         k = max(1, math.ceil(n * p / 100.0))
-        clause, args = self._ext_clause(ext)
-        rows = self.conn.execute(
-            "SELECT folder_id, " + col + " v FROM files WHERE folder_id BETWEEN ? AND ?" + clause
-            + " ORDER BY " + col + " DESC LIMIT ?",
-            (f["lo"], f["hi"], *args, k),
-        ).fetchall()
+        rows = self._heaviest(f, col, k, ext, True, SIZE_INDEX_PERCENTILE_SHARE, SIZE_INDEX_PERCENTILE_WALK * k,
+                              "folder_id, " + col)
         kids = self.conn.execute("SELECT id, name, lo FROM folders WHERE parent = ? ORDER BY lo", (fid,)).fetchall()
         los = [int(c["lo"]) for c in kids]
         groups: dict[str, list[int]] = {}
         top_bytes = 0
         for r in rows:
-            top_bytes += int(r["v"])
+            top_bytes += int(r[col])
             pos = bisect.bisect_right(los, int(r["folder_id"])) - 1
             name = kids[pos]["name"] if pos >= 0 and int(r["folder_id"]) != fid else ""
             g = groups.setdefault(name, [0, 0])
             g[0] += 1
-            g[1] += int(r["v"])
+            g[1] += int(r[col])
         where = sorted(({"name": name, "files": g[0], "bytes": g[1]} for name, g in groups.items()),
                        key=lambda w: w["bytes"], reverse=True)[:5]
         return {"p": p, "files": n, "count": len(rows), "bytes": top_bytes, "whole": whole,
-                "share": share(top_bytes, whole), "threshold": int(rows[-1]["v"]) if rows else 0, "where": where}
+                "share": share(top_bytes, whole), "threshold": int(rows[-1][col]) if rows else 0, "where": where}
 
     # -------------------------------------------------------- folder search
 

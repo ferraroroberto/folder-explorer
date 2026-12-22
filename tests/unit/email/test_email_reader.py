@@ -13,7 +13,7 @@ from src.email.sanitize import sanitize_html
 from src.email.settings import email_part
 from src.roots import Root, is_under
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 READER = ROOT / "src" / "email" / "reader.py"
 
 

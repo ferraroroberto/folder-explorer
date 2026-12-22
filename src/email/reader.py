@@ -1,7 +1,7 @@
 """The one module that opens a scanned file: read a ``.msg`` mail, read-only.
 
 Everything else in the app works from folder listings and index rows. This
-module, and only this one, imports ``extract_msg``; ``tests/test_email_reader.py``
+module, and only this one, imports ``extract_msg``; ``tests/unit/email/test_email_reader.py``
 fails the gate if any other module does. It opens the file for reading only and
 never changes it, its attributes or its pin state. Reading an online-only
 OneDrive file makes the sync client download it; that is why only the email

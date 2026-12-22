@@ -21,7 +21,7 @@ from src.email.schema import own_index_path
 from src.index import Index, open_index
 from src.scanner import exclude_keys, scan_to_index
 from tests.conftest import write_config
-from tests.test_email_stage import FakeReader
+from tests.unit.email.test_email_stage import FakeReader
 
 LOCAL = ("127.0.0.1", 50000)
 

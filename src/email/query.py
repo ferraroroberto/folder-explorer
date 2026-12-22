@@ -16,7 +16,7 @@ The query is compiled twice over: as one MATCH holding everything (the
 exclusions and quoted phrases (``src/email/relaxed.py``).
 
 The page's ``static/query.js`` holds the same tokenizer, so a chip and the box
-always agree; ``tests/test_email_search.py`` pins both to one table of cases.
+always agree; ``tests/unit/email/test_email_search.py`` pins both to one table of cases.
 """
 
 from __future__ import annotations

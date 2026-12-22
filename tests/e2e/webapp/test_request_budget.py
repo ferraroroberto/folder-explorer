@@ -12,7 +12,7 @@ from tests.e2e.budget._request_budget import (
     visible_budget,
 )
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 # The one request a hidden page may make: the usage log's own flush on the hide, sent once so
 # the tab's last taps are not lost when the tab is closed. It is a write, not a poll, and it

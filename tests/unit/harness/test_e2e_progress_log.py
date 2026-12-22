@@ -10,7 +10,7 @@ from pathlib import Path
 from src.no_window import NO_WINDOW
 from tests.e2e import _progress_log
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SAMPLE = """\
 import pytest
 

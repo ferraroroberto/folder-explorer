@@ -11,7 +11,7 @@ import pytest
 
 from tests.e2e._port_pool import PORT_POOL_HEADLINE, is_port_pool_failure
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 _CONFTEST = "from tests.e2e._port_pool import pytest_runtest_makereport, pytest_terminal_summary  # noqa: F401\n"
 _CASES = (

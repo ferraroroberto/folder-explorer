@@ -13,7 +13,7 @@ from src import config, folder_lists, scan_runner
 from src.email import indexer
 from tests.conftest import write_config
 from tests.test_email_indexer import indexed_names, mail_tree
-from tests.test_email_stage import FakeReader
+from tests.unit.email.test_email_stage import FakeReader
 
 LOCAL = ("127.0.0.1", 50000)
 

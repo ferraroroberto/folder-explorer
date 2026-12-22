@@ -15,7 +15,7 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from tests.e2e._layout_lint import assert_layout_clean
-from tests.e2e.test_doc_drop import _drop, _errors, _only_the_page_knows, _requests
+from tests.e2e.docs.test_doc_drop import _drop, _errors, _only_the_page_knows, _requests
 
 pytestmark = pytest.mark.desktop_only
 

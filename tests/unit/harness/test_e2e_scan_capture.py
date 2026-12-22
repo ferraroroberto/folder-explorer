@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 
 # Cyrillic "Ё" is the UTF-8 bytes d0 81, and 0x81 is undefined in cp1252, so a cp1252 decode raises.
 _CHILD = "import sys; sys.stdout.write('scan \\u0401 ok\\n'); sys.stderr.write('warn \\u0401\\n')"

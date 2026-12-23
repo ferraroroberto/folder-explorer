@@ -5,7 +5,7 @@
  * glyph's width (no bold or italic), or the caret would drift from the text.
  */
 
-import { esc } from './fmt.js';
+import { esc } from '../shared/fmt.js';
 
 // Past this many line pairs the diff would stall a phone; the conflict then shows both copies whole.
 const DIFF_MAX_CELLS = 4000000;

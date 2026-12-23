@@ -1,23 +1,23 @@
 /* Folder explorer: boot, tabs, toolbar, header lines, scan polling, the jump from Search into Explore and the shared click handling. */
 
-import { getJSON, postJSON, postRaw, authHeaders, ApiError } from './api.js';
-import { DEFAULT_BASIS, readPref, rootInfo, state, writePref, APP, loadFeatures, onFeaturesChange } from './state.js';
-import { esc, extLabel, fmtAgo, glyph } from './fmt.js';
-import { initExplore, loadExplore, resetExplore, selectFolder, setMode, setShowHidden, toggleFolder } from './explore.js';
-import { loadLargest } from './largest.js';
-import { forgetTypeOptions, loadTypeOptions, loadTypes, paintTypeSelect } from './types.js';
-import { initShortlist } from './shortlist.js';
+import { getJSON, postJSON, postRaw, authHeaders, ApiError } from './shared/api.js';
+import { DEFAULT_BASIS, readPref, rootInfo, state, writePref, APP, loadFeatures, onFeaturesChange } from './shared/state.js';
+import { esc, extLabel, fmtAgo, glyph } from './shared/fmt.js';
+import { initExplore, loadExplore, resetExplore, selectFolder, setMode, setShowHidden, toggleFolder } from './explore/explore.js';
+import { loadLargest } from './largest/largest.js';
+import { forgetTypeOptions, loadTypeOptions, loadTypes, paintTypeSelect } from './types/types.js';
+import { initShortlist } from './largest/shortlist.js';
 import { initReclaim } from './reclaim/reclaim.js';
 import { initDuplicates } from './duplicates/duplicates.js';
 import { initDupeScans, loadDupeScans } from './duplicates/duplicates-scans.js';
-import { loadRoots, renderRoots, scansStatus } from './scans.js';
-import { initEmailScans, loadEmailScans } from './email-scans.js';
-import { initSettings, openSettings } from './settings.js';
-import { initSearch, leaveSearch, loadSearch } from './search.js';
-import { initArchive, startArchivePoll } from './archive.js';
-import { initDrop } from './doc-drop.js';
-import { openDropped, openIndexed } from './doc-sheet.js';
-import { wireThemeToggle } from './theme.js';
+import { loadRoots, renderRoots, scansStatus } from './scans/scans.js';
+import { initEmailScans, loadEmailScans } from './scans/email-scans.js';
+import { initSettings, openSettings } from './settings/settings.js';
+import { initSearch, leaveSearch, loadSearch } from './search/search.js';
+import { initArchive, startArchivePoll } from './search/archive.js';
+import { initDrop } from './doc/doc-drop.js';
+import { openDropped, openIndexed } from './doc/doc-sheet.js';
+import { wireThemeToggle } from './shared/theme.js';
 import { paintFilterTrigger } from './filters/filter-trigger.js';
 import { initNavTabs } from './_vendored/nav/nav-tabs.js';
 import { renderHeadStatus } from './_vendored/home-head/home-head.js';

@@ -78,7 +78,7 @@ derive = "derive_run_state"
 # that refuses an illegal move (docs/body-state.md). tests/js/body_state.test.mjs carries the proof.
 [[state_machines]]
 name   = "body-state"
-module = "app/webapp/static/body-state.js"
+module = "app/webapp/static/search/body-state.js"
 type   = "BodyState"
 
 # [vendored] -- components copied byte-for-byte from project-scaffolding, with the

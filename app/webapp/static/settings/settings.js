@@ -1,17 +1,17 @@
 /* Settings: text size, the Documents search switch, blocking remote content in HTML, default basis, how File Explorer opens, the Markdown association, what a tray click opens, the password, remote access, the in-app schedule, and the folder lists for the scan and the email index. Each row of the pane shows its current value; a row with help text or a list opens its own sheet (settingDialog) holding the control, its note and its list. */
 
-import { getJSON, postJSON, postRaw } from './api.js';
-import { DEFAULT_BASIS, readPref, state, writePref, setFeatures } from './state.js';
-import { fmtBytes } from './fmt.js';
-import { setSwitch, switchEl } from './_vendored/switch/switch.js';
-import { showToast } from './_vendored/toast/toast.js';
+import { getJSON, postJSON, postRaw } from '../shared/api.js';
+import { DEFAULT_BASIS, readPref, state, writePref, setFeatures } from '../shared/state.js';
+import { fmtBytes } from '../shared/fmt.js';
+import { setSwitch, switchEl } from '../_vendored/switch/switch.js';
+import { showToast } from '../_vendored/toast/toast.js';
 import { folderList } from './folder-list.js';
-import { bindSecuritySettings } from './_vendored/security-settings/security-settings.js';
-import { openRestartSheet } from './_vendored/page-foot/restart-sheet.js';
-import { initDataStructure } from './_vendored/data-structure/data-structure.js';
-import { copyText } from './search-state.js';
+import { bindSecuritySettings } from '../_vendored/security-settings/security-settings.js';
+import { openRestartSheet } from '../_vendored/page-foot/restart-sheet.js';
+import { initDataStructure } from '../_vendored/data-structure/data-structure.js';
+import { copyText } from '../search/search-state.js';
 import { DEFAULTS, loadFailureText, serverSentence, settingsBody } from './config-defaults.js';
-import { initPasskeys, loadPasskeys } from './reclaim/passkey.js';
+import { initPasskeys, loadPasskeys } from '../reclaim/passkey.js';
 
 const $ = (id) => document.getElementById(id);
 let remoteSwitch = null;

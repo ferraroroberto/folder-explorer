@@ -7,9 +7,9 @@
  * re-rendered the lists from its answer.
  */
 
-import { createRowMenu } from './_vendored/row-menu/row-menu.js';
-import { confirmSheet } from './doc-confirm.js';
-import { esc, glyph } from './fmt.js';
+import { createRowMenu } from '../_vendored/row-menu/row-menu.js';
+import { confirmSheet } from '../doc/doc-confirm.js';
+import { esc, glyph } from '../shared/fmt.js';
 
 // The row's title: a path's last folder, which a long path would otherwise cut off.
 const folderName = (p) => p.split(/[\\/]/).filter(Boolean).pop() || p;

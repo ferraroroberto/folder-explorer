@@ -10,7 +10,7 @@
  */
 
 import { docUrl, drawDoc, fetchDoc, outlineHtml, releaseDoc, scrollToHeading, stateHtml, wireDocHost } from './doc-view.js';
-import { createDocHost } from './dochost/doc-host.js';
+import { createDocHost } from './doc-host.js';
 
 const $ = (id) => document.getElementById(id);
 const back = [];

@@ -5,8 +5,8 @@
  * short pause; Enter, a chip, a filter or a facet searches at once.
  */
 
-import { getJSON, postJSON, api } from './api.js';
-import { readPref, writePref } from './state.js';
+import { getJSON, postJSON, api } from '../shared/api.js';
+import { readPref, writePref } from '../shared/state.js';
 import { serialize, tokenize, withOp } from './query.js';
 import {
   S, $, WIDE, box, clearRecent, dropRecent, effectiveMode, hl, mailDate, marked, plain, pushRecent, readyModes, setRecentOpen, shortFolder,
@@ -17,9 +17,9 @@ import {
 } from './search-side.js';
 import { initPreview, openPreviewSheet, previewAction, renderPreview } from './search-preview.js';
 import { renderOutlookCard, scoreChip } from './archive.js';
-import { renderHeadStatus } from './_vendored/home-head/home-head.js';
-import { showToast } from './_vendored/toast/toast.js';
-import { cloudMark, esc, fmtBytes, fmtDate, glyph, plural, winPath } from './fmt.js';
+import { renderHeadStatus } from '../_vendored/home-head/home-head.js';
+import { showToast } from '../_vendored/toast/toast.js';
+import { cloudMark, esc, fmtBytes, fmtDate, glyph, plural, winPath } from '../shared/fmt.js';
 
 // How long typing pauses before the box searches.
 const DEBOUNCE_MS = 200;

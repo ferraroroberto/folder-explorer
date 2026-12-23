@@ -3,14 +3,14 @@
  * On a wide desktop it fills the right-hand pane; on a phone it opens as a sheet.
  */
 
-import { getJSON, getRaw, postJSON } from './api.js';
+import { getJSON, getRaw, postJSON } from '../shared/api.js';
 import { BodyState, bodyOf, bodyStep, canLoad } from './body-state.js';
 import { S, $, WIDE, copyText, effectiveMode, hl, mailDate, marked, shortFolder } from './search-state.js';
-import { docUrl } from './doc-view.js';
-import { openDoc } from './doc-sheet.js';
-import { esc, fmtBytes, fmtDate, fmtNum, glyph, plural, winPath } from './fmt.js';
-import { showToast } from './_vendored/toast/toast.js';
-import { switchEl } from './_vendored/switch/switch.js';
+import { docUrl } from '../doc/doc-view.js';
+import { openDoc } from '../doc/doc-sheet.js';
+import { esc, fmtBytes, fmtDate, fmtNum, glyph, plural, winPath } from '../shared/fmt.js';
+import { showToast } from '../_vendored/toast/toast.js';
+import { switchEl } from '../_vendored/switch/switch.js';
 
 let showInExplore = () => {};
 

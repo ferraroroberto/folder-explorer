@@ -26,7 +26,7 @@ from src.archive_window.model import (
 )
 from src.archive_window.view import ARCHIVE_HERE, PLACEHOLDER, ArchiveView
 
-ARCHIVE_JS = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "archive.js"
+ARCHIVE_JS = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "search" / "archive.js"
 SAVED = {"auto": "001 - Plan.msg", "on": "2026-11-05 - 001 - Plan.msg", "off": "001 - Plan.msg"}
 
 

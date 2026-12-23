@@ -1,7 +1,7 @@
 /* The Search tab's shared state and the markup helpers its three modules use. */
 
-import { esc } from './fmt.js';
-import { readPref, writePref } from './state.js';
+import { esc } from '../shared/fmt.js';
+import { readPref, writePref } from '../shared/state.js';
 
 // Recent searches kept per mode, on this device only.
 const RECENT_MAX = 10;

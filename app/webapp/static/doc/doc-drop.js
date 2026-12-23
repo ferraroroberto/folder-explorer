@@ -16,15 +16,15 @@
  * place and a toast says why.
  */
 
-import { postRaw } from './api.js';
+import { postRaw } from '../shared/api.js';
 import { NO_ANSWER, refusal } from './doc-answer.js';
 import { dragHasFiles, fileItemFor, matchBody, noHandleNote, pickDrop, toHex, whyNote } from './drop-files.js';
-import { handleFrom, handlesSupported, renderDropped } from './localdoc/local-doc.js';
+import { handleFrom, handlesSupported, renderDropped } from './local-doc.js';
 import { docUrl } from './doc-view.js';
 import { handOff } from './doc-handoff.js';
-import { glyph } from './fmt.js';
-import { showToast } from './_vendored/toast/toast.js';
-import { isOn } from './state.js';
+import { glyph } from '../shared/fmt.js';
+import { showToast } from '../_vendored/toast/toast.js';
+import { isOn } from '../shared/state.js';
 
 async function post(path, body) {
   let reply;

@@ -29,11 +29,11 @@ RULES: dict[str, tuple[tuple[str, ...], str, set[str]]] = {
     "the folder then the file in an index": (PYTHON, r"find_folder\(\w+\[:-1\]\)", {"src/scan/index.py"}),
     "the token's variable name": (PYTHON, r"= \"FOLDER_EXPLORER_TOKEN\"", {"src/api/secrets_env.py"}),
     "the this-PC-only refusal": (PYTHON, r"\"this works on the PC only\"", {"app/webapp/auth.py"}),
-    "a JSON request": (SCRIPTS, r"'Content-Type': 'application/json'", {"app/webapp/static/api.js"}),
+    "a JSON request": (SCRIPTS, r"'Content-Type': 'application/json'", {"app/webapp/static/shared/api.js"}),
     # archive.js holds the one long poll; every other repeating read goes through the vendored startPoll.
-    "a page poll's own timer": (SCRIPTS, r"(?i)\bpoll\w*\s*=[^\n]*\bsetTimeout\(", {"app/webapp/static/archive.js"}),
+    "a page poll's own timer": (SCRIPTS, r"(?i)\bpoll\w*\s*=[^\n]*\bsetTimeout\(", {"app/webapp/static/search/archive.js"}),
     "a COM apartment": (PYTHON, r"CoInitialize\(", {"src/windows/com_apartment.py"}),
-    "a confirm sheet": (SCRIPTS, r"function confirm[A-Z]\w*\(", {"app/webapp/static/doc-confirm.js"}),
+    "a confirm sheet": (SCRIPTS, r"function confirm[A-Z]\w*\(", {"app/webapp/static/doc/doc-confirm.js"}),
     "a filename stem's length cap": (PYTHON, r"ATTACHMENT_STEM_MAX = \d|_filename\([^\n]*max_len=\d", {"src/email/archiver/archive.py"}),
     "a code listing's copy control": (SCRIPTS, r"closest\('\.code-listing-copy'\)", set()),
 }

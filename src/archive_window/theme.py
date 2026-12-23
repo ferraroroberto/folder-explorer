@@ -16,7 +16,7 @@ from src.settings.config import PROJECT_ROOT
 
 logger = logging.getLogger(__name__)
 
-TOKENS_CSS = PROJECT_ROOT / "app" / "webapp" / "static" / "tokens.css"
+TOKENS_CSS = PROJECT_ROOT / "app" / "webapp" / "static" / "styles" / "tokens.css"
 _BLOCK = re.compile(r'(:root|\[data-theme="dark"\])\s*\{(.*?)\n\}', re.DOTALL)
 _DECL = re.compile(r"--([\w-]+):\s*([^;]+);")
 _VAR = re.compile(r"var\(--([\w-]+)\)")

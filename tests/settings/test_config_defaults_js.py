@@ -13,7 +13,7 @@ from src.no_window import NO_WINDOW
 from src.settings import config
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-MODULE = ROOT / "app" / "webapp" / "static" / "config-defaults.js"
+MODULE = ROOT / "app" / "webapp" / "static" / "settings" / "config-defaults.js"
 
 
 def _run(args: list[str]) -> subprocess.CompletedProcess[str]:

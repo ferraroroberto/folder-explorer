@@ -7,13 +7,13 @@
  * again ranked.
  */
 
-import { api, getJSON, postJSON } from './api.js';
+import { api, getJSON, postJSON } from '../shared/api.js';
 import { mailDate } from './search-state.js';
-import { bar, esc, glyph, plural, winPath } from './fmt.js';
-import { showToast } from './_vendored/toast/toast.js';
-import { setSwitch, switchEl } from './_vendored/switch/switch.js';
-import { bindCodeListing } from './_vendored/code-listing/code-listing.js';
-import { isOn, onFeaturesChange } from './state.js';
+import { bar, esc, glyph, plural, winPath } from '../shared/fmt.js';
+import { showToast } from '../_vendored/toast/toast.js';
+import { setSwitch, switchEl } from '../_vendored/switch/switch.js';
+import { bindCodeListing } from '../_vendored/code-listing/code-listing.js';
+import { isOn, onFeaturesChange } from '../shared/state.js';
 
 const $ = (id) => document.getElementById(id);
 // How long the server may hold a visible page's hand-off poll open; it answers the moment the macro hands a mail over.

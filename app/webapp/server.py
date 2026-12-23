@@ -177,7 +177,7 @@ def create_app() -> FastAPI:
 
     @app.get("/favicon.ico", include_in_schema=False)
     def favicon() -> FileResponse:
-        return FileResponse(STATIC_DIR / "favicon.ico", headers={"Cache-Control": _DAY_CACHE})
+        return FileResponse(STATIC_DIR / "icons" / "favicon.ico", headers={"Cache-Control": _DAY_CACHE})
 
     app.mount("/static", CachingStaticFiles(directory=str(STATIC_DIR)), name="static")
     app.add_middleware(auth.SignInMiddleware)

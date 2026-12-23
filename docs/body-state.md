@@ -1,6 +1,6 @@
 # Body state
 
-Whether a mail's full message in the Search preview is not asked for, being read, shown or failed is one declared state, `BodyState` in `app/webapp/static/body-state.js`, moved only by `bodyStep`.
+Whether a mail's full message in the Search preview is not asked for, being read, shown or failed is one declared state, `BodyState` in `app/webapp/static/search/body-state.js`, moved only by `bodyStep`.
 
 ## Why it is declared
 

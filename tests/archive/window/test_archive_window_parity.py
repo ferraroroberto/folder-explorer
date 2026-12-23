@@ -19,7 +19,7 @@ from tests.archive.batch_support import (  # noqa: F401
     cfg,
 )
 
-ARCHIVE_JS = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "archive.js"
+ARCHIVE_JS = Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "search" / "archive.js"
 # A quote inside a single-quoted JS string.
 ESCAPED_QUOTE = chr(92) + "'"
 # Fields the server adds to the document for the page after the sheet's own step: the window has no server.

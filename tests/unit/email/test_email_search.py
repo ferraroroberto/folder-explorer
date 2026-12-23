@@ -45,7 +45,7 @@ def subjects(result: dict) -> list[str]:
     return [h["subject"].replace(MARK_START, "").replace(MARK_END, "") for h in result["hits"]]
 
 
-# The same cases app/webapp/static/query.js is written to: (box text, [(neg, key, value)]).
+# The same cases app/webapp/static/search/query.js is written to: (box text, [(neg, key, value)]).
 TOKEN_CASES = [
     ("budget", [(False, "", "budget")]),
     ('"draft plan" -old', [(False, "", "draft plan"), (True, "", "old")]),
@@ -65,7 +65,7 @@ def test_the_page_splits_the_box_the_same_way() -> None:
     node = shutil.which("node")
     if node is None:
         pytest.fail("node is not on PATH: query.js cannot be checked")
-    module = (Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "query.js").as_uri()
+    module = (Path(__file__).resolve().parents[3] / "app" / "webapp" / "static" / "search" / "query.js").as_uri()
     script = ("const {tokenize} = await import(%s); console.log(JSON.stringify(%s.map((text) => tokenize(text)"
               ".map((t) => [t.neg, t.key || '', t.key ? t.val : t.word]))))") % (
                   json.dumps(module), json.dumps([text for text, _ in TOKEN_CASES]))

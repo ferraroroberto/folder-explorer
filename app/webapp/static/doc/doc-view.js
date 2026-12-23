@@ -7,10 +7,10 @@
  * why a document can't show with the one action that helps.
  */
 
-import { bindCodeListing } from './_vendored/code-listing/code-listing.js';
-import { answered, api, getRaw, postRaw, postRes } from './api.js';
+import { bindCodeListing } from '../_vendored/code-listing/code-listing.js';
+import { answered, api, getRaw, postRaw, postRes } from '../shared/api.js';
 import { NO_ANSWER, refusal } from './doc-answer.js';
-import { esc, glyph } from './fmt.js';
+import { esc, glyph } from '../shared/fmt.js';
 
 // What each refusal means for the reader, and the one action offered with it.
 const STATES = {

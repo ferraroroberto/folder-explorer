@@ -5,10 +5,10 @@
  * names below its root, so it outlives a rescan; a file the latest scan no longer has stays listed as gone.
  */
 
-import { deleteJSON, getJSON, postJSON } from './api.js';
-import { state } from './state.js';
-import { cloudMark, esc, fmtBytes, glyph, plural } from './fmt.js';
-import { showToast } from './_vendored/toast/toast.js';
+import { deleteJSON, getJSON, postJSON } from '../shared/api.js';
+import { state } from '../shared/state.js';
+import { cloudMark, esc, fmtBytes, glyph, plural } from '../shared/fmt.js';
+import { showToast } from '../_vendored/toast/toast.js';
 
 const $ = (id) => document.getElementById(id);
 

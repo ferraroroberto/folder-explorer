@@ -5,8 +5,8 @@
  * bound to exactly those rows. Clean all is those same moves, one request per group that moves together.
  */
 
-import { ApiError, getJSON, postJSON } from '../api.js';
-import { esc, fmtBytes, glyph, plural } from '../fmt.js';
+import { ApiError, getJSON, postJSON } from '../shared/api.js';
+import { esc, fmtBytes, glyph, plural } from '../shared/fmt.js';
 import { showToast } from '../_vendored/toast/toast.js';
 import { assertWith } from './passkey.js';
 

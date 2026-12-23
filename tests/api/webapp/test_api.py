@@ -122,7 +122,7 @@ def test_shell_and_assets_carry_cache_rules(isolated: Path) -> None:
         assert shell.headers["cache-control"] == "no-cache, must-revalidate"
         assert "/static/main.js?v=" in shell.text
         js = c.get("/static/main.js")
-        assert "immutable" in js.headers["cache-control"] and "./api.js?v=" in js.text
+        assert "immutable" in js.headers["cache-control"] and "./shared/api.js?v=" in js.text
         assert c.get("/favicon.ico").status_code == 200
 
 

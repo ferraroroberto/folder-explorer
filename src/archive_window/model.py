@@ -1,7 +1,7 @@
 """What the fallback Archive window shows and does, as plain data with no Tk.
 
 It reads the same document the Archive sheet does (``archive_sheet.suggest``) and
-follows ``app/webapp/static/archive.js`` rule for rule: the same constants, the same
+follows ``app/webapp/static/search/archive.js`` rule for rule: the same constants, the same
 percent and tone, the same rank, path display, saved-as name and button text. The
 three ``*_SHOWN`` / ``*_NOT_SHOWN`` tables below say where every field of that
 document goes, and ``tests/archive/test_archive_window_parity.py`` fails when the

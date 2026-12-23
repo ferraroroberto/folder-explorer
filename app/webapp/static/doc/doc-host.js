@@ -8,9 +8,9 @@
  * around a local file once its body is on screen.
  */
 
-import { drawDoc, releaseDoc, stateHtml } from '../doc-view.js';
-import { openEditor, saveButtonHooks } from '../doc-edit.js';
-import { renderLocal, withLocal } from '../localdoc/local-doc.js';
+import { drawDoc, releaseDoc, stateHtml } from './doc-view.js';
+import { openEditor, saveButtonHooks } from './doc-edit.js';
+import { renderLocal, withLocal } from './local-doc.js';
 import { showToast } from '../_vendored/toast/toast.js';
 
 const LOADING = '<p class="doc-loading" role="status">Loading…</p>';

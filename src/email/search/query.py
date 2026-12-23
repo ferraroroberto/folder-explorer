@@ -15,7 +15,7 @@ The query is compiled twice over: as one MATCH holding everything (the
 (``loose``) and what every tier requires (``strict``, ``where``): operators,
 exclusions and quoted phrases (``src/email/search/relaxed.py``).
 
-The page's ``static/query.js`` holds the same tokenizer, so a chip and the box
+The page's ``static/search/query.js`` holds the same tokenizer, so a chip and the box
 always agree; ``tests/unit/email/test_email_search.py`` pins both to one table of cases.
 """
 

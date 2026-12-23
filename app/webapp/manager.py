@@ -37,6 +37,8 @@ _LOG_MAX_BYTES = 5_000_000
 # so it checks liveness without verifying the certificate.
 _SESSION = build_session(pool_size=2)
 _SESSION.verify = False
+# Off the environment: a CA bundle there overrides verify=False, and a proxy cannot reach loopback.
+_SESSION.trust_env = False
 try:
     import urllib3
 
@@ -113,11 +115,15 @@ class WebappManager:
     def stop(self) -> None:
         proc, self._proc = self._proc, None
         if proc is not None and proc.poll() is None:
-            proc.terminate()
             try:
-                proc.wait(timeout=_STOP_WAIT_S)
-            except subprocess.TimeoutExpired:
-                proc.kill()
+                proc.terminate()
+                try:
+                    proc.wait(timeout=_STOP_WAIT_S)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+            except OSError as exc:
+                # A process already gone, or a handle gone bad: the restart must still launch.
+                logger.warning("⚠️ webapp pid %d could not be stopped: %s", proc.pid, exc)
         if self._log is not None:
             self._log.close()
             self._log = None

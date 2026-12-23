@@ -157,7 +157,7 @@ surfaces:
     holds:
       - "Scan root: the scanned root to show"
       - "Totals by: Size or On disk, with an info button"
-      - "File type: the file type filter"
+      - "File type: the file type filter, its list read when the sheet opens"
       - Clear and Done
     does:
       - each choice applies as it changes and reloads the three tabs for the same folder

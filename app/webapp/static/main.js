@@ -5,7 +5,7 @@ import { DEFAULT_BASIS, readPref, rootInfo, state, writePref, APP, loadFeatures,
 import { esc, extLabel, fmtAgo, glyph } from './fmt.js';
 import { initExplore, loadExplore, resetExplore, selectFolder, setMode, setShowHidden, toggleFolder } from './explore.js';
 import { loadLargest } from './largest.js';
-import { loadTypes, typeOptions } from './types.js';
+import { forgetTypeOptions, loadTypeOptions, loadTypes, paintTypeSelect } from './types.js';
 import { initShortlist } from './shortlist.js';
 import { initReclaim } from './reclaim/reclaim.js';
 import { initDuplicates } from './duplicates/duplicates.js';
@@ -72,20 +72,16 @@ function updateHeads() {
 
 // ----------------------------------------------------------------- toolbar
 
-async function renderToolbar() {
+function renderToolbar() {
   $('rootSelect').innerHTML = state.roots.map((r) => '<option value="' + esc(r.key) + '"' + (r.key === state.root ? ' selected' : '') +
     (r.current ? '' : ' disabled') + '>' + esc(r.name) + ' (' + esc(r.kind) + ')</option>').join('');
   $('basisSeg').querySelectorAll('.segmented-item').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === state.basis)));
   $('treeSizeHead').textContent = state.basis === 'disk' ? 'On disk' : 'Size';
   updateScope();
   paintFilters();
-  const r = rootInfo();
-  if (!r || !r.current) { $('typeSelect').innerHTML = '<option value="*">All types</option>'; return; }
-  const exts = await typeOptions();
-  if (state.type !== null && !exts.includes(state.type)) exts.unshift(state.type);
-  $('typeSelect').innerHTML = '<option value="*">All types</option>' + exts.map((x) => '<option value="' + esc(x) + '"' +
-    (x === state.type ? ' selected' : '') + '>' + esc(extLabel(x)) + '</option>').join('');
-  paintFilters();
+  paintTypeSelect();
+  // Nothing waits for the list: a closed sheet reads it on opening.
+  if ($('filtersDialog').open) loadTypeOptions().catch(fail);
 }
 
 /** The sheet's settings that differ from their default, one phrase each: the first root, every type, totals by on disk. */
@@ -169,7 +165,8 @@ async function resetRoot() {
   const r = rootInfo();
   state.scanId = r && r.current ? r.current.id : null;
   ['explore', 'largest', 'types'].forEach((t) => dirty.add(t));
-  try { await renderToolbar(); } catch (e) { fail(e); }
+  forgetTypeOptions();
+  renderToolbar();
   await renderActive();
 }
 
@@ -186,7 +183,7 @@ async function showInExplore(nav, rootKey, folderId) {
   state.path = [];
   state.folderName = '';
   ['explore', 'largest', 'types'].forEach((t) => dirty.add(t));
-  try { await renderToolbar(); } catch (e) { fail(e); }
+  renderToolbar();
   document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   if (state.tab === 'explore') renderActive();
   else nav.setTab('explore');
@@ -288,7 +285,7 @@ function resetKeepFolder() {
   resetExplore();
   state.folder = keep;
   ['explore', 'largest', 'types'].forEach((t) => dirty.add(t));
-  renderToolbar().catch(fail);
+  renderToolbar();
   renderActive();
 }
 
@@ -309,7 +306,10 @@ function wireToolbar(nav) {
     writePref('root', state.root);
     resetRoot();
   });
-  $('filtersOpen').addEventListener('click', () => $('filtersDialog').showModal());
+  $('filtersOpen').addEventListener('click', () => {
+    $('filtersDialog').showModal();
+    loadTypeOptions().catch(fail);
+  });
   $('filtersClear').addEventListener('click', clearFilters);
   $('scopePill').addEventListener('click', () => nav.setTab('explore'));
   $('clearFilter').addEventListener('click', () => { state.type = null; resetKeepFolder(); });

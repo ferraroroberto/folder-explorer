@@ -1,7 +1,7 @@
 /* Types: bytes, file count and share per extension under the selected folder; a row sets the filter. */
 
 import { getJSON } from './api.js';
-import { state, query, val } from './state.js';
+import { rootInfo, state, query, val } from './state.js';
 import { bar, esc, extLabel, fmtBytes, fmtNum, fmtPct, glyph, plural } from './fmt.js';
 
 const $ = (id) => document.getElementById(id);
@@ -33,8 +33,31 @@ function applyFind() {
 
 $('typesFind').addEventListener('input', applyFind);
 
-/** Options for the toolbar's type filter: the root's heaviest types. */
-export async function typeOptions() {
+// The type filter's options are read when the Filters sheet opens, never at boot: the first read after a scan or a restart takes seconds.
+let options = { key: '', exts: [] };
+const optionsKey = () => [state.root, state.scanId, state.basis].join('|');
+
+/** The index changed under the same scan (a move to the Recycle Bin): read the options again. */
+export function forgetTypeOptions() {
+  options = { key: '', exts: [] };
+}
+
+/** The type filter's select: every type, the options already read for this root, and the chosen one. */
+export function paintTypeSelect() {
+  const known = options.key === optionsKey() ? options.exts : [];
+  const exts = state.type !== null && !known.includes(state.type) ? [state.type, ...known] : known;
+  $('typeSelect').innerHTML = '<option value="*">All types</option>' + exts.map((x) => '<option value="' + esc(x) + '"' +
+    (x === state.type ? ' selected' : '') + '>' + esc(extLabel(x)) + '</option>').join('');
+}
+
+/** Fill the select with the root's heaviest types. */
+export async function loadTypeOptions() {
+  const r = rootInfo();
+  const key = optionsKey();
+  if (!r || !r.current || options.key === key) return;
   const body = await getJSON('/api/types?' + query({ folder: 0 }, true));
-  return body.types.map((t) => t.ext);
+  // A root or basis chosen while this was on its way has its own read.
+  if (key !== optionsKey()) return;
+  options = { key, exts: body.types.map((t) => t.ext) };
+  paintTypeSelect();
 }

@@ -115,6 +115,20 @@ def test_tree_selecting_a_folder_shows_its_contents_and_the_basis_switches_total
     expect(page.locator("#summary .stat-label").first).to_have_text("Total size")
 
 
+def test_search_draws_before_the_type_list_which_the_filter_sheet_reads(page: Page, app_url: str) -> None:
+    held: list[Route] = []
+    page.route("**/api/types?*", lambda route: held.append(route))
+    # Search asks for its data with nothing asked of the type list, the slow read after a scan.
+    with page.expect_response("**/api/search/status*"):
+        page.goto(app_url + "/")
+    assert held == []
+    _tab(page, "explore")
+    with page.expect_request("**/api/types?*"):
+        open_filters(page)
+    held.pop().continue_()
+    expect(page.locator('#typeSelect option[value="mp4"]')).to_have_count(1)
+
+
 def test_type_filter_narrows_every_view(page: Page, app_url: str) -> None:
     _open(page, app_url)
     _tab(page, "types")

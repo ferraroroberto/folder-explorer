@@ -182,7 +182,7 @@ def create_app() -> FastAPI:
     app.mount("/static", CachingStaticFiles(directory=str(STATIC_DIR)), name="static")
     app.add_middleware(auth.SignInMiddleware)
     # Outside the gate, so a refused request is timed too: Server-Timing on every /api answer and a log line for a slow one.
-    app.add_middleware(RequestTimingMiddleware, stats=REQUEST_STATS)
+    app.add_middleware(RequestTimingMiddleware, stats=REQUEST_STATS, long_polls=archive.LONG_POLLS)
     # Outside the gate and the timing layer: a 401 from the gate passes through unchanged.
     app.add_middleware(StreamSafeGZipMiddleware, bypass_paths=())
     # Added last, so it is the outermost layer: the gate's own 401 and 403 carry the headers too.

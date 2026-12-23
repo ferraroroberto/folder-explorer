@@ -32,3 +32,11 @@ def test_the_stats_endpoint_reports_what_the_middleware_saw(isolated: Path) -> N
 def test_the_stats_endpoint_is_behind_the_sign_in_gate(isolated: Path) -> None:
     with TestClient(app, client=REMOTE) as c:
         assert c.get("/api/request-stats").status_code == 401
+
+
+def test_a_waiting_poll_is_counted_as_held_open_not_judged_as_slow(isolated: Path) -> None:
+    with TestClient(app, client=LOCAL) as c:
+        before = c.get("/api/request-stats").json()["long_lived"]["long_poll"]
+        assert c.get("/api/archive/pending", params={"wait": 0.05}).status_code == 200
+        after = c.get("/api/request-stats").json()["long_lived"]["long_poll"]
+    assert after == before + 1

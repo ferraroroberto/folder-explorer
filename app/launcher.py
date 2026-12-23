@@ -39,6 +39,8 @@ def _send(place: Place) -> Any:
     """``POST /api/doc/find`` on the app's loopback address; the local certificate names the tailnet, so it is not verified."""
     session = build_session(pool_size=1)
     session.verify = False
+    # Off the environment: a CA bundle there overrides verify=False, and a proxy cannot reach loopback.
+    session.trust_env = False
     try:
         import urllib3
 

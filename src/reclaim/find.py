@@ -17,11 +17,11 @@ from dataclasses import dataclass
 from functools import cached_property
 from typing import Any, Optional
 
-from src import winfs
-from src.index import Index
+from src.files import winfs
 from src.reclaim import rules
-from src.roots import Root
-from src.scanner import extension
+from src.scan.index import Index
+from src.scan.scanner import extension
+from src.settings.roots import Root
 
 # Rows listed per rule, heaviest first; the totals still count every match, and a move names only listed rows.
 MAX_MATCHES = 200

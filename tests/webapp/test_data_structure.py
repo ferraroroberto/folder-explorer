@@ -10,8 +10,10 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from app.webapp.server import app
-from src import config, data_structure, runtime_files, store
-from src.email.schema import own_index_path
+from src.email.index.schema import own_index_path
+from src.files import runtime_files
+from src.scan import store
+from src.settings import config, data_structure
 from tests.conftest import write_config
 
 LOCAL = ("127.0.0.1", 50000)

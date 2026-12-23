@@ -16,11 +16,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.webapp.server import app
-from src import winfs
 from src.docs import listing, reader
-from src.index import Index, open_index
-from src.scanner import scan_to_index
-from src.winfs import ONLINE_ONLY_ATTRS
+from src.files import winfs
+from src.files.winfs import ONLINE_ONLY_ATTRS
+from src.scan.index import Index, open_index
+from src.scan.scanner import scan_to_index
 from tests.conftest import write_config
 from tests.fixture_tree import DOCS_FOLDER, add_docs, build_tree, set_hidden
 

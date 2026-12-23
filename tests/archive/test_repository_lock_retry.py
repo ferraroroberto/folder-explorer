@@ -11,7 +11,7 @@ import sqlite3
 
 import pytest
 
-from src.email.repository import LOCK_RETRIES
+from src.email.index.repository import LOCK_RETRIES
 from tests.archive.index_support import (
     EmailRecord,
     EmailRepository,

@@ -11,9 +11,9 @@ from typing import Any
 
 from fastapi import APIRouter, Response
 
-from src import config
-from src.data_structure import databases
 from src.schema_routes import database_payload
+from src.settings import config
+from src.settings.data_structure import databases
 
 router = APIRouter()
 

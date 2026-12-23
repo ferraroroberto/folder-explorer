@@ -194,7 +194,7 @@ _BYPASS = '<script>window.__ran = 1</script><img src="x" onerror="window.__ran =
 
 
 def test_show_all_follows_the_theme_and_loads_remote_images_only_when_asked(page: Page, app_url: str, browser_name: str) -> None:
-    from src.email.sanitize import sanitize_html
+    from src.email.content.sanitize import sanitize_html
 
     errors = _errors(page)
     asked: list[str] = []

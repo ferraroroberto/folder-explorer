@@ -11,7 +11,7 @@ import time
 from dataclasses import dataclass
 from typing import Any, Optional
 
-from src import store
+from src.scan import store
 
 
 @dataclass(frozen=True)

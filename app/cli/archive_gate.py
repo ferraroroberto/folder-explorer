@@ -11,8 +11,8 @@ import json
 import sys
 from typing import Optional
 
-from src import config, features
 from src.email.batch import common as batch_common
+from src.settings import config, features
 
 EXIT_CANNOT_START = 2
 ERROR_OUTLOOK_UNAVAILABLE = "outlook_unavailable"

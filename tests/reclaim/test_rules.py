@@ -7,7 +7,7 @@ from typing import Callable, Optional
 
 import pytest
 
-from src import winfs
+from src.files import winfs
 from src.reclaim import find, rules, verify
 from tests.reclaim.invented import (
     NOW,

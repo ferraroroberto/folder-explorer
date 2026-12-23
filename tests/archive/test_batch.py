@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pytest
 
-from src.email import archive as archiver_module
+from src.email.archiver import archive as archiver_module
 from src.email.batch import common as batch_common
 from src.email.batch import verbs as batch
 from tests.archive.batch_support import (  # noqa: F401 - fixtures are used by name

@@ -23,12 +23,14 @@ from app.webapp import state
 from app.webapp.auth import is_pc_itself
 from app.webapp.feature_gate import require
 from app.webapp.state import POOL, ScanChanged, scanned_item_path
-from src import config, store, winfs
 from src.docs import reader, writer
 from src.docs.html_frame import frame
 from src.docs.locate import find_item, resolve_href
 from src.docs.render import render
-from src.roots import Root, resolve_roots
+from src.files import winfs
+from src.scan import store
+from src.settings import config
+from src.settings.roots import Root, resolve_roots
 
 logger = logging.getLogger(__name__)
 

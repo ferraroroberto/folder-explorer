@@ -6,8 +6,8 @@ from typing import Any, Callable, Optional
 
 import pytest
 
-from src import winfs
 from src.duplicates import groups, hasher, move, repository
+from src.files import winfs
 from src.reclaim import move as reclaim_move
 from src.reclaim import recycle, rules, verify
 from tests.duplicates.conftest import found, names

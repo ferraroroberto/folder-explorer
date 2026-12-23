@@ -18,8 +18,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.webapp.server import app
-from src import winfs
 from src.docs import reader
+from src.files import winfs
 from tests.conftest import write_config
 from tests.fixture_tree import BIG_MD_BYTES, DOCS_FOLDER, add_docs, build_tree
 

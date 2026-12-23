@@ -1,11 +1,13 @@
 """Path-length tests for the archiver filename fitter."""
 from __future__ import annotations
 
-from src.email.archive import (
+from src.email.archiver.archive import (
     _ELLIPSIS,
     _fit_filename_to_path,
 )
-from src.email.archive_settings import DEFAULT_MAX_PATH_LENGTH as _WINDOWS_MAX_PATH
+from src.email.archiver.archive_settings import (
+    DEFAULT_MAX_PATH_LENGTH as _WINDOWS_MAX_PATH,
+)
 
 
 def _full_len(folder: str, filename: str) -> int:

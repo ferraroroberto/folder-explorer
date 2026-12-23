@@ -16,8 +16,9 @@ from typing import Any
 
 import pytest
 
-from src import config, installer
+from src import installer
 from src.install import probes, startup
+from src.settings import config
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TEMPLATE = json.loads((REPO_ROOT / "config.example.json").read_text(encoding="utf-8"))

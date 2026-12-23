@@ -12,8 +12,9 @@ import ssl
 import sys
 from pathlib import Path
 
-from src import config, password, safe_outbound
-from src.secrets_env import TOKEN_VAR, read_env_file
+from src import password, safe_outbound
+from src.api.secrets_env import TOKEN_VAR, read_env_file
+from src.settings import config
 
 _PROBE_TIMEOUT_S = 2.0
 OK, MISSING, UNKNOWN = 0, 1, 2

@@ -12,7 +12,7 @@ import sys
 from dataclasses import dataclass
 from typing import Optional
 
-from src.config import PROJECT_ROOT
+from src.settings.config import PROJECT_ROOT
 
 logger = logging.getLogger(__name__)
 

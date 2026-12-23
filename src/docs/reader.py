@@ -1,7 +1,7 @@
 """The only reader of a document's bytes: a Markdown or HTML file, or an image, stylesheet or script beside one.
 
 Every read is checked first, in this order, against the item's fresh listing
-(its folder read through the directory handle in ``src/winfs.py``, which
+(its folder read through the directory handle in ``src/files/winfs.py``, which
 opens no file): the extension, a link (never followed), the size cap, and the
 cloud state. A file whose data is only in OneDrive is refused unless the
 caller is the one "Download and open" tap. The open itself asks Windows not
@@ -20,7 +20,7 @@ import os
 import sys
 from typing import Optional
 
-from src import winfs
+from src.files import winfs
 
 logger = logging.getLogger(__name__)
 

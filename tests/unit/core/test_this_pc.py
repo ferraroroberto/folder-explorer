@@ -8,7 +8,7 @@ import pytest
 from starlette.requests import Request
 
 from app.webapp.auth import is_pc_itself
-from src.this_pc import is_local_address
+from src.api.this_pc import is_local_address
 
 # Loopback addresses beyond 127.0.0.1 belong to this machine's loopback interface
 # but are not in the fixed loopback set, so they stand in for the PC's own tailnet address.

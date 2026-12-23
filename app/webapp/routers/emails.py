@@ -12,11 +12,11 @@ from fastapi import APIRouter, Body, HTTPException
 from fastapi.responses import JSONResponse
 
 from app.webapp.state import EMAILS
-from src import config
-from src.email import indexer
+from src.email.index import indexer
 from src.email.settings import EmailPart, email_part
-from src.roots import is_under, resolve_roots
-from src.run_state import RunState
+from src.scan.run_state import RunState
+from src.settings import config
+from src.settings.roots import is_under, resolve_roots
 
 router = APIRouter(prefix="/api/email")
 

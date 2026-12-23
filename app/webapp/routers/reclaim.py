@@ -18,10 +18,12 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from app.webapp.auth import is_pc_itself, require_this_pc
 from app.webapp.bind import CERT_DIR, cert_host
 from app.webapp.state import POOL, ScanChanged, refresh_pool, scanned_item_path
-from src import config, desktop, store
 from src.reclaim import find, move, passkey, rules
-from src.roots import Root, onedrive_folders, resolve_roots
-from src.scan_lock import ScanBusy
+from src.scan import store
+from src.scan.scan_lock import ScanBusy
+from src.settings import config
+from src.settings.roots import Root, onedrive_folders, resolve_roots
+from src.windows import desktop
 
 logger = logging.getLogger(__name__)
 

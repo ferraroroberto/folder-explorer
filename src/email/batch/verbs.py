@@ -3,8 +3,8 @@ Headless batch mode: plan / apply / mailboxes / renumber, with JSON I/O (``rever
 
 This module is what ``python -m app.cli email batch`` runs and what the tests
 exercise. It is pure orchestration over the Outlook client, the
-:class:`~src.email.suggester.SuggestionEngine`, the
-:class:`~src.email.archive.EmailArchiver` and the index — no COM — so a fake
+:class:`~src.email.archiver.suggester.SuggestionEngine`, the
+:class:`~src.email.archiver.archive.EmailArchiver` and the index — no COM — so a fake
 client drives every verb end to end in a unit test.
 
 Design decisions:
@@ -57,25 +57,28 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from src.email.archive import EmailArchiver, resolve_date_prefix_for_folder
-from src.email.archive_paths import (
+from src.email.archiver.archive import EmailArchiver, resolve_date_prefix_for_folder
+from src.email.archiver.archive_paths import (
     REFUSED_OUTSIDE_ROOTS as REFUSED_OUTSIDE_ROOTS,
 )
-from src.email.archive_paths import (
+from src.email.archiver.archive_paths import (
     REFUSED_UNRESOLVABLE as REFUSED_UNRESOLVABLE,
 )
-from src.email.archive_paths import (
+from src.email.archiver.archive_paths import (
     archive_roots as _archive_roots,
 )
-from src.email.archive_paths import (
+from src.email.archiver.archive_paths import (
     resolve_under_roots as _resolve_under_roots,
 )
-from src.email.archive_settings import (
+from src.email.archiver.archive_settings import (
     BODY_PREVIEW_LENGTH,
     DATE_PREFIX_AUTO,
     get_mailbox_archive_folder,
     get_outlook_category,
 )
+from src.email.archiver.naming import normalize_message_id
+from src.email.archiver.renumber import RenumberResult, renumber_folder
+from src.email.archiver.suggester import EmailData, SuggestionEngine
 from src.email.batch.common import (
     ERROR_BAD_DECISION,
     ERROR_NOT_IN_INBOX,
@@ -110,11 +113,8 @@ from src.email.batch.move import (
     MOVE_VIA_RELEASED_RETRY as MOVE_VIA_RELEASED_RETRY,
 )
 from src.email.batch.move import move_and_tag
-from src.email.mailboxes import Mailbox, MailboxRegistry
-from src.email.naming import normalize_message_id
-from src.email.renumber import RenumberResult, renumber_folder
-from src.email.repository import EmailRepository, open_index, record_filed_mail
-from src.email.suggester import EmailData, SuggestionEngine
+from src.email.index.mailboxes import Mailbox, MailboxRegistry
+from src.email.index.repository import EmailRepository, open_index, record_filed_mail
 from src.outlook.mapi import MailboxNotInOutlookError
 
 logger = logging.getLogger(__name__)

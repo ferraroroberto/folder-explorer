@@ -6,11 +6,11 @@ import shutil
 import sqlite3
 from pathlib import Path
 
-from src.folder_match import edits, fold, fuzzy
-from src.folder_search import search
-from src.index import Index, open_index
-from src.roots import Root
-from src.scanner import scan_to_index
+from src.scan.index import Index, open_index
+from src.scan.scanner import scan_to_index
+from src.search.folder_match import edits, fold, fuzzy
+from src.search.folder_search import search
+from src.settings.roots import Root
 
 # Invented folders: accented and plain names, a long word with near spellings, and one with a suffix.
 FOLDERS = (

@@ -7,12 +7,12 @@ import sys
 
 import pytest
 
-from src.stage_timer import StageTimer, process_age_ms
+from src.scan.stage_timer import StageTimer, process_age_ms
 
 
 def test_the_line_lists_each_stage_its_total_and_the_counts(monkeypatch: pytest.MonkeyPatch) -> None:
     clock = iter([0.0, 0.010, 0.036])
-    monkeypatch.setattr("src.stage_timer.time.perf_counter", lambda: next(clock))
+    monkeypatch.setattr("src.scan.stage_timer.time.perf_counter", lambda: next(clock))
     timer = StageTimer("archive")
     timer.add("startup", 120.0)
     assert round(timer.mark("attach")) == 10 and round(timer.mark("read_mail")) == 26

@@ -1,7 +1,7 @@
 """The Markdown editor: one writer, the version check, the overwrite backup, and a byte-exact round trip.
 
 Writes go through ``src.docs.writer``, which reads through ``src.docs.reader``
-and writes through ``src.atomic_write``. The tests use invented files in a
+and writes through ``src.files.atomic_write``. The tests use invented files in a
 temp root; the cloud-only refusal replaces the reader's listing seam, so no
 test touches a real OneDrive placeholder.
 """
@@ -17,8 +17,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.webapp.server import app
-from src import atomic_write, store, winfs
 from src.docs import reader, writer
+from src.files import atomic_write, winfs
+from src.scan import store
 from tests.fixture_tree import DOCS_FOLDER, JOURNAL_MD
 
 LOCAL = ("127.0.0.1", 50000)

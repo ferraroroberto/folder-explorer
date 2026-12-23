@@ -9,8 +9,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.webapp.server import app
-from src import config, folder_lists, scan_runner
-from src.email import indexer
+from src.email.index import indexer
+from src.scan import scan_runner
+from src.settings import config, folder_lists
 from tests.conftest import write_config
 from tests.test_email_indexer import indexed_names, mail_tree
 from tests.unit.email.test_email_stage import FakeReader

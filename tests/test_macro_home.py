@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.webapp.server import app
-from src import macro_home
+from src.windows import macro_home
 
 LOCAL = ("127.0.0.1", 50000)
 REMOTE = ("100.64.0.7", 50000)

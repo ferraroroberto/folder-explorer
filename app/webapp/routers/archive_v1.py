@@ -4,7 +4,7 @@ Each call runs the CLI's own verb (``python -m app.cli email batch <verb>``, or
 ``email index``) as a windowless child with a timeout, so the semantics are the
 CLI's and an Outlook dialog hangs the child, never this server. Only a caller
 on this PC may use it: the verbs write user files and move mail. One Outlook
-verb runs at a time. ``src.archive_api`` owns the outcomes and the envelope.
+verb runs at a time. ``src.api.archive_api`` owns the outcomes and the envelope.
 """
 
 from __future__ import annotations
@@ -25,7 +25,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.webapp.auth import is_pc_itself
 from app.webapp.feature_gate import require
 from app.webapp.routers.archive import OFF_REASON, bridge_off
-from src import archive_api, child
+from src.api import archive_api
+from src.windows import child
 
 logger = logging.getLogger(__name__)
 

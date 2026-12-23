@@ -14,8 +14,8 @@ import queue
 import threading
 from typing import TYPE_CHECKING, Callable, Optional
 
-from src import config
 from src.search_window.client import SearchClient
+from src.settings import config
 
 if TYPE_CHECKING:
     from src.search_window.model import QuickSearchModel

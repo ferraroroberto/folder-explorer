@@ -33,11 +33,11 @@ from datetime import datetime
 from itertools import islice
 from typing import Any
 
-from src.email.archive_settings import BODY_PREVIEW_LENGTH
-from src.email.mailboxes import Mailbox
-from src.email.naming import clean_subject as _clean_subject
-from src.email.naming import normalize_message_id
-from src.email.preview import clean_preview
+from src.email.archiver.archive_settings import BODY_PREVIEW_LENGTH
+from src.email.archiver.naming import clean_subject as _clean_subject
+from src.email.archiver.naming import normalize_message_id
+from src.email.content.preview import clean_preview
+from src.email.index.mailboxes import Mailbox
 from src.outlook import process, syncing
 from src.outlook.drafts import DraftSurface
 from src.outlook.mapi import (
@@ -129,7 +129,7 @@ def sent_datetime(mail_item: Any) -> datetime | None:
     """The mail's sent time as a stdlib datetime, or ``None``.
 
     Tries ``SentOn`` (when it was actually sent) before ``ReceivedTime``.
-    ``src.email.archive._get_sent_date_prefix`` formats this same value for its
+    ``src.email.archiver.archive._get_sent_date_prefix`` formats this same value for its
     ``YYYY-MM-DD -`` filename prefix, so the date a plan reports and the date
     a prefix carries cannot disagree. pywintypes datetimes are rebuilt field
     by field rather than passed through, which is what the caller sees as a

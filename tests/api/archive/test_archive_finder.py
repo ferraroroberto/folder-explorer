@@ -17,9 +17,9 @@ from app.webapp.state import (
     folder_children,
     folder_hits,
 )
-from src import config
 from src.archive_window.finder import NO_SUBFOLDERS, ROWS_SHOWN, Finder
 from src.search_window.model import FOLDERS, Status, fetch
+from src.settings import config
 from tests.test_search_window import _client, api  # noqa: F401 - the scanned drive fixture, shared
 
 REMOTE = ("100.64.0.7", 50000)

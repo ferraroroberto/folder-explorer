@@ -12,9 +12,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
-from src.email import repository
-from src.email.archive_settings import index_path
-from src.email.schema import open_writer
+from src.email.archiver.archive_settings import index_path
+from src.email.index import repository
+from src.email.index.schema import open_writer
 
 
 @dataclass

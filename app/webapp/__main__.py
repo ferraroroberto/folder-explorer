@@ -18,10 +18,10 @@ import sys
 from app.webapp.bind import resolve_bind
 from app.webapp.routers.settings import EFFECTIVE_BIND_ENV
 from app.webapp.serve import run
-from src import config
-from src.config import PROJECT_ROOT
 from src.no_window import NO_WINDOW
 from src.remote_bind import REMOTE_STATES, STATE_OFF, hint, remote_access_enabled
+from src.settings import config
+from src.settings.config import PROJECT_ROOT
 
 logger = logging.getLogger("app.webapp")
 

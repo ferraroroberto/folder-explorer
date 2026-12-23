@@ -5,12 +5,14 @@ import unicodedata
 
 import pytest
 
-from src.email.archive import (
+from src.email.archiver.archive import (
     _ELLIPSIS,
     _fit_filename_to_path,
     sanitize_filename,
 )
-from src.email.archive_settings import DEFAULT_MAX_PATH_LENGTH as _WINDOWS_MAX_PATH
+from src.email.archiver.archive_settings import (
+    DEFAULT_MAX_PATH_LENGTH as _WINDOWS_MAX_PATH,
+)
 
 _FORBIDDEN = '<>:"/\\|?*'
 

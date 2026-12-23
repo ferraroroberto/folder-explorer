@@ -30,13 +30,14 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from src import store
-from src.atomic_write import atomic_write_text
-from src.email import filed_log, indexer, subject_audit
-from src.email.archive_paths import archive_roots as _archive_roots
-from src.email.archive_paths import resolve_under_roots
+from src.email.archiver import filed_log, subject_audit
+from src.email.archiver.archive_paths import archive_roots as _archive_roots
+from src.email.archiver.archive_paths import resolve_under_roots
 from src.email.batch.common import header
-from src.email.repository import EmailRepository, open_index
+from src.email.index import indexer
+from src.email.index.repository import EmailRepository, open_index
+from src.files.atomic_write import atomic_write_text
+from src.scan import store
 
 logger = logging.getLogger(__name__)
 

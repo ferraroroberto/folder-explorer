@@ -1,6 +1,6 @@
 """The last check before a move, on a fresh listing: the scan may be old, so every condition is asked again.
 
-Directory listings only (``src.winfs``): from the drive down to the item, then
+Directory listings only (``src.files.winfs``): from the drive down to the item, then
 everything below it. Anything that cannot be listed is a refusal, never a pass.
 """
 
@@ -9,9 +9,9 @@ from __future__ import annotations
 import os
 from typing import Callable, Iterator, Optional
 
-from src import winfs
+from src.files import winfs
 from src.reclaim import rules
-from src.scanner import extension
+from src.scan.scanner import extension
 
 Lister = Callable[[str], Iterator[winfs.Entry]]
 

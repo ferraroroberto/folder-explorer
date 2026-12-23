@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from src import config
 from src.no_window import NO_WINDOW
+from src.settings import config
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 MODULE = ROOT / "app" / "webapp" / "static" / "config-defaults.js"

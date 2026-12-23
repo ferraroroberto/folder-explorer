@@ -14,7 +14,6 @@ import tkinter as tk
 from tkinter import filedialog
 from typing import Any, Callable, Optional
 
-from src import desktop
 from src.archive_window.finder import OUTSIDE, Finder, FinderSource, Found
 from src.archive_window.model import (
     DATE_CHOICES,
@@ -40,6 +39,7 @@ from src.archive_window.theme import (
 )
 from src.archive_window.work_area import Rect
 from src.archive_window.work_area import work_area as monitor_work_area
+from src.windows import desktop
 
 logger = logging.getLogger(__name__)
 

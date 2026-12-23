@@ -1,6 +1,6 @@
 # Service API (v1)
 
-folder-explorer is the fleet's one folder and email search and its one archive. Another app on this PC calls it over HTTP instead of keeping its own index or spawning its CLI. Search comes first, then the flagged-mail and filed-mail lists and the front File Explorer folder; the archive verbs follow, under [Archive](#archive). The contract below is version 1: a field is only ever added to it, never renamed or removed, while `schema_version` stays 1. `src/search_api.py` owns the states and hit shapes; `tests/api/search/test_search_api_v1.py` pins them, flagged and filed mail included.
+folder-explorer is the fleet's one folder and email search and its one archive. Another app on this PC calls it over HTTP instead of keeping its own index or spawning its CLI. Search comes first, then the flagged-mail and filed-mail lists and the front File Explorer folder; the archive verbs follow, under [Archive](#archive). The contract below is version 1: a field is only ever added to it, never renamed or removed, while `schema_version` stays 1. `src/api/search_api.py` owns the states and hit shapes; `tests/api/search/test_search_api_v1.py` pins them, flagged and filed mail included.
 
 ## Calling it
 
@@ -150,7 +150,7 @@ An index with no `flag_status` column (one built before flags were read) answers
 
 ## `GET /api/v1/mail/filed`
 
-The mails filed between two days, for an app that reports on a period. A filing is a `.msg` this app saved: from the Archive sheet, window or macro, or by `apply`. A mail copied into an email folder by hand is not one. It answers in the [search envelope](#the-search-envelope) with only two states, `ok` and `error`: it reads this app's own filing log (`src/email/filed_log.py`, in `state.sqlite3`), never the email index, so an index owned by another app or being rebuilt changes nothing. Sign-in is the flagged list's: none on this PC, the token elsewhere.
+The mails filed between two days, for an app that reports on a period. A filing is a `.msg` this app saved: from the Archive sheet, window or macro, or by `apply`. A mail copied into an email folder by hand is not one. It answers in the [search envelope](#the-search-envelope) with only two states, `ok` and `error`: it reads this app's own filing log (`src/email/archiver/filed_log.py`, in `state.sqlite3`), never the email index, so an index owned by another app or being rebuilt changes nothing. Sign-in is the flagged list's: none on this PC, the token elsewhere.
 
 | Parameter | Default | |
 | --- | --- | --- |
@@ -186,7 +186,7 @@ A listed mail follows what this app does to its file: `revert` removes it, and `
 
 ## `GET /api/v1/explorer/folder`
 
-The folder shown in the foremost File Explorer window (its shown tab, never a hidden one), for an app that wants "the folder I have open" (a task's Folder field). It answers a caller on this PC only, reads no file and writes nothing; the one read of the windows lives in `src/explorer_window.py`, which the Archive sheet's own route also uses, and `tests/webapp/test_explorer_api_v1.py` pins the answers with the read faked. Unlike the sheet's route it does not keep to the email folders: any folder answers. It is not the search envelope: there is no `reason` on success, and every failure is `state: "error"` with its own `code`.
+The folder shown in the foremost File Explorer window (its shown tab, never a hidden one), for an app that wants "the folder I have open" (a task's Folder field). It answers a caller on this PC only, reads no file and writes nothing; the one read of the windows lives in `src/windows/explorer_window.py`, which the Archive sheet's own route also uses, and `tests/webapp/test_explorer_api_v1.py` pins the answers with the read faked. Unlike the sheet's route it does not keep to the email folders: any folder answers. It is not the search envelope: there is no `reason` on success, and every failure is `state: "error"` with its own `code`.
 
 ```json
 {"schema_version": 1, "state": "ok", "folder_path": "D:\\Clients\\Alpha"}
@@ -203,7 +203,7 @@ An error carries `reason` in plain text for a person.
 
 ## Archive
 
-`src/archive_api.py` owns the outcomes and the envelope; `tests/archive/api/test_archive_api_v1.py` pins them.
+`src/api/archive_api.py` owns the outcomes and the envelope; `tests/archive/api/test_archive_api_v1.py` pins them.
 
 Each route runs the CLI's own verb (`python -m app.cli email batch <verb>`, or `email index`) as a windowless child with a timeout, so the semantics are the CLI's (`app/cli/email_batch.py`) and an Outlook dialog hangs that child, never the server. One Outlook verb runs at a time; a second call while one runs answers `busy`. The routes answer a caller on this PC only (anything else is `not_this_pc`, 403), and an instance started with `FOLDER_EXPLORER_OUTLOOK=off` refuses them (`outlook_off`, 503). Bodies are JSON; an unknown field or a value out of range answers 422 (FastAPI's validation body, no envelope) before any child runs.
 
@@ -260,7 +260,7 @@ Re-indexes one folder inside the email folders (`email index --root`), so the em
 
 ## Inbox
 
-`src/inbox_api.py` owns the states and the ids; `tests/archive/api/test_inbox_api_v1.py` pins them. For an app that works the owner's Outlook Inbox (a mail the owner sent himself from the phone, a screenshot) instead of rebuilding Outlook access. Each route runs the CLI's own verb (`email batch inbox-list`, `inbox-read`, `dismiss` or `apply`) as a windowless child through the one-Outlook-call lock the archive routes share, so a second call while one runs answers `busy`.
+`src/api/inbox_api.py` owns the states and the ids; `tests/archive/api/test_inbox_api_v1.py` pins them. For an app that works the owner's Outlook Inbox (a mail the owner sent himself from the phone, a screenshot) instead of rebuilding Outlook access. Each route runs the CLI's own verb (`email batch inbox-list`, `inbox-read`, `dismiss` or `apply`) as a windowless child through the one-Outlook-call lock the archive routes share, so a second call while one runs answers `busy`.
 
 The three reads change nothing in Outlook: no mail is marked read, moved or tagged, and an attachment is written only to a scratch file that is removed when the call ends. No mail text, subject or attachment name is logged. They sign in like the search routes (none on this PC, the token elsewhere). An instance started with `FOLDER_EXPLORER_OUTLOOK=off` answers `not-configured` and runs nothing.
 

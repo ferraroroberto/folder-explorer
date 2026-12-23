@@ -26,8 +26,8 @@ import logging
 from datetime import datetime
 from typing import Any
 
+from src.email.archiver.naming import normalize_message_id
 from src.email.batch.common import ERROR_NOT_IN_INBOX, header
-from src.email.naming import normalize_message_id
 from src.outlook import attachments
 from src.outlook.mapi import safe_com
 

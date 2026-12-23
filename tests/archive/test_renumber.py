@@ -17,9 +17,9 @@ from pathlib import Path
 
 import pytest
 
-from src.email import renumber as renumber_module
-from src.email.archive_paths import REFUSED_OUTSIDE_ROOTS
-from src.email.renumber import MsgFacts, renumber_folder
+from src.email.archiver import renumber as renumber_module
+from src.email.archiver.archive_paths import REFUSED_OUTSIDE_ROOTS
+from src.email.archiver.renumber import MsgFacts, renumber_folder
 from tests.archive.index_support import EmailRecord, EmailRepository, init_db
 
 # -------------------------------------------------------------- fixtures ----

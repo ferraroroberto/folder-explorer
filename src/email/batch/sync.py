@@ -31,7 +31,7 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from src.email.batch.common import error_document, header
-from src.email.mailboxes import Mailbox
+from src.email.index.mailboxes import Mailbox
 from src.outlook.mapi import (
     SYNC_ENDED,
     SYNC_UNOBSERVABLE,

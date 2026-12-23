@@ -16,8 +16,9 @@ from typing import Any, Optional
 from fastapi import APIRouter, Body, HTTPException
 
 from app.webapp.state import POOL, place_in
-from src import config, store
-from src.roots import Root, resolve_roots
+from src.scan import store
+from src.settings import config
+from src.settings.roots import Root, resolve_roots
 
 logger = logging.getLogger(__name__)
 

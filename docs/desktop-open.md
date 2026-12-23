@@ -8,7 +8,7 @@ File Explorer process, and how to read its timing breadcrumb in
 
 A folder opens through the shell's explore action, which the Explorer
 process already running answers without starting a new `explorer.exe`; the
-app then brings that window to the front (`src/window_front.py`), restoring
+app then brings that window to the front (`src/windows/window_front.py`), restoring
 it when minimised, even though the browser still has the focus.
 
 Settings' **Reuse an open Explorer window** (`desktop.reuse_explorer_window`
@@ -34,6 +34,6 @@ between "asked" and "shown" is Windows and Explorer, not the app. A
 `kept it behind` or `no File Explorer window showed the folder` warning
 names which step failed.
 
-`src/desktop.py` is the one module allowed to launch these actions (see
+`src/windows/desktop.py` is the one module allowed to launch these actions (see
 `CLAUDE.md`'s scan hard rules); its tests fake the launch seam and never
 start a real Explorer process.

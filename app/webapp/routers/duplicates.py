@@ -19,11 +19,12 @@ from fastapi.responses import JSONResponse
 
 from app.webapp.routers import reclaim
 from app.webapp.state import POOL, ScanChanged, refresh_pool, scanned_item_path
-from src import config, store
 from src.duplicates import groups, move, stage
 from src.reclaim import passkey
-from src.roots import Root, onedrive_folders, resolve_roots
-from src.scan_lock import ScanBusy
+from src.scan import store
+from src.scan.scan_lock import ScanBusy
+from src.settings import config
+from src.settings.roots import Root, onedrive_folders, resolve_roots
 
 logger = logging.getLogger(__name__)
 

@@ -11,8 +11,20 @@ from pathlib import Path
 
 import pytest
 
-from src.email.query import compile_query, date_bounds, newer_than, size_bytes, tokenize
-from src.email.search import MARK_END, MARK_START, EmailIndex, open_ro, split_address
+from src.email.search.query import (
+    compile_query,
+    date_bounds,
+    newer_than,
+    size_bytes,
+    tokenize,
+)
+from src.email.search.search import (
+    MARK_END,
+    MARK_START,
+    EmailIndex,
+    open_ro,
+    split_address,
+)
 from src.no_window import NO_WINDOW
 from tests.email_fixture import build_email_index
 

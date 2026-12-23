@@ -1,7 +1,7 @@
 """The "Open with" launcher: a file named by its scanned folder, never a path; a file newer than the scan; the recent list.
 
 The launcher's request goes to the app through a TestClient, and its window
-opens through a recorder in place of ``src.desktop.open_app_window``, so
+opens through a recorder in place of ``src.windows.desktop.open_app_window``, so
 nothing starts on this PC.
 """
 
@@ -18,8 +18,8 @@ from fastapi.testclient import TestClient
 
 from app import launcher
 from app.webapp.server import app
-from src import desktop
 from src.docs.launch import Place
+from src.windows import desktop
 from tests.fixture_tree import DOCS_FOLDER
 
 LOCAL = ("127.0.0.1", 50000)

@@ -9,8 +9,8 @@ from __future__ import annotations
 import argparse
 from typing import Any
 
+from src.email.archiver.naming import normalize_message_id
 from src.email.batch import inbox_read
-from src.email.naming import normalize_message_id
 
 VERBS = (inbox_read.VERB_LIST, inbox_read.VERB_READ)
 

@@ -44,16 +44,17 @@ from app.webapp.routers import (
 )
 from app.webapp.security_headers import SecurityHeadersMiddleware
 from app.webapp.state import EMAILS, POOL, REQUEST_STATS, refresh_pool
-from src import config, scan_runner, store
+from src.api.secrets_env import PASSWORD_VAR, get_secret
 from src.compression import StreamSafeGZipMiddleware
-from src.email import filed_log
+from src.email.archiver import filed_log
 from src.js_bundle import BUNDLE_DIR, JsBundleHost
 from src.remote_bind import STATE_NO_PASSWORD
 from src.request_timing import RequestTimingMiddleware
-from src.roots import resolve_roots
-from src.secrets_env import PASSWORD_VAR, get_secret
+from src.scan import scan_runner, store
 from src.security_routes import security_router
 from src.self_restart import TRAY_RESTART, RestartTarget, restart_router
+from src.settings import config
+from src.settings.roots import resolve_roots
 from src.shell_etag import shell_response
 from src.usage_log import usage_router
 

@@ -403,7 +403,7 @@ def test_the_explorer_folder_leads_the_list_with_its_whole_path_and_waits_for_ar
 
 @pytest.mark.parametrize("code", ["explorer_unavailable", "no_explorer_folder", "outside_email_folders"])
 def test_each_explorer_failure_is_said_in_its_own_words_and_picks_nothing(root: Path, tk_root: tk.Tk, code: str) -> None:
-    from src.email.archive_sheet import MESSAGES
+    from src.email.archiver.archive_sheet import MESSAGES
 
     view = _explorer_window(root, tk_root, {"ok": False, "error": {"code": code, "message": MESSAGES[code]}})
     view._use_explorer()

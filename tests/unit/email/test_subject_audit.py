@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 
-from src.email.manifest import Manifest, MsgFile
+from src.email.archiver.subject_audit import audit, cut_name, describe
+from src.email.index.manifest import Manifest, MsgFile
 from src.email.reader import ReadError
-from src.email.subject_audit import audit, cut_name, describe
 
 MB = 1024 * 1024
 

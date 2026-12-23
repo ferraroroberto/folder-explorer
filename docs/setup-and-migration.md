@@ -6,7 +6,7 @@ This page is the reference for what those files and settings are. The first inst
 
 Every path below is written with a placeholder: `<repo>` is the folder you cloned into, `<runtime-data>` is the runtime-data folder (see [Where the state lives](#where-the-state-lives)), `<user>` is the Windows account.
 
-The copy list was derived from the code, not from memory: every path the app reads or writes comes from `src/config.py` (`config.json`), `src/secrets_env.py` and `scripts/gen_token.py` (`.env`), `src/password.py` (the password hash), `app/webapp/bind.py` (the certificate), `src/store.py`, `src/email/schema.py`, `src/email/indexer.py`, `src/scan_lock.py`, `src/docs/writer.py` and `src/usage_log.py` (the runtime-data folder), `src/email/mailboxes.py` (the mailbox registry), `src/macro_home.py` and `src/file_assoc.py` (per-user Windows settings). To check it again after a change, search the code for `data_dir()`, `PROJECT_ROOT /` and `os.environ`.
+The copy list was derived from the code, not from memory: every path the app reads or writes comes from `src/settings/config.py` (`config.json`), `src/api/secrets_env.py` and `scripts/gen_token.py` (`.env`), `src/password.py` (the password hash), `app/webapp/bind.py` (the certificate), `src/scan/store.py`, `src/email/index/schema.py`, `src/email/index/indexer.py`, `src/scan/scan_lock.py`, `src/docs/writer.py` and `src/usage_log.py` (the runtime-data folder), `src/email/index/mailboxes.py` (the mailbox registry), `src/windows/macro_home.py` and `src/windows/file_assoc.py` (per-user Windows settings). To check it again after a change, search the code for `data_dir()`, `PROJECT_ROOT /` and `os.environ`.
 
 ## Where the state lives
 

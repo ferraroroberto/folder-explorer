@@ -10,9 +10,9 @@ from pathlib import Path
 import pytest
 
 from src.docs import reader
-from src.index import Index, open_index
-from src.roots import resolve_roots
-from src.scanner import scan_to_index
+from src.scan.index import Index, open_index
+from src.scan.scanner import scan_to_index
+from src.settings.roots import resolve_roots
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="junctions are a Windows feature")
 

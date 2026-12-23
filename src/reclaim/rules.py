@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass
 from typing import Collection, Optional
 
-from src import winfs
+from src.files import winfs
 from src.runtime_data import WINDOWS_DEFAULT_ROOT, fleet_data_root, runtime_data_dir
 
 # What a rule's matches allow: all at once or one at a time, one at a time only, or nothing.

@@ -39,10 +39,11 @@ from app.tray.watchdog import (  # noqa: E402
 )
 from app.webapp.bind import resolve_bind  # noqa: E402
 from app.webapp.manager import WebappManager  # noqa: E402
-from src import config, scan_runner, store  # noqa: E402
-from src.config import PROJECT_ROOT  # noqa: E402
-from src.scan_lock import ScanBusy  # noqa: E402
+from src.scan import scan_runner, store  # noqa: E402
+from src.scan.scan_lock import ScanBusy  # noqa: E402
 from src.search_window import QuickSearch  # noqa: E402
+from src.settings import config  # noqa: E402
+from src.settings.config import PROJECT_ROOT  # noqa: E402
 
 logger = logging.getLogger(__name__)
 

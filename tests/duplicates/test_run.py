@@ -7,11 +7,12 @@ from typing import Any, Callable
 import pytest
 
 from app.cli.__main__ import main as cli
-from src import store, winfs
 from src.duplicates import candidates, groups, repository, stage
-from src.index import Index, open_index
+from src.files import winfs
 from src.reclaim import rules
-from src.scan_lock import ScanBusy
+from src.scan import store
+from src.scan.index import Index, open_index
+from src.scan.scan_lock import ScanBusy
 from tests.duplicates.conftest import found, names
 from tests.duplicates.invented import (
     A_MIDDLE,

@@ -17,7 +17,7 @@ time against 51% for the sum, so this app keeps it, and
 
 from __future__ import annotations
 
-from src.email.suggester import EmailData, SuggestionEngine
+from src.email.archiver.suggester import EmailData, SuggestionEngine
 from tests.archive.batch_support import _seed_index, archive_root, cfg  # noqa: F401 - fixtures are used by name
 
 
@@ -171,7 +171,7 @@ def test_the_same_subject_with_another_message_id_is_not_the_same_email(cfg, arc
 
 def _date_by_order(cfg: dict) -> None:
     """Date each seeded mail by its seed order, so later seeds are the folder's newest subjects."""
-    from src.email.repository import open_index
+    from src.email.index.repository import open_index
 
     conn = open_index(cfg)
     conn.execute("UPDATE emails SET date_sent = printf('2026-01-01T00:%02d:00', id)")
@@ -181,7 +181,7 @@ def _date_by_order(cfg: dict) -> None:
 
 def _fts_without(monkeypatch, leaf: str) -> None:
     """Make the FTS pool drop one folder, as truncation does when stronger matches crowd it out."""
-    from src.email.repository import EmailRepository
+    from src.email.index.repository import EmailRepository
 
     real = EmailRepository.suggest_folders
 

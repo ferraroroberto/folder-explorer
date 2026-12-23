@@ -13,9 +13,9 @@ from typing import Any
 import pytest
 
 from app.cli import email_batch
-from src.email import subject_audit
+from src.email.archiver import subject_audit
 from src.email.batch import fix_cut_names as verb
-from src.email.manifest import Manifest, MsgFile
+from src.email.index.manifest import Manifest, MsgFile
 from src.email.reader import ReadError
 from tests.archive.batch_support import archive_root, cfg  # noqa: F401 - fixtures are used by name
 from tests.archive.index_support import EmailRecord, EmailRepository, open_index

@@ -70,7 +70,7 @@ reason = "Not a list row or action rail: .saved-row holds the height of its 28px
 # run row and its lock (docs/run-state.md). tests/test_run_state.py carries the transition proof.
 [[state_machines]]
 name   = "run-state"
-module = "src/run_state.py"
+module = "src/scan/run_state.py"
 type   = "RunState"
 derive = "derive_run_state"
 
@@ -278,22 +278,22 @@ history_phrases = true
 
 # [conventions_ratchet] -- fleet conventions as stdlib `ast` rules: every spawn
 # passes creationflags, app/ and src/ log instead of printing, no hardcoded drive
-# path, secrets are compared only in src/secret_compare.py, git runs only through
+# path, secrets are compared only in src/api/secret_compare.py, git runs only through
 # the vendored build identity, the only password fields are the vendored sign-in and security-settings sheets, and the password route is held to the vendored login lock-out.
 [conventions_ratchet]
 enabled        = true
 baseline       = ".ratchets/conventions.json"
 rules          = ["no-window", "logging-not-print", "no-drive-path", "secret-compare", "git-wrapper", "password-input-vendored", "nav-standalone-head", "login-lockout", "state-literal", "state-set-repeat", "state-write", "subprocess-timeout", "browser-per-iteration", "host-identity", "path-sep", "launcher-tmp-ignored"]
-secret_helpers = ["src/secret_compare.py"]
+secret_helpers = ["src/api/secret_compare.py"]
 git_wrappers   = ["src/build_info.py"]
 
 # The scan history (store.py) opens its own file with its own pragmas; every other
-# SQLite file (the email index, the scan indexes) opens through src/runtime_files.py,
+# SQLite file (the email index, the scan indexes) opens through src/files/runtime_files.py,
 # which refuses a path under a code folder, and its stores set their pragmas after.
 [[conventions_ratchet.must_use]]
 call   = "sqlite3.connect"
-helper = ["src/runtime_files.py", "src/store.py"]
-why    = "src/runtime_files.py refuses a path under a code folder; store.py sets the history's pragmas"
+helper = ["src/files/runtime_files.py", "src/scan/store.py"]
+why    = "src/files/runtime_files.py refuses a path under a code folder; store.py sets the history's pragmas"
 
 # A bare requests call skips the pooled, keep-alive session; the app's only outbound
 # calls are the tray's loopback probes, which go through src/pooled_http.py.
@@ -306,8 +306,8 @@ paths  = ["app/", "src/"]
 # A raw replace skips the unique temp name and the cleanup on a failed write.
 [[conventions_ratchet.must_use]]
 call   = "os.replace"
-helper = ["src/atomic_write.py"]
-why    = "src/atomic_write.py is the one atomic file writer (unique temp, cleanup on failure)"
+helper = ["src/files/atomic_write.py"]
+why    = "src/files/atomic_write.py is the one atomic file writer (unique temp, cleanup on failure)"
 
 # [runtime_write_ratchet] -- a write target resolving under a code folder (runtime
 # output goes to the runtime-data folder); --snapshot/--probe bracket the tests.
@@ -392,7 +392,7 @@ interval_s = 0.25
 why        = "bounded wait on the Send/Receive one archive verb started; ends when Outlook reports an end or at the verb's timeout"
 
 [[request_budget.loops]]
-path       = "src/email/indexer.py"
+path       = "src/email/index/indexer.py"
 function   = "take_lock"
 interval_s = 0.5
 why        = "bounded wait for another email run's lock, inside a run someone started; raises EmailBusy at the caller's deadline"
@@ -404,7 +404,7 @@ interval_s = 1
 why        = "bounded wait for an Outlook this verb just started to publish its COM object; ends at the timeout and ends the process it started"
 
 [[request_budget.loops]]
-path       = "src/window_front.py"
+path       = "src/windows/window_front.py"
 function   = "follow"
 interval_s = 0.015
 why        = "bounded wait, after a tap on Open on this PC, for the File Explorer window to appear so it can be brought forward; ends within 5 s"

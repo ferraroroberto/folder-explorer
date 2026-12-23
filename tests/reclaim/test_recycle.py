@@ -10,8 +10,8 @@ from typing import Optional
 
 import pytest
 
-from src import desktop
 from src.reclaim import recycle, verify
+from src.windows import desktop
 
 ROOT = Path(__file__).resolve().parents[2]
 

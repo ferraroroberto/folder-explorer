@@ -10,9 +10,10 @@ from fastapi.testclient import TestClient
 
 from app.webapp.server import app
 from app.webapp.state import EMAILS
-from src import runtime_files, scan_runner, store
-from src.email import indexer
-from src.email.schema import open_writer, own_index_path
+from src.email.index import indexer
+from src.email.index.schema import open_writer, own_index_path
+from src.files import runtime_files
+from src.scan import scan_runner, store
 from tests.conftest import write_config
 from tests.fixture_tree import build_tree
 

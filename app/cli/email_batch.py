@@ -88,20 +88,18 @@ from datetime import datetime
 from typing import Any
 
 from app.cli import cut_names, inbox_verbs
-from src import config, store
-from src.com_apartment import ComUnavailableError, com_apartment
+from src.email.archiver.naming import normalize_message_id
 from src.email.batch import common as batch_common
 from src.email.batch import dismiss, draft, find, send, sync
 from src.email.batch import revert as revert_verb
 from src.email.batch import verbs as batch
-from src.email.mailboxes import (
+from src.email.index.mailboxes import (
     Mailbox,
     MailboxRegistry,
     MailboxRegistryError,
     MailboxUnknownError,
     load_mailbox_registry,
 )
-from src.email.naming import normalize_message_id
 from src.outlook import process
 from src.outlook.client import OutlookClient
 from src.outlook.drafts import DraftAccountError, DraftUpdateError, ReplySourceError
@@ -111,6 +109,9 @@ from src.outlook.mapi import (
     OutlookUnavailableError,
 )
 from src.outlook.process import DEFAULT_START_TIMEOUT_SECONDS
+from src.scan import store
+from src.settings import config
+from src.windows.com_apartment import ComUnavailableError, com_apartment
 
 logger = logging.getLogger(__name__)
 

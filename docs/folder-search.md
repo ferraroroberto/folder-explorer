@@ -10,7 +10,7 @@ A query is split on spaces or `;` into words. A word matches a folder when
 a word of its full path (case and accents folded) starts with it, so
 `alpha budget` finds `...\Alpha\2025\Budget` and `budget` finds `Budgets`;
 a word in the root's own path matches every folder in that root. Results
-come in four tiers (`src/search_tiers.py`, which the email search shares)
+come in four tiers (`src/search/search_tiers.py`, which the email search shares)
 that never interleave:
 
 | Tier | Holds | Within the tier |
@@ -47,14 +47,14 @@ has a cap, so a slow PC and a huge index stay interactive:
 
 | Cap | Where | What it bounds |
 | --- | --- | --- |
-| `MAX_PREFIX_WORDS` 2,000 | `src/index.py` | words read for one query word's word start |
-| `MAX_NAMED` 20,000 | `src/index.py` | folders one word may name before it is checked against paths |
-| `JOINED_PREFIX_WORDS` 20,000, `JOINED_CANDIDATES` 100,000 | `src/folder_search.py` | words and candidate names read for one part of a punctuated word (one key lookup a name, about 100 ms for 77,000) |
-| `MAX_NEAR` 40, `MAX_TWO_EDIT` 40 | `src/index.py`, `src/search_tiers.py` | near words per query word |
-| `MAX_VOCABULARY` 1,000,000 | `src/index.py` | words held in memory for the two-edit and closest lookups, read once per open index |
-| `CHECK_READS` 50,000 | `src/folder_search.py` | paths read to check a word that can't be looked up by name |
-| `CANDIDATES` 5,000 | `src/folder_search.py` | folders ranked per root |
-| `CLOSEST_IDS` 20, `CLOSEST_LIMIT` 20 | `src/folder_search.py`, `src/search_tiers.py` | folders per closest word, and closest results |
+| `MAX_PREFIX_WORDS` 2,000 | `src/scan/index.py` | words read for one query word's word start |
+| `MAX_NAMED` 20,000 | `src/scan/index.py` | folders one word may name before it is checked against paths |
+| `JOINED_PREFIX_WORDS` 20,000, `JOINED_CANDIDATES` 100,000 | `src/search/folder_search.py` | words and candidate names read for one part of a punctuated word (one key lookup a name, about 100 ms for 77,000) |
+| `MAX_NEAR` 40, `MAX_TWO_EDIT` 40 | `src/scan/index.py`, `src/search/search_tiers.py` | near words per query word |
+| `MAX_VOCABULARY` 1,000,000 | `src/scan/index.py` | words held in memory for the two-edit and closest lookups, read once per open index |
+| `CHECK_READS` 50,000 | `src/search/folder_search.py` | paths read to check a word that can't be looked up by name |
+| `CANDIDATES` 5,000 | `src/search/folder_search.py` | folders ranked per root |
+| `CLOSEST_IDS` 20, `CLOSEST_LIMIT` 20 | `src/search/folder_search.py`, `src/search/search_tiers.py` | folders per closest word, and closest results |
 
 `tests/unit/search/test_search_tiers.py` holds every tier under 100 ms of CPU time
 on a synthetic index of about 110,000 folders (CPU time, so a busy PC does not

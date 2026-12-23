@@ -17,9 +17,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
-from src import features
-from src.email.schema import own_index_path
-from src.roots import Root, under_any
+from src.email.index.schema import own_index_path
+from src.settings import features
+from src.settings.roots import Root, under_any
 
 MB = 1024 * 1024
 

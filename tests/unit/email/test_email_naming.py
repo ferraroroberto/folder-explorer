@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.email.naming import clean_subject
+from src.email.archiver.naming import clean_subject
 
 
 @pytest.mark.parametrize(

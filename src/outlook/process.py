@@ -14,8 +14,8 @@ import logging
 import time
 from typing import Any
 
-from src.desktop import outlook_exe
 from src.outlook.mapi import OutlookUnavailableError
+from src.windows.desktop import outlook_exe
 
 logger = logging.getLogger(__name__)
 

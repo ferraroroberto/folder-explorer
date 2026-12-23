@@ -15,9 +15,9 @@ from pathlib import Path
 from typing import Any, Optional
 
 from src import password
+from src.api.secrets_env import PASSWORD_VAR, TOKEN_VAR, get_secret
 from src.remote_bind import CERT_DIR, STATE_TAILNET, Bind, remote_access_enabled
 from src.remote_bind import resolve_bind as resolve_fleet_bind
-from src.secrets_env import PASSWORD_VAR, TOKEN_VAR, get_secret
 
 
 def password_set() -> bool:

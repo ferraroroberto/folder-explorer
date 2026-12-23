@@ -18,7 +18,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from src.email.mailboxes import Mailbox
+from src.email.index.mailboxes import Mailbox
 from src.outlook.mapi import MailboxNotInOutlookError, safe_com
 
 logger = logging.getLogger(__name__)

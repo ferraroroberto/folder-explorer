@@ -11,11 +11,11 @@ from typing import Any
 
 import pytest
 
-from src import roots as roots_module
-from src.folder_search import search
-from src.index import Index, open_index
-from src.roots import Root, parts_within
-from src.scanner import scan_to_index
+from src.scan.index import Index, open_index
+from src.scan.scanner import scan_to_index
+from src.search.folder_search import search
+from src.settings import roots as roots_module
+from src.settings.roots import Root, parts_within
 
 Entry = tuple[Root, Index]
 
@@ -55,7 +55,7 @@ def test_a_root_reached_through_a_junction_is_listed_once_and_logged(tmp_path: P
     above = junction(tmp_path / "link", drive / "Teams")
     try:
         outer = entry(tmp_path, "drive", drive)
-        with caplog.at_level(logging.INFO, logger="src.folder_search"):
+        with caplog.at_level(logging.INFO, logger="src.search.folder_search"):
             assert budgets([outer, entry(tmp_path, "linked", above / "Library")]) == ["drive"]
         assert [r.getMessage() for r in caplog.records] == [
             "ℹ️ folder search: roots reaching the same folders, listed once: linked left out in favour of drive"]

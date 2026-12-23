@@ -11,10 +11,10 @@ import io
 from contextlib import contextmanager
 from typing import Iterator, Optional
 
-from src import winfs
 from src.duplicates import hasher
+from src.files import winfs
 from src.reclaim import verify
-from src.roots import Root
+from src.settings.roots import Root
 from tests.reclaim.invented import MB, ROOT, Drive, full
 
 DRIVE = Root("q", "Q", ROOT, "local")

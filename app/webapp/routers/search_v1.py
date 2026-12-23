@@ -1,6 +1,6 @@
 """The versioned read API for other apps: ``/api/v1/search/{status,folders,emails}`` and ``/api/v1/mail/{flagged,filed}``, shapes in ``docs/service-api.md``.
 
-Thin over the same searches the Search tab runs; ``src.search_api`` owns the
+Thin over the same searches the Search tab runs; ``src.api.search_api`` owns the
 states and the hit shapes. A caller on this PC needs no sign-in (the
 loopback exemption in ``app.webapp.auth``); any other device needs the token.
 """
@@ -17,13 +17,17 @@ from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import JSONResponse
 
 from app.webapp.state import EMAILS, POOL
-from src import config, folder_search, scan_runner, search_api, store
-from src.email import filed_log, indexer
-from src.email.search import SORTS
+from src.api import search_api
+from src.api.search_api import DEFAULT_LIMIT, MAX_LIMIT, OK, doc
+from src.email.archiver import filed_log
+from src.email.index import indexer
+from src.email.search.search import SORTS
 from src.email.settings import EmailPart, email_part
-from src.roots import Root, resolve_roots
-from src.run_state import Derived
-from src.search_api import DEFAULT_LIMIT, MAX_LIMIT, OK, doc
+from src.scan import scan_runner, store
+from src.scan.run_state import Derived
+from src.search import folder_search
+from src.settings import config
+from src.settings.roots import Root, resolve_roots
 
 logger = logging.getLogger(__name__)
 

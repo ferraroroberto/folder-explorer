@@ -17,8 +17,8 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from src import winfs
 from src.docs import dropmatch, reader
+from src.files import winfs
 from tests.docs.test_dropped import STAMP, _scan, client, tree  # noqa: F401 - the invented, scanned notes tree and its client
 from tests.fixture_tree import DOCS_FOLDER
 

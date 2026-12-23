@@ -3,7 +3,7 @@
 Each call runs the CLI's own verb (``email batch inbox-list``, ``inbox-read``, ``dismiss`` or ``apply``) as a
 windowless child through ``archive_v1.run_verb``, so one Outlook call runs at a time and a dialog hangs the child,
 never this server. The reads change nothing in Outlook and log no mail text; archiving writes, so it answers a
-caller on this PC only. ``src.inbox_api`` owns the states and the ids.
+caller on this PC only. ``src.api.inbox_api`` owns the states and the ids.
 """
 
 from __future__ import annotations
@@ -23,9 +23,9 @@ from pydantic import BaseModel, ConfigDict, model_validator
 from app.webapp.feature_gate import require
 from app.webapp.routers import archive_v1
 from app.webapp.routers.archive import OFF_REASON, bridge_off
-from src import archive_api, inbox_api
+from src.api import archive_api, inbox_api
+from src.api.inbox_api import doc
 from src.email.batch import inbox_read
-from src.inbox_api import doc
 
 logger = logging.getLogger(__name__)
 

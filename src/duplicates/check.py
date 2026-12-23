@@ -1,6 +1,6 @@
 """The fresh listing a file passes before its bytes are read, and again before it is moved.
 
-Directory listings only (``src.winfs``), from the drive down to the file. The
+Directory listings only (``src.files.winfs``), from the drive down to the file. The
 scan may be old, so every exclusion is asked again of what is there now; a
 folder that cannot be listed is a refusal, never a pass.
 """
@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from typing import Optional
 
-from src import winfs
 from src.duplicates.candidates import excluded_by_name
+from src.files import winfs
 from src.reclaim import rules, verify
 
 HIDDEN = "it is hidden or a system item, or inside one"

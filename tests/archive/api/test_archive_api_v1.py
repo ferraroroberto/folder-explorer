@@ -20,8 +20,9 @@ from fastapi.testclient import TestClient
 from app.cli import email_batch
 from app.webapp.routers import archive_v1
 from app.webapp.server import app
-from src import archive_api, child
+from src.api import archive_api
 from src.outlook import process
+from src.windows import child
 from tests.archive.batch_support import (  # noqa: F401 - fixtures are used by name
     _mail,
     _no_retry_pauses,

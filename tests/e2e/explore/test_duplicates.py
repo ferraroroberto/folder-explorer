@@ -16,7 +16,7 @@ from playwright.sync_api import Page, Route, expect
 from src.duplicates import groups
 from src.duplicates.candidates import Candidate
 from src.reclaim import rules
-from src.roots import Root
+from src.settings.roots import Root
 from tests.e2e._layout_lint import assert_layout_clean
 from tests.e2e._surface import surface
 from tests.e2e.conftest import FOOT_UNDER_SCROLLED_ROWS

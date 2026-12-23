@@ -13,8 +13,8 @@ from typing import Any, Optional
 
 from src.duplicates import candidates, repository
 from src.duplicates.candidates import Candidate
-from src.index import Index
-from src.roots import Root
+from src.scan.index import Index
+from src.settings.roots import Root
 
 # Groups listed, the largest reclaim first; the totals still count every group.
 MAX_GROUPS = 100

@@ -20,11 +20,12 @@ import requests
 from app.tray.single_instance import cross_process_lock
 from app.webapp.bind import resolve_bind
 from scripts import standalone_restart
-from src import config, store
-from src.child import child_env
-from src.config import PROJECT_ROOT
 from src.no_window import NO_WINDOW
 from src.pooled_http import build_session, pooled_request
+from src.scan import store
+from src.settings import config
+from src.settings.config import PROJECT_ROOT
+from src.windows.child import child_env
 
 logger = logging.getLogger(__name__)
 

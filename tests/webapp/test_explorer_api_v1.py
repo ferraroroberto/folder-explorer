@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 
 from app.webapp.routers import explorer_v1
 from app.webapp.server import app
-from src.explorer_window import ExplorerUnavailableError
+from src.windows.explorer_window import ExplorerUnavailableError
 from tests.conftest import write_config
 
 LOCAL = ("127.0.0.1", 50000)

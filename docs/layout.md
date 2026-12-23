@@ -48,21 +48,11 @@ folder-explorer/
 │           ├── filters/        # filter-trigger.js: the Filters & sort button's count badge and accessible name, shared by the Explore and Search sheets
 │           └── _vendored/      # fleet UI components, byte-for-byte from project-scaffolding
 ├── src/                        # logic, never imports app/
-│   ├── winfs.py                # metadata-only directory listing and the cloud-state classifier
-│   ├── folder_search.py        # folder search over every root's index: the tiers from the words' subtrees, folders of people
-│   ├── search_tiers.py         # the exact / partial / similar / closest tiers folder and email search rank by, and word similarity
-│   ├── folder_match.py         # how a search word matches: accent folding, one-edit spellings, near-match score
-│   ├── search_api.py           # the v1 search contract: its states, hit shapes and the page link
-│   ├── archive_api.py          # the v1 archive contract: outcomes, acknowledged vs confirmed, the envelope
-│   ├── inbox_api.py            # the v1 Inbox contract: the read states, and the path-safe id of a mail
-│   ├── this_pc.py              # is a client address one of this machine's own addresses (the PC through its tailnet name)
-│   ├── stage_timer.py          # per-stage millisecond breadcrumbs (the macro's entry, the ranking) and the process's age
 │   ├── archive_window/         # the macro's Archive window (Tk), shown by default or when no page is open on this PC: model (what each
 │   │                           #   control shows and does, no Tk), finder (Find a folder: Quick search's folder search, browsing,
 │   │                           #   which folders can take the mail; no Tk), theme (the app's tokens.css), work_area (the monitor's work area), view (the widgets; keeps the window and its buttons inside the work area)
 │   ├── search_window/          # the tray's Quick search window (Tk): model (rows and states, no Tk), client (the web app's
 │   │                           #   local API, its only source), view (the widgets, the archive window's theme)
-│   ├── macro_home.py           # the macro sheet's setup: the primary checkout and the user's FOLDER_EXPLORER_HOME (read-only)
 │   ├── docs/                   # the document viewer: reader (the only reader of a document's bytes, with the size,
 │   │                           #   link and cloud-only checks), locate (a relative link fenced to its root, then its
 │   │                           #   id in the index), render (markdown-it + Pygments to HTML and an outline; no disk), html_frame (an HTML page's
@@ -74,34 +64,19 @@ folder-explorer/
 │   ├── duplicates/             # byte-identical files (docs/duplicates.md): candidates (from the index, with the exclusions), check (the fresh
 │   │                           #   listing before a read or a move), hasher (the only reader), stage (the run, its lock and history), repository
 │   │                           #   (hashes and runs in state.sqlite3), groups (the view's list), move (keep one, through reclaim/move.py)
-│   ├── com_apartment.py        # the one COM apartment set-up (com_apartment()), used by every module that starts COM
-│   ├── desktop.py              # PC-only: open a mail in Outlook, a folder in File Explorer, a /doc app window
-│   ├── file_assoc.py           # PC-only: the per-user Markdown "Open with" registration (HKCU only) and its state
-│   ├── window_front.py         # PC-only: wait for the opened Explorer window, bring it to the front, log the timings
-│   ├── explorer_window.py      # PC-only: the open File Explorer windows' shown tabs and the foremost one (its folder, for the Archive sheet and window; desktop.py reuses it)
 │   ├── email/                  # the email part: settings, query parser, search, relaxed (the tiers below an exact
 │   │   │                       #   match, docs/email-search.md), sanitize, body, schema (emails.sqlite3), manifest, stage, indexer (lock + history),
 │   │   │                       #   and the archive: naming, archive (the .msg writer), archive_paths
 │   │   │                       #   (the email-folder guard), archive_settings, mailboxes, repository,
 │   │   │                       #   suggester, renumber, archive_sheet (the Archive sheet's suggest and file),
 │   │   │                       #   filed_log (which mails were filed on which day, in state.sqlite3)
-│   │   ├── subject_audit.py    # `email subjects`: the read-only dry run for names cut by the old reply-prefix rule (`fix-cut-names` renames from it)
+│   │   ├── archiver/subject_audit.py # `email subjects`: the read-only dry run for names cut by the old reply-prefix rule (`fix-cut-names` renames from it)
 │   │   ├── batch/              # the archive verbs: verbs (plan, apply, mailboxes, renumber), fix_cut_names, revert,
 │   │   │                       #   dismiss, inbox_read (the Inbox's list, one mail, one attachment), draft, send, find, sync, move, common (the envelope)
 │   │   └── reader.py           # the only module that opens a file (a .msg; its callers: scanning.md, "What opens a file")
 │   ├── outlook/                # every COM call: client, drafts, sending (the one Send), syncing, stores, process,
 │   │                           #   attachments (one mail's text and attachment bytes),
 │   │                           #   bridge (attach, the mail at hand, a mail by its ids, Display)
-│   ├── scanner.py              # the walk and the index writer
-│   ├── index.py                # every query over an index, and the open-index pool
-│   ├── store.py                # scan history and current index per root (state.sqlite3)
-│   ├── scan_runner.py          # one-at-a-time scan runs, the background worker and the schedule
-│   ├── scan_lock.py            # the cross-process scan lock and its free / held / unreadable probe
-│   ├── data_structure.py       # Settings > Data structure: which of the app's own SQLite files are shown (read by the vendored schema_routes.py)
-│   ├── run_state.py            # the run state: one derive function over a run row and its lock (docs/run-state.md)
-│   ├── roots.py                # default roots (fixed drives + OneDrive), deduplicated; the path-inside-a-folder tests, by spelling and by volume serial and file ID
-│   ├── config.py               # config.json with defaults and validation
-│   ├── child.py                # runs one of this app's own modules as a windowless, UTF-8 child (an archive verb, a mail read, the email stage)
 │   ├── installer.py            # vendored: what `setup.bat` runs (docs/install.md); the app's own inputs are the `[install]` table of .fleet.toml
 │   ├── installer_migrate.py  # vendored: `setup.bat -MigrateFrom` (docs/install.md#migrate), loaded by path, never imported by the app
 │   ├── installer_declaration.py  # vendored: parses [install.migrate] / [install.endpoint]; installer_migrate.py loads it by path
@@ -109,13 +84,44 @@ folder-explorer/
 │   ├── ports_scan.py           # vendored from project-scaffolding, never edited here: which TCP ports have a listener, a refused, timed-out or partial scan being unknown, never free (the installer reads it through installer_migrate.py)
 │   ├── install/                # the entries that table declares, standard library only: startup (the opt-in Startup shortcut to tray.bat),
 │   │                           #   probes (sign-in token and password, app answering: the checklist's app-specific rows)
-│   ├── features.py             # the feature blocks (email, archive, documents): their keys, which are on, and whether each can run on this machine
-│   ├── atomic_write.py         # the one atomic writer: text (config.json, .env) and bytes (a saved Markdown file); unique temp, cleanup on failure; swap_in renames a built file
-│   ├── runtime_files.py        # mkdir, lock-file open and SQLite connects for a path a caller names; raises on a path under a code folder
-│   ├── secrets_env.py          # the sign-in secrets in .env
-│   ├── secret_compare.py       # the one constant-time secret comparison
-│   ├── static_versioning.py    # the fleet hash stamped on every asset URL; splices a page's `<!--include x.html-->` fragments
-│   └── (vendored)              # build_info, compression, login_alert, login_lockout, no_window, notify/, password, pooled_http, remote_bind, runtime_data, schema_routes, security_routes, shell_etag, subject_text, usage_log, js_bundle
+│   ├── (vendored)              # build_info, compression, login_alert, login_lockout, no_window, notify/, password, pooled_http, remote_bind, runtime_data, schema_routes, security_routes, shell_etag, subject_text, usage_log, js_bundle
+│   ├── api/
+│   │   ├── archive_api.py          # the v1 archive contract: outcomes, acknowledged vs confirmed, the envelope
+│   │   ├── inbox_api.py            # the v1 Inbox contract: the read states, and the path-safe id of a mail
+│   │   ├── search_api.py           # the v1 search contract: its states, hit shapes and the page link
+│   │   ├── static_versioning.py    # the fleet hash stamped on every asset URL; splices a page's `<!--include x.html-->` fragments
+│   │   ├── secret_compare.py       # the one constant-time secret comparison
+│   │   ├── secrets_env.py          # the sign-in secrets in .env
+│   │   └── this_pc.py              # is a client address one of this machine's own addresses (the PC through its tailnet name)
+│   ├── files/
+│   │   ├── atomic_write.py         # the one atomic writer: text (config.json, .env) and bytes (a saved Markdown file); unique temp, cleanup on failure; swap_in renames a built file
+│   │   ├── runtime_files.py        # mkdir, lock-file open and SQLite connects for a path a caller names; raises on a path under a code folder
+│   │   └── winfs.py                # metadata-only directory listing and the cloud-state classifier
+│   ├── windows/
+│   │   ├── child.py                # runs one of this app's own modules as a windowless, UTF-8 child (an archive verb, a mail read, the email stage)
+│   │   ├── com_apartment.py        # the one COM apartment set-up (com_apartment()), used by every module that starts COM
+│   │   ├── desktop.py              # PC-only: open a mail in Outlook, a folder in File Explorer, a /doc app window
+│   │   ├── explorer_window.py      # PC-only: the open File Explorer windows' shown tabs and the foremost one (its folder, for the Archive sheet and window; desktop.py reuses it)
+│   │   ├── window_front.py         # PC-only: wait for the opened Explorer window, bring it to the front, log the timings
+│   │   ├── file_assoc.py           # PC-only: the per-user Markdown "Open with" registration (HKCU only) and its state
+│   │   └── macro_home.py           # the macro sheet's setup: the primary checkout and the user's FOLDER_EXPLORER_HOME (read-only)
+│   ├── settings/
+│   │   ├── config.py               # config.json with defaults and validation
+│   │   ├── features.py             # the feature blocks (email, archive, documents): their keys, which are on, and whether each can run on this machine
+│   │   ├── roots.py                # default roots (fixed drives + OneDrive), deduplicated; the path-inside-a-folder tests, by spelling and by volume serial and file ID
+│   │   └── data_structure.py       # Settings > Data structure: which of the app's own SQLite files are shown (read by the vendored schema_routes.py)
+│   ├── search/
+│   │   ├── folder_match.py         # how a search word matches: accent folding, one-edit spellings, near-match score
+│   │   ├── folder_search.py        # folder search over every root's index: the tiers from the words' subtrees, folders of people
+│   │   └── search_tiers.py         # the exact / partial / similar / closest tiers folder and email search rank by, and word similarity
+│   └── scan/
+│       ├── index.py                # every query over an index, and the open-index pool
+│       ├── scanner.py              # the walk and the index writer
+│       ├── scan_lock.py            # the cross-process scan lock and its free / held / unreadable probe
+│       ├── scan_runner.py          # one-at-a-time scan runs, the background worker and the schedule
+│       ├── store.py                # scan history and current index per root (state.sqlite3)
+│       ├── run_state.py            # the run state: one derive function over a run row and its lock (docs/run-state.md)
+│       └── stage_timer.py          # per-stage millisecond breadcrumbs (the macro's entry, the ranking) and the process's age
 ├── tests/                      # unit tests on invented fixture trees; tests/e2e is the browser suite (one browser context per projection and worker shared by its cases, reset between cases, so the run
 │                               #   leaves few loopback sockets in TIME_WAIT; a case that jumps the page's timers takes `clock_page`, and one whose helper installs the clock itself takes `own_page`, each a context of its own, since a clock belongs to the whole context and the reset fails a case that leaves one on the shared context;
 │                               #   `_port_pool.py` heads a failure on `ERR_ADDRESS_IN_USE` with PORT POOL EXHAUSTED; `_progress_log.py` appends the gate's per-test timings to the primary checkout's log),

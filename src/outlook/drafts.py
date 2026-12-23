@@ -19,7 +19,7 @@ import tempfile
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from src.email.naming import normalize_message_id
+from src.email.archiver.naming import normalize_message_id
 from src.outlook import process
 from src.outlook.mapi import (
     DASL_IN_REPLY_TO_ID,

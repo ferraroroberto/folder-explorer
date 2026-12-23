@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from src.email import mailboxes
+from src.email.index import mailboxes
 
 
 @pytest.fixture(autouse=True)

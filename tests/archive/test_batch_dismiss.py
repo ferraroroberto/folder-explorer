@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from src.email.archive_settings import (
+from src.email.archiver.archive_settings import (
     DEFAULT_ARCHIVED_CATEGORY,
     DEFAULT_DISMISSED_CATEGORY,
     index_path,

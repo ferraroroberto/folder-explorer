@@ -12,11 +12,13 @@ from pathlib import Path
 
 import pytest
 
-from src import config, scan_runner, store, winfs
 from src.duplicates import groups, move, stage
-from src.folder_search import open_scanned
+from src.files import winfs
 from src.reclaim import recycle, rules
-from src.roots import resolve_roots
+from src.scan import scan_runner, store
+from src.search.folder_search import open_scanned
+from src.settings import config
+from src.settings.roots import resolve_roots
 from tests.conftest import write_config
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows paths and share modes")

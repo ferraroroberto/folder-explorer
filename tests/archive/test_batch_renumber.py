@@ -5,11 +5,11 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
-from src.email import renumber as renumber_module
+from src.email.archiver import renumber as renumber_module
+from src.email.archiver.renumber import MsgFacts
 from src.email.batch import common as batch_common
 from src.email.batch import revert as revert_verb
 from src.email.batch import verbs as batch
-from src.email.renumber import MsgFacts
 from tests.archive.batch_support import (  # noqa: F401 - fixtures are used by name
     FakeOutlookClient,
     _index_archived_file,

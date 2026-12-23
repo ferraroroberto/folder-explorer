@@ -5,7 +5,7 @@ from datetime import datetime
 
 import pytest
 
-from src.email.archive import (
+from src.email.archiver.archive import (
     ArchiveError,
     EmailArchiver,
     _get_sent_date_prefix,

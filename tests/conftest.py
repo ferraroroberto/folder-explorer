@@ -70,7 +70,7 @@ def write_config(tmp_path: Path, **values: object) -> None:
 @pytest.fixture(autouse=True)
 def isolated_secrets(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """No test reads the live ``.env``: its password and Telegram keys stay out of the run."""
-    from src import secrets_env
+    from src.api import secrets_env
 
     monkeypatch.setattr(secrets_env, "env_path", lambda: tmp_path / ".env")
 
@@ -86,7 +86,7 @@ def test_client_names_this_pc(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture(autouse=True)
 def no_window_watch(monkeypatch: pytest.MonkeyPatch) -> None:
     """No test lists this PC's Explorer windows or starts the thread that waits for one."""
-    from src import window_front
+    from src.windows import window_front
 
     monkeypatch.setattr(window_front, "explorer_hwnds", set)
     monkeypatch.setattr(window_front, "follow_in_background", lambda *_a, **_k: None)
@@ -95,7 +95,7 @@ def no_window_watch(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture(autouse=True)
 def no_registry(monkeypatch: pytest.MonkeyPatch) -> None:
     """No test reads or writes this PC's file associations: the tests that need a registry pass a fake one."""
-    from src import file_assoc
+    from src.windows import file_assoc
 
     monkeypatch.setattr(file_assoc, "_allowed", lambda: False)
 

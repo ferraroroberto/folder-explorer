@@ -13,10 +13,10 @@ from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import Callable, ContextManager, Optional
 
-from src import roots as roots_mod
-from src import scan_runner, store
 from src.reclaim import index_patch, recycle, rules, verify
-from src.roots import Root
+from src.scan import scan_runner, store
+from src.settings import roots as roots_mod
+from src.settings.roots import Root
 
 logger = logging.getLogger(__name__)
 

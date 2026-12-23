@@ -11,9 +11,9 @@ import argparse
 import logging
 from typing import Any, Callable
 
-from src.email import indexer
 from src.email.batch import common as batch_common
 from src.email.batch import fix_cut_names as verb
+from src.email.index import indexer
 
 logger = logging.getLogger(__name__)
 

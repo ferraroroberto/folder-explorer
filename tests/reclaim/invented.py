@@ -10,9 +10,10 @@ import time
 from pathlib import Path
 from typing import Iterator, Optional
 
-from src import scanner, store, winfs
-from src.index import Index, open_index
-from src.roots import Root
+from src.files import winfs
+from src.scan import scanner, store
+from src.scan.index import Index, open_index
+from src.settings.roots import Root
 
 NOW = time.time()
 DAY = 86400

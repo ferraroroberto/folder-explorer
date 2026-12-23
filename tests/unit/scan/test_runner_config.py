@@ -7,8 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from src import config, roots, scan_runner, store
-from src.scan_lock import ScanBusy, ScanLock, probe_lock
+from src.scan import scan_runner, store
+from src.scan.scan_lock import ScanBusy, ScanLock, probe_lock
+from src.settings import config, roots
 from tests.conftest import write_config
 from tests.fixture_tree import FILES, build_tree
 

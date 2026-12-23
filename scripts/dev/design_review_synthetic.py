@@ -2,7 +2,7 @@
 
 ``/design-review folder-explorer --synthetic`` (and ``measure --e2e``) runs this
 (``[design.review.synthetic]`` in ``.fleet.toml``) with the repo's venv python, from the
-repo root. It boots a disposable app (``scripts/disposable_webapp.py``) over an invented
+repo root. It boots a disposable app (``scripts/dev/disposable_webapp.py``) over an invented
 tree on a free loopback port with a temp runtime-data folder, prints ``URL=<base>`` once
 ``/healthz`` answers, then waits until stdin closes and tears the app down.
 
@@ -15,10 +15,10 @@ import logging
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from scripts.disposable_webapp import WebappBootError, disposable_webapp  # noqa: E402
+from scripts.dev.disposable_webapp import WebappBootError, disposable_webapp  # noqa: E402
 
 logger = logging.getLogger("design_review_synthetic")
 # The fixture scan runs before the app starts, so the walk's wait covers both.

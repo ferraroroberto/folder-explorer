@@ -34,7 +34,7 @@
       8. docs ratchet        - fleet_ratchets.docs_ratchet: README.md size and the history
                              markers (issue references, dated and changelog headings) in
                              README.md / docs against the baseline; exit 3 is a failure
-      9. readme index ratchet - scripts/readme_index_ratchet.py (repo-specific, not
+      9. readme index ratchet - scripts/dev/readme_index_ratchet.py (repo-specific, not
                              vendored): every README.md top-level feature bullet's word
                              count against the baseline -- a bullet may not regrow into a
                              reference paragraph, and a brand-new bullet must fit the index
@@ -179,7 +179,7 @@ Invoke-Stage "doc refs ratchet" { & $py -m fleet_ratchets.doc_refs_ratchet }
 Invoke-Stage "dead code ratchet" { & $py -m fleet_ratchets.dead_code_ratchet }
 Invoke-Stage "static ratchet" { & $py -m fleet_ratchets.static_ratchet }
 Invoke-Stage "docs ratchet" { & $py -m fleet_ratchets.docs_ratchet }
-Invoke-Stage "readme index ratchet" { & $py "scripts/readme_index_ratchet.py" }
+Invoke-Stage "readme index ratchet" { & $py "scripts/dev/readme_index_ratchet.py" }
 Invoke-Stage "comment ratchet" { & $py -m fleet_ratchets.comment_ratchet }
 Invoke-Stage "conventions ratchet" { & $py -m fleet_ratchets.conventions_ratchet }
 Invoke-Stage "runtime write ratchet" { & $py -m fleet_ratchets.runtime_write_ratchet }

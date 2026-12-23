@@ -7,7 +7,7 @@ import re
 
 from playwright.sync_api import Locator, Page, Route, expect
 
-from scripts.disposable_webapp import E2E_TOKEN
+from scripts.dev.disposable_webapp import E2E_TOKEN
 from tests.e2e._surface import surface
 
 PASSWORD = "invented-e2e-password"

@@ -51,7 +51,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 README = REPO_ROOT / "README.md"
 DEFAULT_BASELINE = REPO_ROOT / ".ratchets" / "readme-index.json"
 DEFAULT_MAX_WORDS = 60
@@ -173,7 +173,7 @@ def run(baseline_path: Path, max_words: int, *, init: bool, update: bool, allow_
             return EXIT_CONFIG
     else:
         print(f"readme index ratchet: FAIL: baseline {baseline_path.name} is missing -- "
-              f"run `python scripts/readme_index_ratchet.py --init`")
+              f"run `python scripts/dev/readme_index_ratchet.py --init`")
         return EXIT_RISE
 
     if init:

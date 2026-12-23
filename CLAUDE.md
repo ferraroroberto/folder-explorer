@@ -36,7 +36,7 @@ folder-explorer: a public disk-space explorer, read-only apart from mail filing,
 powershell -File scripts/verify-before-ship.ps1
 ```
 
-Byte-compile, the unit tests, the e2e suite (`tests/e2e`, Chromium desktop + WebKit iPhone, four xdist workers in the gate, each with a disposable instance on a free port; set `FOLDER_EXPLORER_E2E_AUTOBOOT=1` to run it alone; it includes the runtime request check on the main page, its visible-minute budget in `.fleet.toml` `[request_budget]`), the runtime-write probe, the gate ratchets below and `scripts/readme_index_ratchet.py` (README.md feature-bullet word count), owned by this repo.
+Byte-compile, the unit tests, the e2e suite (`tests/e2e`, Chromium desktop + WebKit iPhone, four xdist workers in the gate, each with a disposable instance on a free port; set `FOLDER_EXPLORER_E2E_AUTOBOOT=1` to run it alone; it includes the runtime request check on the main page, its visible-minute budget in `.fleet.toml` `[request_budget]`), the runtime-write probe, the gate ratchets below and `scripts/dev/readme_index_ratchet.py` (README.md feature-bullet word count), owned by this repo.
 
 ## Gate ratchets
 
@@ -79,7 +79,7 @@ Each tab leads with its own vendored `home-head` (tab title + context line + the
 
 ## Vendored components
 
-`.fleet.toml` `[vendored]` lists every file copied from project-scaffolding with its scaffold commit. Re-vendor with `/propagate-vendored`; never edit a vendored copy here. `scripts/gen_tailscale_cert.py` is copy-to-adapt, not vendored. App icons come from the scaffold's `brand/folder-tree.svg` via `scripts/gen_icons.py` (needs a project-scaffolding checkout beside this repo); the outputs are committed.
+`.fleet.toml` `[vendored]` lists every file copied from project-scaffolding with its scaffold commit. Re-vendor with `/propagate-vendored`; never edit a vendored copy here. `scripts/gen_tailscale_cert.py` is copy-to-adapt, not vendored. App icons come from the scaffold's `brand/folder-tree.svg` via `scripts/dev/gen_icons.py` (needs a project-scaffolding checkout beside this repo); the outputs are committed.
 
 ## Naming
 

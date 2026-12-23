@@ -26,7 +26,7 @@ from typing import Any
 import pytest
 from playwright.sync_api import Browser, BrowserContext, Page
 
-from scripts.disposable_webapp import WebappBootError, disposable_webapp
+from scripts.dev.disposable_webapp import WebappBootError, disposable_webapp
 from tests.e2e._e2e_live_guard import require_disposable_instance
 from tests.e2e._port_pool import pytest_runtest_makereport, pytest_terminal_summary  # noqa: F401 — the hooks pytest looks for here
 from tests.e2e._surface import pytest_collection_modifyitems  # noqa: F401 — the hook pytest looks for here: capture mode runs only the tests that call surface()

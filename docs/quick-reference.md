@@ -47,7 +47,7 @@ The **runtime-data folder** is outside the repository, in a folder named `folder
 | Certificate | `webapp\certificates\` | yes |
 | Mailbox registry | `mailboxes.json`, only with more than one mailbox | yes |
 | Passkeys another device moves with (public keys only) | `passkeys.json` in the runtime-data folder | no: add the phone again |
-| Scan history, saved searches, recent documents, cleanup shortlist, filing log, duplicate hashes and runs | `state.sqlite3` in the runtime-data folder (`filed-gaps.jsonl` beside it after a failed log write) | yes |
+| Scan history, saved searches, recent documents, cleanup shortlist, filing log, duplicate hashes and runs, move map | `state.sqlite3` in the runtime-data folder (`filed-gaps.jsonl` beside it after a failed log write) | yes |
 | Disk and folder-search indexes, one per finished scan | `index\` in the runtime-data folder | yes, rebuilt by a scan |
 | Email index | `emails.sqlite3` in the runtime-data folder, unless `email.index_path` names another app's | yes, rebuilding reads every mail again |
 | Logs, locks, view log, page bundle, replaced document copies | the runtime-data folder | yes |

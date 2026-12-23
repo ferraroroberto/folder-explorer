@@ -1,7 +1,7 @@
 """A throwaway folder-explorer over an invented tree, on a free loopback port.
 
 The e2e suite (``tests/e2e/conftest.py``) and the design review's synthetic run
-(``scripts/design_review_synthetic.py``) both boot the app here, so there is one copy
+(``scripts/dev/design_review_synthetic.py``) both boot the app here, so there is one copy
 of the recipe: a temp data folder and config, the invented trees and mail index, a
 fixture scan, a synthetic account and home (so the screenshot privacy check covers the account name), ``FOLDER_EXPLORER_OUTLOOK=off`` and ``FOLDER_EXPLORER_DESKTOP=off``.
 Nothing is written to the live app's data, port, config or password file (the instance has its own hash
@@ -22,7 +22,7 @@ import time
 from collections.abc import Iterator
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 

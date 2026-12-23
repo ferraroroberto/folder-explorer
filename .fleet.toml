@@ -28,10 +28,10 @@ wide_views = ["search", "explore"]
 theme_storage_key = "folder-explorer.theme"
 
 # `measure --e2e` and `--synthetic` walk this throwaway app (invented trees, a temp data
-# folder), never the live tray on :8453 (scripts/design_review_synthetic.py). The timeout
+# folder), never the live tray on :8453 (scripts/dev/design_review_synthetic.py). The timeout
 # covers the fixture scan that runs before the app starts.
 [design.review.synthetic]
-command = ["scripts/design_review_synthetic.py"]
+command = ["scripts/dev/design_review_synthetic.py"]
 startup_timeout_s = 60
 
 # The capture run is the whole suite on both projections; --e2e-autoboot lets it boot its own

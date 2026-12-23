@@ -17,7 +17,8 @@ from typing import Any
 import pytest
 
 from app import outlook
-from scripts import disposable_webapp, standalone_restart
+from scripts import standalone_restart
+from scripts.dev import disposable_webapp
 from src import safe_outbound
 from src.install import probes
 

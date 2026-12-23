@@ -7,7 +7,7 @@ Stream Deck tile. The outputs are committed, so nothing at runtime imports
 this script. It needs a project-scaffolding checkout beside this repo (or
 ``FLEET_SCAFFOLD_DIR``) and ``resvg-py`` (``requirements-dev.txt``):
 
-    .venv\\Scripts\\python.exe scripts\\gen_icons.py
+    .venv\\Scripts\\python.exe scripts\\dev\\gen_icons.py
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import os
 import sys
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SCAFFOLD = Path(os.environ.get("FLEET_SCAFFOLD_DIR") or PROJECT_ROOT.parent / "project-scaffolding")
 
 

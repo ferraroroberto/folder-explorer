@@ -1,4 +1,4 @@
-"""The versioned read API for other apps: ``/api/v1/search/{status,folders,emails}`` and ``/api/v1/mail/{flagged,filed}``, shapes in ``docs/service-api.md``.
+"""The versioned read API for other apps: ``/api/v1/search/{status,folders,emails}``, ``/api/v1/folders/resolve`` and ``/api/v1/mail/{flagged,filed}``, shapes in ``docs/service-api.md``.
 
 Thin over the same searches the Search tab runs; ``src.api.search_api`` owns the
 states and the hit shapes. A caller on this PC needs no sign-in (the
@@ -23,7 +23,7 @@ from src.email.archiver import filed_log
 from src.email.index import indexer
 from src.email.search.search import SORTS
 from src.email.settings import EmailPart, email_part
-from src.scan import scan_runner, store
+from src.scan import folder_resolve, scan_runner, store
 from src.scan.run_state import Derived
 from src.search import folder_search
 from src.settings import config
@@ -33,8 +33,11 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1/search")
 mail_router = APIRouter(prefix="/api/v1/mail")
+folders_router = APIRouter(prefix="/api/v1/folders")
 
 _SORT_PATTERN = "^(" + "|".join(SORTS) + ")$"
+# The longest path Windows takes, in characters.
+_MAX_PATH = 32_767
 _DAY_PATTERN = r"^\d{4}-\d{2}-\d{2}$"
 
 
@@ -108,6 +111,34 @@ def folders(q: str = "", limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT),
     return _answer(doc(OK, **{**empty, "results": [search_api.folder_hit(h) for h in found["results"]],
                               "total": found["total"], "truncated": found["truncated"],
                               "needs_rescan": found["needs_rescan"], "missing": found["missing"]}))
+
+
+@folders_router.get("/resolve")
+def resolve(path: str = Query(..., min_length=1, max_length=_MAX_PATH)) -> JSONResponse:
+    """Where the folder a caller stored as ``path`` is now: ``found``, ``moved``, ``candidates`` or ``gone``."""
+    empty = search_api.resolved_folder(path)
+    if "\0" in path:
+        raise HTTPException(status_code=422, detail="path holds a character no folder name can have")
+    cfg = config.load()
+    roots, scanned = _roots(cfg)
+    state, reason = search_api.folders_state(len(roots), len(scanned), _scan() if not scanned else None)
+    if state != OK:
+        return _answer(doc(state, reason, **empty))
+    try:
+        entries = [(root, POOL.get(store.index_dir() / scan["index_file"])) for root, scan in scanned]
+        with ExitStack() as stack:
+            for _, (_, lock) in entries:
+                stack.enter_context(lock)
+            found = folder_resolve.resolve(path, [(root, ix) for root, (ix, _) in entries])
+    except folder_resolve.OutsideRoots:
+        known = "the root that holds this folder has no finished scan yet" if folder_resolve.inside(path, roots) else (
+            "this folder is outside every folder set up to be scanned here")
+        return _answer(doc(search_api.NOT_CONFIGURED, known, **empty))
+    except (OSError, sqlite3.Error) as exc:
+        logger.warning("⚠️ v1 folder resolve failed: %s", type(exc).__name__)
+        return _answer(doc(search_api.ERROR, "could not tell where this folder is: " + str(exc), **empty))
+    logger.info("ℹ️ v1 folder resolve: %s, %d candidate(s)", found.answer, len(found.candidates))
+    return _answer(doc(OK, **search_api.resolved_folder(path, found)))
 
 
 @router.get("/emails")

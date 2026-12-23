@@ -39,6 +39,26 @@ def test_parse_records_reads_both_sizes_and_skips_dot_entries() -> None:
     assert entries[1].is_dir
 
 
+def test_parse_records_reads_the_file_id_beside_the_same_fields() -> None:
+    def with_id(name: str, file_id: int, last: bool = False) -> bytes:
+        encoded = name.encode("utf-16-le")
+        size = (104 + len(encoded) + 7) // 8 * 8
+        head = struct.pack("<IIqqqqqqIII", 0 if last else size, 0, 0, 0, 0, 0, 7, 8, 0x20, len(encoded), 0)
+        short = struct.pack("<bx24s2x", 4, "AB".encode("utf-16-le"))
+        return (head + short + struct.pack("<q", file_id) + encoded).ljust(size, b"\0")
+
+    entries = list(winfs.parse_records(_page(with_id("a long name.txt", 5 << 48 | 77), with_id("b", -3, last=True)), with_ids=True))
+    assert [(e.name, e.file_id, e.size, e.alloc) for e in entries] == [("a long name.txt", 5 << 48 | 77, 7, 8), ("b", -3, 7, 8)]
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="the Windows listing")
+def test_a_file_system_without_file_ids_is_listed_without_them(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "sub").mkdir()
+    # Class numbers no file system answers: the refusal the fallback is for.
+    monkeypatch.setattr(winfs, "_FILE_ID_BOTH_DIRECTORY_INFO", (9_998, 9_999))
+    assert [(e.name, e.file_id) for e in winfs.list_dir(str(tmp_path))] == [("sub", 0)]
+
+
 def test_reparse_tag_is_read_only_on_reparse_points() -> None:
     junction_tag = 0xA0000003  # IO_REPARSE_TAG_MOUNT_POINT, a name surrogate
     cloud_tag = 0x9000001A  # IO_REPARSE_TAG_CLOUD, not a name surrogate

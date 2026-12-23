@@ -20,11 +20,13 @@ says so in ``reason``, and the status answer carries the run's own ``run`` state
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any, Optional
 from urllib.parse import quote
 
 from src.email.search.search import MARK_END, MARK_START
 from src.email.settings import EmailPart
+from src.scan.folder_resolve import Resolved
 from src.scan.run_state import Derived, RunState
 
 SCHEMA_VERSION = 1
@@ -97,6 +99,14 @@ def emails_state(part: EmailPart, run: Optional[Derived], first_build: Optional[
 def folder_hit(hit: dict[str, Any]) -> dict[str, Any]:
     """One folder result in the contract's shape."""
     return {k: hit[k] for k in FOLDER_FIELDS}
+
+
+def resolved_folder(query: str, found: Optional[Resolved] = None) -> dict[str, Any]:
+    """The fields of one ``/api/v1/folders/resolve`` answer; without ``found`` they are the empty ones of a non-``ok`` state."""
+    found = found or Resolved("")
+    moved_at = datetime.fromtimestamp(found.moved_at).astimezone().isoformat(timespec="seconds") if found.moved_at else None
+    return {"query": query, "answer": found.answer or None, "path": found.path, "moved_at": moved_at,
+            "candidates": found.candidates, "truncated": found.truncated, "nearest_existing": found.nearest_existing}
 
 
 def email_hit(hit: dict[str, Any]) -> dict[str, Any]:

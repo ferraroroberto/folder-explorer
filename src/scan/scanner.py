@@ -42,7 +42,7 @@ CREATE TABLE folders (
     lo INTEGER NOT NULL, hi INTEGER NOT NULL,
     size INTEGER NOT NULL, alloc INTEGER NOT NULL, files INTEGER NOT NULL, folders INTEGER NOT NULL,
     online_files INTEGER NOT NULL, online_size INTEGER NOT NULL, errors INTEGER NOT NULL,
-    hidden INTEGER NOT NULL
+    hidden INTEGER NOT NULL, file_id INTEGER NOT NULL
 );
 CREATE TABLE files (
     folder_id INTEGER NOT NULL, name TEXT NOT NULL, ext TEXT NOT NULL,
@@ -98,6 +98,7 @@ def folded_key(path: str) -> str:
 
 INDEX_INDEXES = """
 CREATE INDEX folders_parent ON folders(parent);
+CREATE INDEX folders_file_id ON folders(file_id);
 CREATE UNIQUE INDEX folder_words_word ON folder_words(word);
 CREATE INDEX files_folder ON files(folder_id);
 CREATE INDEX files_size ON files(size);
@@ -146,14 +147,17 @@ class _Folders:
     online_size: list[int] = field(default_factory=list)
     errors: list[int] = field(default_factory=list)
     hidden: list[int] = field(default_factory=list)
+    # The volume's own number for each folder (``winfs.Entry.file_id``), 0 when not known.
+    file_id: array = field(default_factory=lambda: array("q"))
     # Folder id -> how many of its direct subfolders are named like an email address.
     people: dict[int, int] = field(default_factory=dict)
 
-    def add(self, parent: int, name: str, depth: int, hidden: int = VISIBLE) -> int:
+    def add(self, parent: int, name: str, depth: int, hidden: int = VISIBLE, file_id: int = 0) -> int:
         self.parent.append(parent)
         self.name.append(name)
         self.depth.append(depth)
         self.hidden.append(hidden)
+        self.file_id.append(file_id)
         for col in (self.size, self.alloc, self.files, self.online_files, self.online_size, self.errors):
             col.append(0)
         return len(self.parent) - 1
@@ -206,11 +210,11 @@ def _write_folders(conn: sqlite3.Connection, f: _Folders) -> None:
         for k, col in tot.items():
             col[p] += col[i]
     conn.executemany(
-        "INSERT INTO folders VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO folders VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             (i, f.parent[i] if i else None, f.name[i], f.depth[i], i, hi[i], tot["size"][i], tot["alloc"][i],
              tot["files"][i], sub_folders[i], tot["online_files"][i], tot["online_size"][i], tot["errors"][i],
-             f.hidden[i])
+             f.hidden[i], f.file_id[i])
             for i in range(n)
         ),
     )
@@ -235,10 +239,10 @@ class _Walk:
         self.ext_rows.clear()
 
     def visit(self, path: str, parent: int, name: str, depth: int,
-              hidden: int = VISIBLE) -> list[tuple[str, int, str, int, int]]:
+              hidden: int = VISIBLE, file_id: int = 0) -> list[tuple[str, int, str, int, int, int]]:
         """List one folder, record its files, and return its subfolders to walk."""
         f, c = self.folders, self.counters
-        fid = f.add(max(parent, 0), name, depth, hidden)
+        fid = f.add(max(parent, 0), name, depth, hidden, file_id)
         c.folders += 1
         try:
             entries = list(self.lister(path))
@@ -257,10 +261,10 @@ class _Walk:
                 if self.exclude and exclude_key(os.path.join(path, e.name)) in self.exclude:
                     c.excluded += 1
                 else:
-                    subdirs.append((e.name, hidden_state(e.attrs, hidden)))
+                    subdirs.append((e.name, hidden_state(e.attrs, hidden), e.file_id))
             else:
                 self._add_file(fid, e, per_ext)
-        people = sum(1 for sub, _ in subdirs if PERSON_FOLDER_RE.match(sub))
+        people = sum(1 for sub, _, _ in subdirs if PERSON_FOLDER_RE.match(sub))
         if people:
             f.people[fid] = people
         c.files += f.files[fid]
@@ -273,7 +277,7 @@ class _Walk:
             self.flush()
         # Reversed so the first-listed child is walked first; the order only
         # affects ids, never totals.
-        return [(os.path.join(path, sub), fid, sub, depth + 1, h) for sub, h in reversed(subdirs)]
+        return [(os.path.join(path, sub), fid, sub, depth + 1, h, i) for sub, h, i in reversed(subdirs)]
 
     def _add_file(self, fid: int, e: winfs.Entry, per_ext: dict[str, list[int]]) -> None:
         f = self.folders
@@ -310,14 +314,17 @@ def scan_to_index(
     mount points are counted in ``skipped_links`` and never followed; a root
     that is itself one is the exception, listed at its target. A folder
     whose ``exclude_key`` is in ``exclude`` is counted in ``excluded`` and not walked.
-    ``root_name`` labels the top folder (the root's display name).
+    ``root_name`` labels the top folder (the root's display name). Each
+    folder keeps its file ID, and ``meta`` the ``volume`` those IDs belong to,
+    empty when the volume's IDs do not last (``winfs.lasting_folder_id``).
     """
     winfs.name_root(root_path)
     part = index_path.with_name(index_path.name + ".part")
     conn = _open_index(part)
     walk = _Walk(conn, lister, exclude)
     started = last_report = time.monotonic()
-    stack: list[tuple[str, int, str, int, int]] = [(root_path, -1, root_name or root_path, 0, VISIBLE)]
+    volume, root_id = winfs.lasting_folder_id(root_path) or ("", 0)
+    stack: list[tuple[str, int, str, int, int, int]] = [(root_path, -1, root_name or root_path, 0, VISIBLE, root_id)]
     try:
         while stack:
             stack.extend(walk.visit(*stack.pop()))
@@ -331,7 +338,7 @@ def scan_to_index(
         conn.executescript(INDEX_INDEXES)
         conn.executemany(
             "INSERT INTO meta VALUES (?, ?)",
-            [("root_path", root_path), ("scanned_at", str(time.time())),
+            [("root_path", root_path), ("volume", volume), ("scanned_at", str(time.time())),
              ("duration_s", "%.2f" % (time.monotonic() - started))],
         )
         conn.execute("ANALYZE")

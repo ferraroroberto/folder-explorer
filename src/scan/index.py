@@ -17,7 +17,7 @@ from typing import Any, Iterator, Optional, Sequence
 
 from src.files import runtime_files
 from src.files.winfs import ONLINE_ONLY_ATTRS
-from src.search.folder_match import edits, unpack_ids
+from src.search.folder_match import edits, fold, name_words, unpack_ids
 
 BASES = ("size", "disk")
 # What deleting frees is the space on disk, not the length: a sparse or compressed file is far smaller than its length.
@@ -489,6 +489,39 @@ class Index:
                 return None
             cur = int(row[0])
         return cur
+
+    def volume(self) -> str:
+        """The volume this index's file IDs belong to; empty when it has none that last (an older index, or not NTFS)."""
+        row = self.conn.execute("SELECT value FROM meta WHERE key = 'volume'").fetchone()
+        return str(row[0]) if row else ""
+
+    def scanned_at(self) -> float:
+        """When the scan that wrote this index ended, in Unix time."""
+        return float(self.conn.execute("SELECT value FROM meta WHERE key = 'scanned_at'").fetchone()[0])
+
+    def subfolders(self, fid: int) -> list[tuple[int, str]]:
+        """``(id, name)`` of every folder directly in ``fid``, by name."""
+        return [(int(r[0]), r[1]) for r in self.conn.execute("SELECT id, name FROM folders WHERE parent = ? ORDER BY name", (fid,))]
+
+    def folders_by_file_id(self, file_id: int) -> list[int]:
+        """The folders listed with that file ID: one, or two when the folder moved while the scan walked."""
+        return [int(r[0]) for r in self.conn.execute("SELECT id FROM folders WHERE file_id = ? ORDER BY id", (file_id,))]
+
+    def folders_named(self, name: str, span: tuple[int, int], cap: int = MAX_NAMED) -> tuple[list[tuple[int, str]], bool]:
+        """``(id, folded path)`` of the folders in ``span`` called ``name`` (case and accents aside), and whether ``cap`` cut them."""
+        folded = fold(name)
+        words = name_words(folded)
+        if not words or not self.folds_accents():
+            return [], False
+        ordered = sorted(set.intersection(*({i for i in self.word_ids(w) if span[0] <= i <= span[1]} for w in words)))
+        out: list[tuple[int, str]] = []
+        for start in range(0, min(len(ordered), cap), _SQL_CHUNK):
+            chunk = ordered[start:min(start + _SQL_CHUNK, cap)]
+            # security-exempt: only ? marks are formatted into the SQL; every value is bound
+            rows = self.conn.execute(
+                "SELECT id, lpath FROM folder_paths WHERE id IN (%s)" % ",".join("?" * len(chunk)), chunk)
+            out += [(int(r[0]), r[1]) for r in rows if r[1].rpartition("/")[2] == folded]
+        return out, len(ordered) > cap
 
     def subtree_span(self, names: list[str]) -> Optional[tuple[int, int]]:
         """The ``(lo, hi)`` id range of the folder ``names`` leads to and everything below it, or ``None`` when it isn't indexed."""

@@ -4,7 +4,7 @@ How a scan reads every file's size without opening a file, why that keeps OneDri
 
 ## The listing
 
-`src/files/winfs.py` opens each folder once, with `CreateFileW(FILE_LIST_DIRECTORY, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT)`, and pages `GetFileInformationByHandleEx(FileFullDirectoryInfo)` in 64 KiB pages. Every record carries:
+`src/files/winfs.py` opens each folder once, with `CreateFileW(FILE_LIST_DIRECTORY, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT)`, and pages `GetFileInformationByHandleEx(FileIdBothDirectoryInfo)` in 64 KiB pages. Every record carries:
 
 | Field | Becomes |
 | --- | --- |
@@ -13,6 +13,7 @@ How a scan reads every file's size without opening a file, why that keeps OneDri
 | `FileAttributes` | the cloud state and whether the entry is a folder or a reparse point |
 | `EaSize` | the reparse tag, on a reparse point |
 | `LastWriteTime` | the modified date |
+| `FileId` | the volume's own number for the item, kept for folders: it survives a rename or a move on the volume |
 
 No file is opened, read or stat-ed one by one: one handle per folder gives every figure. That is also about a hundred times faster than a `GetCompressedFileSizeW` call per file. Off Windows the same record comes from `os.scandir` + `lstat`, with `st_blocks` as the allocation.
 
@@ -36,7 +37,7 @@ One SQLite file per finished scan, `index/<root>-<scan id>.sqlite3` in the runti
 
 | Table | Rows |
 | --- | --- |
-| `folders` | id, parent, name, depth, `lo`/`hi`, subtree totals (size, alloc, files, folders, online-only files and bytes, listing errors), and `hidden` |
+| `folders` | id, parent, name, depth, `lo`/`hi`, subtree totals (size, alloc, files, folders, online-only files and bytes, listing errors), `hidden`, and `file_id` (0 when the listing gave none) |
 | `files` | folder id, name, extension, size, alloc, attributes, modified time, and `hidden` |
 | `folder_ext` | per folder and extension, the folder's *own* files: size, alloc, count, online-only count and bytes; a subtree's type totals sum a range of it |
 | `folder_paths` | each folder's full path, case-folded, accents dropped, with `/` separators: what folder search checks a word it can't look up by name against |
@@ -48,6 +49,12 @@ Folder search looks each word up in `folder_words` by key (the words starting wi
 `hidden` is 0 for a visible item, 1 for one with the hidden or system attribute (both come with the listing, so nothing extra is read), and 2 for anything inside a hidden folder. Explore leaves out every nonzero row unless its Hidden items switch is on. The totals count every row either way. An index from before the column lists everything, and Explore says a rescan would tell hidden items apart.
 
 The index is built as `<name>.part` and renamed into place only when the walk finishes. `state.sqlite3` records each scan (root, trigger, live counters while it runs, status, index file); a root's current index is its newest scan that finished `ok`. A failed or interrupted scan leaves the previous index in place, and the page flags the root. Replaced index files are deleted once no reader has them open. A move to the Recycle Bin (Reclaimable or Duplicates) is the one other thing that changes a root's current index: it points the same scan at a corrected copy ([reclaim.md](reclaim.md#totals-after-a-move)).
+
+## The move map
+
+A folder's path changes; its file ID does not. When a root's scan finishes, `src/scan/folder_moves.py` compares its index with the root's previous one by file ID and writes a row to `folder_departures` in `state.sqlite3` for each folder that left its path: the old path, the ID, the ID of the folder it was in, and when. The new path is not stored. The current indexes say where the ID is now, so any number of moves needs no chain. Only the folder that itself moved or was deleted gets a row, never what is below it, and a change of letter case alone gets none.
+
+The comparison needs lasting IDs, so it runs on NTFS volumes only: an index of any other volume leaves `volume` empty in `meta` and records nothing. The first scan after an index without IDs only sets the starting point. A comparison that fails is logged and never fails the scan. A row whose ID no current index has listed for 30 days is dropped (the folder is deleted), so the map holds the folders that still exist somewhere plus a month of deletions. `src/scan/folder_resolve.py` reads it for [`GET /api/v1/folders/resolve`](service-api.md#get-apiv1foldersresolve).
 
 ## The email stage
 

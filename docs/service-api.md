@@ -1,6 +1,6 @@
 # Service API (v1)
 
-folder-explorer is the fleet's one folder and email search and its one archive. Another app on this PC calls it over HTTP instead of keeping its own index or spawning its CLI. Search comes first, then the flagged-mail and filed-mail lists and the front File Explorer folder; the archive verbs follow, under [Archive](#archive). The contract below is version 1: a field is only ever added to it, never renamed or removed, while `schema_version` stays 1. `src/api/search_api.py` owns the states and hit shapes; `tests/api/search/test_search_api_v1.py` pins them, flagged and filed mail included.
+folder-explorer is the fleet's one folder and email search and its one archive. Another app on this PC calls it over HTTP instead of keeping its own index or spawning its CLI. Search comes first, then finding a moved folder, the flagged-mail and filed-mail lists and the front File Explorer folder; the archive verbs follow, under [Archive](#archive). The contract below is version 1: a field is only ever added to it, never renamed or removed, while `schema_version` stays 1. `src/api/search_api.py` owns the states and hit shapes; `tests/api/search/test_search_api_v1.py` pins them, flagged and filed mail included.
 
 ## Calling it
 
@@ -81,6 +81,35 @@ Matching is the Search tab's (docs/folder-search.md): case and accents never mat
 | `people` | for a folder of people, how many people folders it holds, else 0 |
 
 `total` counts every match before `limit`; `truncated` says a cap cut the list. `needs_rescan` names roots whose index predates folder search. `missing` lists the `within` paths no scanned root holds. `page` is this app's Search tab for the same words, relative to its address.
+
+## `GET /api/v1/folders/resolve`
+
+Where the folder behind a stored path is now, for an app that keeps links to folders. `path` is the absolute path as the caller has it; without one the answer is 422. It answers in the [search envelope](#the-search-envelope); `answer` says which case it is, and is `null` when `state` isn't `ok`. It reads no file and writes nothing.
+
+```json
+{"schema_version": 1, "state": "ok", "reason": null, "query": "D:\\Clients\\Alpha\\Budget", "answer": "moved",
+ "path": "D:\\Clients\\Alpha 2025\\Budget", "moved_at": "2026-02-03T01:42:10+01:00", "candidates": [],
+ "truncated": false, "nearest_existing": null}
+```
+
+| `answer` | Means | Carries |
+| --- | --- | --- |
+| `found` | the path exists | `path`, spelled as on disk |
+| `moved` | proven to be the same folder elsewhere: a scan saw its file ID leave the old path, an index lists the ID at the new one, and the disk confirms it there | `path`, and `moved_at`, when the scan that noticed ran |
+| `candidates` | not proven, but some folders may be it; a person picks | `candidates`, `nearest_existing` |
+| `gone` | no such folder and none that looks like it | `nearest_existing` |
+
+A path below a moved folder resolves through it, and moves chain over any number of scans. Each candidate is `{path, name, match}`, at most 10, best first (`truncated` says there were more), and each exists on disk:
+
+| `match` | |
+| --- | --- |
+| `moved` | a folder that was once at this path, but not the only one that was |
+| `name` | the same name (case and accents aside) under `nearest_existing`; more of the old path's other names first, then the closest |
+| `words` | a sibling whose name holds every word of the old name |
+
+`nearest_existing` is the deepest folder on the way to the path that still exists, followed to its new place when that part of the path moved.
+
+A move shows once a scan has run after it, and only for a folder an earlier scan listed with its ID: until then the answer is `candidates` or `gone`. A move to another volume is a new folder, and a folder in the Recycle Bin is `gone`. A path outside every root, or in a root with no finished scan, is `not-configured` with that in `reason`, never `gone`. When the disk can't say (the drive is missing, access denied) the state is `error`. How moves are recorded: [scanning.md](scanning.md#the-move-map).
 
 ## `GET /api/v1/search/emails`
 

@@ -42,6 +42,7 @@ from src.email.archiver.archive import DATE_PREFIX_CHOICES
 from src.email.archiver.archive_sheet import ERR_FAILED, ERR_TIMEOUT, error_document
 from src.email.archiver.suggester import EmailData
 from src.outlook.bridge import pywin32_installed
+from src.request_timing import LongPoll
 from src.settings import config, features
 from src.settings.config import PROJECT_ROOT
 from src.settings.roots import resolve_roots
@@ -72,6 +73,10 @@ PAGE_LIVE_S = 8.0
 PENDING_WAIT_MAX_S = 25.0
 # How often a waiting poll looks for a hand-off, which is the most it delays one.
 PENDING_TICK_S = 0.025
+# The two routes a ``wait`` holds open on purpose: the request timing counts them and never calls them slow.
+LONG_POLLS = (
+    LongPoll("GET", lambda path, query: path in ("/api/archive/pending", "/api/archive/followup") and "wait=" in query),
+)
 # How long a prepared mail can still be filed, and how many are kept at once.
 PREPARED_TTL_S = 30 * 60.0
 PREPARED_MAX = 20

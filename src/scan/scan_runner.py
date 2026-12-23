@@ -14,7 +14,7 @@ from typing import Any, Callable, Optional
 
 from src.email.index import indexer
 from src.email.settings import email_part
-from src.scan import store
+from src.scan import folder_moves, store
 from src.scan.run_state import Derived, derive_run_state
 from src.scan.scan_lock import ScanBusy, ScanLock, probe_lock
 from src.scan.scanner import exclude_keys, scan_to_index
@@ -57,6 +57,7 @@ def _scan_root(root: Root, trigger: str, exclude: frozenset[str] = frozenset(),
                         scan_id, root.key, counters["folders"], counters["files"], now - t0)
 
     logger.info("ℹ️ scan %d started: root %s", scan_id, root.key)
+    previous = store.current_index(root.key)
     try:
         counters = scan_to_index(root.path, store.index_dir() / index_name, root_name=root.name, on_progress=progress,
                                  exclude=exclude)
@@ -64,6 +65,9 @@ def _scan_root(root: Root, trigger: str, exclude: frozenset[str] = frozenset(),
         logger.warning("⚠️ scan %d of root %s failed: %s", scan_id, root.key, exc)
         store.finish_scan(scan_id, store.STATUS_FAILED, {}, None, str(exc))
         return {"root": root.key, "status": store.STATUS_FAILED, "message": str(exc)}
+    if previous is not None and previous["root_path"] == root.path:
+        # Before the scan is recorded: a run that dies in between is compared again by the next one.
+        folder_moves.record(root, store.index_dir() / previous["index_file"], store.index_dir() / index_name)
     store.finish_scan(scan_id, store.STATUS_OK, counters.as_dict(), index_name)
     elapsed = clock() - t0
     logger.info(
@@ -99,6 +103,8 @@ def run_scans(root_keys: Optional[list[str]] = None, trigger: str = "cli", held:
         for stale in store.index_dir().glob("*.part"):
             stale.unlink(missing_ok=True)
         results = [_scan_root(r, trigger, exclude) for r in roots]
+        folder_moves.forget_gone([store.index_dir() / scan["index_file"] for r in resolve_roots(cfg["roots"])
+                                  if (scan := store.current_index(r.key)) is not None])
         store.prune_indexes()
         return results
     finally:

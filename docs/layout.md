@@ -30,7 +30,7 @@ folder-explorer/
 │       ├── serve.py            # vendored HTTP/2 launch module (hypercorn, uvicorn fallback)
 │       ├── routers/            # browse (tree, folder, top, percentile, types, summary), docs (the document viewer), search, emails, scans, settings,
 │       │                       #   archive (the Archive sheet and the macro's hand-off), search_v1 (the
-│       │                       #   versioned search, flagged-mail and filed-mail API other apps call, docs/service-api.md), archive_v1 (the archive
+│       │                       #   versioned search, moved-folder, flagged-mail and filed-mail API other apps call, docs/service-api.md), archive_v1 (the archive
 │       │                       #   verbs over HTTP, each run as the CLI's child), inbox_v1 (the Inbox's list, one mail with its attachments, and archiving it, on archive_v1's one-Outlook-call lock), explorer_v1 (the front File Explorer folder, for a caller on this PC), shortlist (the cleanup shortlist: files marked in Largest, in state.sqlite3), reclaim (Reclaimable's list and move, and the passkey routes), duplicates (the identical files' list, the run button and keeping one copy), data_structure (Settings > Data structure's GET /api/schema)
 │       └── static/             # the PWA: index.html, one ES module per view, app.css, tokens.css, icons;
 │                           #   state.js also holds the page's view of the feature blocks (`isOn`, and `data-features-off` on `<html>`, which app.css reads to hide a block's `[data-feature]` parts);
@@ -115,6 +115,8 @@ folder-explorer/
 │   │   ├── folder_search.py        # folder search over every root's index: the tiers from the words' subtrees, folders of people
 │   │   └── search_tiers.py         # the exact / partial / similar / closest tiers folder and email search rank by, and word similarity
 │   └── scan/
+│       ├── folder_moves.py         # the move map: folders that left their path between two scans, by file ID (docs/scanning.md, "The move map")
+│       ├── folder_resolve.py       # where a stored folder path is now: found, moved, candidates or gone
 │       ├── index.py                # every query over an index, and the open-index pool
 │       ├── scanner.py              # the walk and the index writer
 │       ├── scan_lock.py            # the cross-process scan lock and its free / held / unreadable probe

@@ -57,6 +57,17 @@ CREATE TABLE IF NOT EXISTS scans (
     message TEXT
 );
 CREATE INDEX IF NOT EXISTS scans_root ON scans(root_key, id);
+CREATE TABLE IF NOT EXISTS folder_departures (
+    path_key TEXT NOT NULL,
+    volume TEXT NOT NULL,
+    file_id INTEGER NOT NULL,
+    parent_id INTEGER NOT NULL,
+    name_key TEXT NOT NULL,
+    left_at REAL NOT NULL,
+    listed_at REAL NOT NULL,
+    PRIMARY KEY (path_key, volume, file_id)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS folder_departures_parent ON folder_departures(volume, parent_id, name_key);
 CREATE TABLE IF NOT EXISTS email_runs (
     id INTEGER PRIMARY KEY,
     trigger TEXT NOT NULL,

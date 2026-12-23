@@ -1,10 +1,10 @@
 """Metadata-only directory listing: one directory handle per folder, never a file open.
 
 On Windows each folder is opened once with ``FILE_LIST_DIRECTORY`` and paged
-with ``GetFileInformationByHandleEx(FileFullDirectoryInfo)``. Every record
+with ``GetFileInformationByHandleEx(FileIdBothDirectoryInfo)``. Every record
 carries the name, ``EndOfFile`` (the logical size, what the cloud stores),
-``AllocationSize`` (the bytes on this disk), the attributes and the last
-write time, so a scan reads both figures without opening a single file. That
+``AllocationSize`` (the bytes on this disk), the attributes, the last write
+time and the file ID, so a scan reads them all without opening a single file. That
 is what keeps an online-only OneDrive placeholder online-only: nothing here
 reads data, so the sync client has nothing to download.
 
@@ -24,6 +24,7 @@ import struct
 import sys
 from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +59,11 @@ _FILETIME_TICKS_PER_SECOND = 10_000_000
 # FileNameLength, EaSize (which holds the reparse tag on a reparse point).
 _RECORD = struct.Struct("<IIqqqqqqIII")
 _NAME_OFFSET = _RECORD.size
+# FILE_ID_BOTH_DIR_INFO is the same up to there, then the short name (its
+# length, a pad byte, 12 characters), two pad bytes, FileId and FileName.
+_ID_OFFSET = 96
+_ID_NAME_OFFSET = 104
+_FILE_ID = struct.Struct("<q")
 
 # One 64 KiB page holds several hundred records; bigger pages measured no faster.
 _PAGE_BYTES = 64 * 1024
@@ -74,6 +80,8 @@ class Entry:
     attrs: int
     mtime: int
     reparse_tag: int
+    # The volume's own number for this item, which a rename or a move on the volume keeps; 0 when not known.
+    file_id: int = 0
 
 
 def is_link(entry: Entry) -> bool:
@@ -150,22 +158,41 @@ def _folder_to_open(path: str) -> str:
     return target
 
 
+def folder_id(path: str) -> Optional[tuple[str, int]]:
+    """``(volume, file ID)`` of the folder now at ``path``, a link followed; ``None`` when no folder is there.
+
+    Reads the folder's own metadata, never what it holds. Any other ``OSError`` (access denied, a drive that
+    does not answer) is raised: it does not say the folder is gone.
+    """
+    try:
+        st = os.stat(extended_path(path) if sys.platform == "win32" else path)
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    if not stat.S_ISDIR(st.st_mode):
+        return None
+    low = st.st_ino & 0xFFFF_FFFF_FFFF_FFFF
+    # Signed, as the listing and SQLite hold it.
+    return str(st.st_dev), low - (1 << 64) if low >> 63 else low
+
+
 def _filetime_to_unix(ticks: int) -> int:
     if ticks <= _FILETIME_UNIX_EPOCH:
         return 0
     return (ticks - _FILETIME_UNIX_EPOCH) // _FILETIME_TICKS_PER_SECOND
 
 
-def parse_records(page: bytes | bytearray | memoryview) -> Iterator[Entry]:
-    """Decode one page of FILE_FULL_DIR_INFO records, skipping ``.`` and ``..``."""
+def parse_records(page: bytes | bytearray | memoryview, with_ids: bool = False) -> Iterator[Entry]:
+    """Decode one page of FILE_FULL_DIR_INFO records (FILE_ID_BOTH_DIR_INFO ``with_ids``), skipping ``.`` and ``..``."""
     offset = 0
+    name_offset = _ID_NAME_OFFSET if with_ids else _NAME_OFFSET
     while True:
         nxt, _index, _created, _accessed, written, _changed, eof, alloc, attrs, name_len, ea = _RECORD.unpack_from(page, offset)
-        start = offset + _NAME_OFFSET
+        start = offset + name_offset
         name = bytes(page[start:start + name_len]).decode("utf-16-le")
         if name not in (".", ".."):
             tag = ea if attrs & FILE_ATTRIBUTE_REPARSE_POINT else 0
-            yield Entry(name, bool(attrs & FILE_ATTRIBUTE_DIRECTORY), eof, alloc, attrs, _filetime_to_unix(written), tag)
+            file_id = _FILE_ID.unpack_from(page, offset + _ID_OFFSET)[0] if with_ids else 0
+            yield Entry(name, bool(attrs & FILE_ATTRIBUTE_DIRECTORY), eof, alloc, attrs, _filetime_to_unix(written), tag, file_id)
         if not nxt:
             return
         offset += nxt
@@ -190,9 +217,37 @@ if sys.platform == "win32":
     _FILE_FLAG_BACKUP_SEMANTICS = 0x02000000
     _FILE_FLAG_OPEN_REPARSE_POINT = 0x00200000
     _INVALID_HANDLE = ctypes.c_void_p(-1).value
-    _FILE_FULL_DIRECTORY_INFO = 14
-    _FILE_FULL_DIRECTORY_RESTART_INFO = 15
+    _k32.GetVolumePathNameW.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD]
+    _k32.GetVolumePathNameW.restype = wintypes.BOOL
+    _k32.GetVolumeInformationW.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD, ctypes.c_void_p,
+                                           ctypes.c_void_p, ctypes.c_void_p, wintypes.LPWSTR, wintypes.DWORD]
+    _k32.GetVolumeInformationW.restype = wintypes.BOOL
+
+    # (next page, first page) of each information class.
+    _FILE_ID_BOTH_DIRECTORY_INFO = (10, 11)
+    _FILE_FULL_DIRECTORY_INFO = (14, 15)
     _ERROR_NO_MORE_FILES = 18
+    # How a file system that has no file IDs to list refuses the class: not supported, invalid parameter, invalid level.
+    _NO_ID_CLASS = (50, 87, 124)
+
+    def lasting_folder_id(path: str) -> Optional[tuple[str, int]]:
+        """:func:`folder_id` on a volume whose file IDs outlive a rename and are never handed on; else ``None``.
+
+        Only NTFS says so: FAT and exFAT number an item by its place on the disk, and ReFS needs 128 bits.
+        """
+        target = os.path.realpath(path)
+        volume = ctypes.create_unicode_buffer(32_768)
+        file_system = ctypes.create_unicode_buffer(64)
+        if not _k32.GetVolumePathNameW(target, volume, len(volume)):
+            return None
+        if not _k32.GetVolumeInformationW(volume.value, None, 0, None, None, None, file_system, len(file_system)):
+            return None
+        if file_system.value != "NTFS":
+            return None
+        try:
+            return folder_id(target)
+        except OSError:
+            return None
 
     def list_dir(path: str) -> Iterator[Entry]:
         """Every record in ``path``, read through one directory handle.
@@ -208,20 +263,27 @@ if sys.platform == "win32":
         if handle is None or handle == _INVALID_HANDLE:
             raise ctypes.WinError(ctypes.get_last_error())
         page = ctypes.create_string_buffer(_PAGE_BYTES)
-        info_class = _FILE_FULL_DIRECTORY_RESTART_INFO
+        classes, first = _FILE_ID_BOTH_DIRECTORY_INFO, True
         try:
             while True:
-                if not _k32.GetFileInformationByHandleEx(handle, info_class, page, _PAGE_BYTES):
+                if not _k32.GetFileInformationByHandleEx(handle, classes[first], page, _PAGE_BYTES):
                     err = ctypes.get_last_error()
                     if err == _ERROR_NO_MORE_FILES:
                         return
+                    if first and err in _NO_ID_CLASS and classes is _FILE_ID_BOTH_DIRECTORY_INFO:
+                        classes = _FILE_FULL_DIRECTORY_INFO
+                        continue
                     raise ctypes.WinError(err)
-                info_class = _FILE_FULL_DIRECTORY_INFO
-                yield from parse_records(memoryview(page).cast("B"))
+                first = False
+                yield from parse_records(memoryview(page).cast("B"), classes is _FILE_ID_BOTH_DIRECTORY_INFO)
         finally:
             _k32.CloseHandle(handle)
 
 else:
+
+    def lasting_folder_id(path: str) -> Optional[tuple[str, int]]:
+        """Always ``None``: an inode number is handed on once its folder is deleted, so it names nothing across scans."""
+        return None
 
     def list_dir(path: str) -> Iterator[Entry]:
         """Every record in ``path`` from ``os.scandir`` + ``lstat``; symlinks reported as links."""

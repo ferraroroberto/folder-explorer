@@ -1,4 +1,4 @@
-"""The move map: which folder used to be at a path that a later scan no longer finds it at.
+"""The move map: the folders that left their path between two scans, by file ID.
 
 Each finished scan is compared with the root's previous index by file ID, the
 volume's own number for a folder, which a rename or a move on the volume keeps.

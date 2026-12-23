@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS folder_departures (
     PRIMARY KEY (path_key, volume, file_id)
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS folder_departures_parent ON folder_departures(volume, parent_id, name_key);
+CREATE INDEX IF NOT EXISTS folder_departures_folder ON folder_departures(file_id, volume);
 CREATE TABLE IF NOT EXISTS email_runs (
     id INTEGER PRIMARY KEY,
     trigger TEXT NOT NULL,

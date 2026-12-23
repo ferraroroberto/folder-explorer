@@ -16,15 +16,17 @@ import time
 from dataclasses import dataclass, replace
 from typing import Any, Callable, ContextManager, Optional
 
-from src import config, store, winfs
-from src.child import start_child
 from src.duplicates import candidates, check, hasher, repository
 from src.duplicates.candidates import Candidate
-from src.folder_search import open_scanned
+from src.files import winfs
 from src.reclaim import verify
-from src.roots import onedrive_folders, resolve_roots
-from src.run_state import Derived, derive_run_state
-from src.scan_lock import ScanLock, probe_lock
+from src.scan import store
+from src.scan.run_state import Derived, derive_run_state
+from src.scan.scan_lock import ScanLock, probe_lock
+from src.search.folder_search import open_scanned
+from src.settings import config
+from src.settings.roots import onedrive_folders, resolve_roots
+from src.windows.child import start_child
 
 logger = logging.getLogger(__name__)
 

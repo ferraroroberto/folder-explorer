@@ -20,7 +20,7 @@ import sys
 from contextlib import contextmanager
 from typing import BinaryIO, Callable, Iterator
 
-from src import winfs
+from src.files import winfs
 from src.reclaim import verify
 
 logger = logging.getLogger(__name__)

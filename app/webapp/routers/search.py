@@ -21,8 +21,15 @@ from app.webapp.feature_gate import require
 from app.webapp.routers.archive import SHOW_TIMEOUT_S, archive_status, bridge
 from app.webapp.routers.browse import scanned_path_or_http
 from app.webapp.state import EMAILS, doc_hits, folder_hits, locate
-from src import config, features, store
-from src.desktop import (
+from src.docs.listing import MAX_PAGE
+from src.docs.listing import PAGE as DOC_PAGE
+from src.email.content.body import ERR_NOT_SET_UP, ERR_OUTSIDE, failed, fetch_body
+from src.email.search.search import PAGE, SORTS, EmailIndex
+from src.email.settings import EmailPart, email_part
+from src.scan import store
+from src.settings import config, features
+from src.settings.roots import Root, resolve_roots, under_any
+from src.windows.desktop import (
     GoneError,
     ensure_there,
     open_in_explorer,
@@ -30,12 +37,6 @@ from src.desktop import (
     open_item,
     outlook_exe,
 )
-from src.docs.listing import MAX_PAGE
-from src.docs.listing import PAGE as DOC_PAGE
-from src.email.body import ERR_NOT_SET_UP, ERR_OUTSIDE, failed, fetch_body
-from src.email.search import PAGE, SORTS, EmailIndex
-from src.email.settings import EmailPart, email_part
-from src.roots import Root, resolve_roots, under_any
 
 router = APIRouter(prefix="/api")
 

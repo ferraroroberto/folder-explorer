@@ -11,10 +11,10 @@ from typing import Any
 import pytest
 
 from src.email import reader
-from src.email.manifest import Manifest, MsgFile
+from src.email.index.manifest import Manifest, MsgFile
+from src.email.index.schema import import_index, open_writer
+from src.email.index.stage import Stage
 from src.email.reader import ERR_PARSE, ReadError
-from src.email.schema import import_index, open_writer
-from src.email.stage import Stage
 from tests.email_fixture import build_email_index
 
 MB = 1024 * 1024
@@ -184,7 +184,7 @@ def test_progress_reports_the_total_before_the_first_read_then_done(conn: sqlite
             assert seen[0]["to_index"] == 3 and seen[0]["done"] == 0
         return inner(path, preview)
 
-    monkeypatch.setattr("src.email.stage.PROGRESS_EVERY_S", 0.0)
+    monkeypatch.setattr("src.email.index.stage.PROGRESS_EVERY_S", 0.0)
     counts = Stage(conn, None, read, seen.append).run([Manifest(FOLDER, files, True)]).as_dict()
     assert counts["to_index"] == 3 and counts["done"] == 3 and counts["unchanged"] == 1 and counts["files"] == 4
     assert [s["done"] for s in seen] == sorted(s["done"] for s in seen) and seen[-1] == counts

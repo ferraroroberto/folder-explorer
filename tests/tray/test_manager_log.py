@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 
 from app.webapp import manager as manager_module
-from src import store
+from src.scan import store
 
 
 @pytest.mark.parametrize("oversized", [False, True], ids=["small-log", "oversized-log"])

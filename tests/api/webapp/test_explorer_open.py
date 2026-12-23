@@ -1,6 +1,6 @@
 """Opening a folder fast: new window or the reused one, the capped existence check, and bringing the window forward.
 
-Nothing here touches the shell: the launch seams in ``src.desktop`` are
+Nothing here touches the shell: the launch seams in ``src.windows.desktop`` are
 recorders, the window watch is replaced, and the foreground calls run against
 fake ``win32`` modules. Every path is invented.
 """
@@ -17,8 +17,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.webapp.server import app
-from src import config, desktop, explorer_window, window_front
-from src.explorer_window import is_shown_tab
+from src.settings import config
+from src.windows import desktop, explorer_window, window_front
+from src.windows.explorer_window import is_shown_tab
 from tests.conftest import write_config
 
 FOLDER = r"X:\Invented\Projects"
@@ -263,7 +264,7 @@ def test_follow_logs_the_shown_and_front_times(monkeypatch: pytest.MonkeyPatch, 
     monkeypatch.setattr(window_front, "_shown_folders", lambda shell: shown.pop(0) if len(shown) > 1 else shown[0])
     fronted: list[int] = []
     monkeypatch.setattr(window_front, "bring_to_front", lambda hwnd: fronted.append(hwnd) or True)
-    with caplog.at_level("INFO", logger="src.window_front"):
+    with caplog.at_level("INFO", logger="src.windows.window_front"):
         window_front.follow(FOLDER, set(), time.perf_counter())
     assert fronted == [3]
     assert any("window shown at" in r.getMessage() and "in front at" in r.getMessage() for r in caplog.records)
@@ -276,7 +277,7 @@ def test_follow_says_when_no_window_showed_the_folder(monkeypatch: pytest.Monkey
     monkeypatch.setitem(sys.modules, "win32com.client", fake_client)
     monkeypatch.setattr(window_front, "_shown_folders", lambda shell: {})
     monkeypatch.setattr(window_front, "FOLLOW_TIMEOUT_S", 0.05)
-    with caplog.at_level("INFO", logger="src.window_front"):
+    with caplog.at_level("INFO", logger="src.windows.window_front"):
         window_front.follow(FOLDER, set(), time.perf_counter())
     assert any("no File Explorer window showed the folder" in r.getMessage() for r in caplog.records)
 

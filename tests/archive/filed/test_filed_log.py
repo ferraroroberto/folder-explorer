@@ -15,16 +15,17 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.webapp.server import app
-from src import runtime_files, store
-from src.email import archive_sheet, filed_log
-from src.email import renumber as renumber_module
+from src.email.archiver import archive_sheet, filed_log
+from src.email.archiver import renumber as renumber_module
+from src.email.archiver.renumber import MsgFacts, renumber_folder
 from src.email.batch import fix_cut_names
 from src.email.batch import verbs as batch
 from src.email.batch.revert import revert
-from src.email.manifest import Manifest, MsgFile
-from src.email.renumber import MsgFacts, renumber_folder
-from src.email.repository import EmailRepository, open_index
-from src.email.stage import Stage
+from src.email.index.manifest import Manifest, MsgFile
+from src.email.index.repository import EmailRepository, open_index
+from src.email.index.stage import Stage
+from src.files import runtime_files
+from src.scan import store
 from tests.archive.batch_support import (  # noqa: F401 - fixtures are used by name
     FakeOutlookClient,
     _mail,

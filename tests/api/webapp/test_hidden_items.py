@@ -12,9 +12,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.webapp.server import app
-from src import winfs
-from src.index import Index, open_index
-from src.scanner import (
+from src.files import winfs
+from src.scan.index import Index, open_index
+from src.scan.scanner import (
     HIDDEN_INSIDE,
     HIDDEN_ITSELF,
     VISIBLE,

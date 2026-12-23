@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from src import store
+from src.scan import store
 
 
 def test_the_index_size_is_summed_again_only_on_a_change_or_once_it_aged_out(

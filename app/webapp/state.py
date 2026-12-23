@@ -8,13 +8,20 @@ from contextlib import ExitStack
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
-from src import folder_search, store
 from src.docs import dropmatch, listing
-from src.email.search import EmailIndexHolder
-from src.folder_search import item_path
-from src.index import Index, IndexPool
+from src.email.search.search import EmailIndexHolder
 from src.request_timing import RequestStats
-from src.roots import Root, innermost_root, names_below, resolve_roots, under_any
+from src.scan import store
+from src.scan.index import Index, IndexPool
+from src.search import folder_search
+from src.search.folder_search import item_path
+from src.settings.roots import (
+    Root,
+    innermost_root,
+    names_below,
+    resolve_roots,
+    under_any,
+)
 
 logger = logging.getLogger(__name__)
 

@@ -11,12 +11,13 @@ from fastapi.testclient import TestClient
 
 from app import outlook
 from app.webapp.server import app
-from src import config
-from src.email import archive_sheet, mailboxes
+from src.email.archiver import archive_sheet
 from src.email.batch.dismiss import dismiss
 from src.email.batch.revert import revert
 from src.email.batch.verbs import apply
+from src.email.index import mailboxes
 from src.outlook import client as outlook_client
+from src.settings import config
 from tests.archive.batch_support import (  # noqa: F401
     FAKE_STORE_ID,
     FakeOutlookClient,

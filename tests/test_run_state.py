@@ -7,9 +7,15 @@ from typing import Any, Optional
 
 import pytest
 
-from src import runtime_files
-from src.run_state import MEANING, STOPPED_EARLY, Derived, RunState, derive_run_state
-from src.scan_lock import ScanBusy, ScanLock, probe_lock
+from src.files import runtime_files
+from src.scan.run_state import (
+    MEANING,
+    STOPPED_EARLY,
+    Derived,
+    RunState,
+    derive_run_state,
+)
+from src.scan.scan_lock import ScanBusy, ScanLock, probe_lock
 
 T, F, U = True, False, None
 

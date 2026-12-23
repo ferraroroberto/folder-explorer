@@ -9,10 +9,11 @@ from fastapi import APIRouter, Body
 from fastapi.responses import JSONResponse
 
 from app.webapp.state import refresh_pool
-from src import config, scan_runner, store
-from src.roots import Root, resolve_roots
-from src.run_state import RunState, derive_run_state
-from src.scan_lock import ScanBusy
+from src.scan import scan_runner, store
+from src.scan.run_state import RunState, derive_run_state
+from src.scan.scan_lock import ScanBusy
+from src.settings import config
+from src.settings.roots import Root, resolve_roots
 
 router = APIRouter(prefix="/api")
 

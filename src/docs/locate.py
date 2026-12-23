@@ -15,7 +15,7 @@ import re
 from typing import Any, Optional
 from urllib.parse import unquote, urlencode
 
-from src.index import Index
+from src.scan.index import Index
 
 # A scheme (https:, mailto:, file:) or a drive (C:); either means the link is not relative to the document.
 _SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")

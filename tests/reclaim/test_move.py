@@ -7,11 +7,12 @@ from typing import Any
 
 import pytest
 
-from src import folder_search, scan_runner, store
-from src.index import Index, open_index
 from src.reclaim import index_patch, move, recycle, rules, verify
-from src.roots import Root
-from src.scan_lock import ScanBusy
+from src.scan import scan_runner, store
+from src.scan.index import Index, open_index
+from src.scan.scan_lock import ScanBusy
+from src.search import folder_search
+from src.settings.roots import Root
 from tests.reclaim.invented import MB, NOW, ROOT, Drive, drive, full, scanned
 
 DRIVE = Root("q", "Q", ROOT, "local")

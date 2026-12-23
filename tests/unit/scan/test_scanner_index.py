@@ -8,9 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from src import index, winfs
-from src.index import Index, IndexPool, open_index
-from src.scanner import extension, scan_to_index
+from src.files import winfs
+from src.scan import index
+from src.scan.index import Index, IndexPool, open_index
+from src.scan.scanner import extension, scan_to_index
 from tests.fixture_tree import FILES, TOTAL_BYTES, build_tree
 
 

@@ -37,12 +37,11 @@ from contextlib import contextmanager
 from typing import Any, Optional
 
 from app.webapp.bind import resolve_bind
-from src import config, features, safe_outbound, store
-from src.com_apartment import com_apartment
-from src.email import archive_sheet
-from src.email.archive import DATE_PREFIX_CHOICES
-from src.email.archive_settings import get_mailbox_archive_folder
-from src.email.archive_sheet import (
+from src import safe_outbound
+from src.email.archiver import archive_sheet
+from src.email.archiver.archive import DATE_PREFIX_CHOICES
+from src.email.archiver.archive_settings import get_mailbox_archive_folder
+from src.email.archiver.archive_sheet import (
     ERR_FAILED,
     ERR_GONE,
     ERR_NO_COM,
@@ -52,11 +51,14 @@ from src.email.archive_sheet import (
     SheetError,
     error_document,
 )
-from src.email.mailboxes import MailboxRegistryError, load_mailbox_registry
+from src.email.index.mailboxes import MailboxRegistryError, load_mailbox_registry
 from src.outlook import bridge
 from src.outlook.client import OutlookClient
 from src.outlook.mapi import MailboxNotInOutlookError, OutlookUnavailableError
-from src.stage_timer import StageTimer, process_age_ms
+from src.scan import store
+from src.scan.stage_timer import StageTimer, process_age_ms
+from src.settings import config, features
+from src.windows.com_apartment import com_apartment
 
 logger = logging.getLogger("app.outlook")
 

@@ -17,8 +17,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.webapp.server import app
-from src import winfs
 from src.docs import reader
+from src.files import winfs
 from tests.fixture_tree import PAGE_CSS, PAGE_JS, PAGES_FOLDER, SKETCH_HTML, TINY_PNG
 
 LOCAL = ("127.0.0.1", 50000)

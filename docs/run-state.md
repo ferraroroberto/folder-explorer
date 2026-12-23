@@ -1,6 +1,6 @@
 # Run state
 
-Whether a disk scan, an email-stage run or a duplicates run is running, finished, failed or died is one declared state, `RunState` in `src/run_state.py`, derived in one place by `derive_run_state`.
+Whether a disk scan, an email-stage run or a duplicates run is running, finished, failed or died is one declared state, `RunState` in `src/scan/run_state.py`, derived in one place by `derive_run_state`.
 
 ## Why it is declared
 

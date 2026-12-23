@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 from fastapi import HTTPException
 
-from src import config, features
+from src.settings import config, features
 
 
 def require(key: str) -> Callable[[], None]:

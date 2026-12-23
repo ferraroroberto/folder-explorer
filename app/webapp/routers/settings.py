@@ -15,9 +15,11 @@ from app.webapp.build import BUILD_INFO
 from app.webapp.feature_gate import require
 from app.webapp.routers.archive import OFF_REASON, archive_status, bridge_off
 from app.webapp.state import REQUEST_STATS
-from src import config, features, file_assoc, folder_lists, store
 from src.health_routes import health_router
 from src.remote_bind import hint
+from src.scan import store
+from src.settings import config, features, folder_lists
+from src.windows import file_assoc
 
 logger = logging.getLogger(__name__)
 

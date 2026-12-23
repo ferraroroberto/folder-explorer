@@ -6,10 +6,15 @@ from pathlib import Path
 
 import pytest
 
-from src.email import archive_sheet
-from src.email.archive_sheet import ERR_ALREADY, ERR_NO_ROOT, ERR_OUTSIDE, SheetError
-from src.email.repository import open_index
-from src.explorer_window import ExplorerUnavailableError
+from src.email.archiver import archive_sheet
+from src.email.archiver.archive_sheet import (
+    ERR_ALREADY,
+    ERR_NO_ROOT,
+    ERR_OUTSIDE,
+    SheetError,
+)
+from src.email.index.repository import open_index
+from src.windows.explorer_window import ExplorerUnavailableError
 from tests.archive.batch_support import (  # noqa: F401
     FakeOutlookClient,
     _index_archived_file,
@@ -40,7 +45,7 @@ def test_the_save_writes_the_mail_and_leaves_tagging_and_indexing_to_the_follow_
         cfg: dict, archive_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     cfg["outlook"]["add_category"] = True
     spawned: list[tuple[str, str]] = []
-    monkeypatch.setattr("src.email.indexer.spawn", lambda trigger, scope: spawned.append((trigger, scope)))
+    monkeypatch.setattr("src.email.index.indexer.spawn", lambda trigger, scope: spawned.append((trigger, scope)))
     client, item = _client_with("Kickoff agenda")
     doc, saved = archive_sheet.save_mail(client, cfg, item, str(archive_root), "Filed")
     assert doc["ok"] and Path(doc["files"][0]).is_file()
@@ -57,7 +62,7 @@ def test_every_step_after_the_save_runs_and_each_failure_is_reported(
     def no_child(trigger: str, scope: str) -> None:
         raise OSError("no process")
 
-    monkeypatch.setattr("src.email.indexer.spawn", no_child)
+    monkeypatch.setattr("src.email.index.indexer.spawn", no_child)
     client, item = _client_with("No tag, no index")
     client.category_should_fail = True
     _, saved = archive_sheet.save_mail(client, cfg, item, str(archive_root), "Filed")
@@ -208,7 +213,7 @@ def test_a_move_outlook_refuses_is_reported_and_the_file_and_the_other_steps_sta
         cfg: dict, archive_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     cfg["outlook"].update(add_category=True, move_to_archive=True)
     spawned: list[tuple[str, str]] = []
-    monkeypatch.setattr("src.email.indexer.spawn", lambda trigger, scope: spawned.append((trigger, scope)))
+    monkeypatch.setattr("src.email.index.indexer.spawn", lambda trigger, scope: spawned.append((trigger, scope)))
     client, item = _client_with("Kickoff agenda")
     client.move_should_fail = True
     doc, saved = archive_sheet.save_mail(client, cfg, item, str(archive_root / "Project Alpha"), "Filed")
@@ -289,8 +294,8 @@ def test_the_row_written_at_filing_carries_the_ids_the_lookup_uses(cfg: dict, ar
 
 
 def test_the_email_stage_completes_the_row_filing_wrote_instead_of_adding_another(cfg: dict, archive_root: Path) -> None:
-    from src.email.manifest import Manifest, MsgFile
-    from src.email.stage import Stage
+    from src.email.index.manifest import Manifest, MsgFile
+    from src.email.index.stage import Stage
 
     client, item = _client_with("Stage meets row")
     doc = _file(client, cfg, item, str(archive_root), None)

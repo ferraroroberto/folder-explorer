@@ -30,10 +30,11 @@ import subprocess
 import sys
 from typing import Any, Optional
 
-from src import desktop, winfs
-from src.child import run_child
-from src.com_apartment import ComUnavailableError, com_apartment
+from src.files import winfs
 from src.reclaim import verify
+from src.windows import desktop
+from src.windows.child import run_child
+from src.windows.com_apartment import ComUnavailableError, com_apartment
 
 logger = logging.getLogger(__name__)
 

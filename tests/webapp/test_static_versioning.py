@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from src.static_versioning import expand_includes
+from src.api.static_versioning import expand_includes
 
 
 def test_include_is_replaced_by_the_fragment(tmp_path: Path) -> None:
@@ -40,8 +40,8 @@ def test_the_real_index_serves_its_sprite_inline() -> None:
 
 def test_added_assets_are_stamped_and_never_replace_a_known_hash() -> None:
     from app.webapp.build import STATIC_DIR
-    from src.config import PROJECT_ROOT
-    from src.static_versioning import BuildInfo
+    from src.api.static_versioning import BuildInfo
+    from src.settings.config import PROJECT_ROOT
 
     info = BuildInfo(STATIC_DIR, PROJECT_ROOT)
     info.add_assets(["js-bundle/main.js"])

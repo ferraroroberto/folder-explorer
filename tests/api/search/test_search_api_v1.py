@@ -13,9 +13,11 @@ from fastapi.testclient import TestClient
 from app.webapp.routers import search_v1
 from app.webapp.server import app
 from app.webapp.state import EMAILS
-from src import scan_runner, search_api, store
-from src.email import filed_log, indexer
-from src.email.query import compile_query
+from src.api import search_api
+from src.email.archiver import filed_log
+from src.email.index import indexer
+from src.email.search.query import compile_query
+from src.scan import scan_runner, store
 from tests.conftest import write_config
 from tests.email_fixture import build_email_index
 from tests.fixture_tree import build_tree

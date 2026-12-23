@@ -12,7 +12,6 @@ import logging
 from dataclasses import dataclass
 from typing import Any, Optional, Protocol
 
-from src.roots import under_any
 from src.search_window.model import (
     FOLDERS,
     HINTS,
@@ -24,6 +23,7 @@ from src.search_window.model import (
     folder_row,
     plain,
 )
+from src.settings.roots import under_any
 
 logger = logging.getLogger(__name__)
 

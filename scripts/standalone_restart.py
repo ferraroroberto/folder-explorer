@@ -44,9 +44,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from src import config, safe_outbound
+from src import safe_outbound
 from src.build_info import resolve_git_sha
 from src.no_window import NO_WINDOW
+from src.settings import config
 
 # abspath, not resolve(): the command lines to match carry the path tray.bat was started under,
 # which a junction or subst drive would make differ from the resolved one.

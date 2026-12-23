@@ -12,10 +12,10 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import Any, Optional
 
-from src import winfs
-from src.index import Index
+from src.files import winfs
 from src.reclaim import find, rules
-from src.roots import Root
+from src.scan.index import Index
+from src.settings.roots import Root
 
 
 def path_key(parts: list[str] | tuple[str, ...]) -> str:

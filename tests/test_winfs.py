@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from src import winfs
+from src.files import winfs
 from tests.fixture_tree import make_compressed, make_sparse
 
 

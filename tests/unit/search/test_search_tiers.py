@@ -10,12 +10,12 @@ from typing import Iterator
 
 import pytest
 
-from src import search_tiers as tiers
-from src import winfs
-from src.folder_search import search
-from src.index import Index, open_index
-from src.roots import Root
-from src.scanner import scan_to_index
+from src.files import winfs
+from src.scan.index import Index, open_index
+from src.scan.scanner import scan_to_index
+from src.search import search_tiers as tiers
+from src.search.folder_search import search
+from src.settings.roots import Root
 
 # Invented folders: a project tree, a long word for two-letter typos, and look-alike names.
 FOLDERS = (

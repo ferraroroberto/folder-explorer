@@ -1,6 +1,6 @@
 # Email search: matching and ranking
 
-How Search's **Emails** mode matches a query against the email index. The Search tab, the tray's Quick search and `GET /api/v1/search/emails` ([service-api.md](service-api.md)) all answer from the same code (`src/email/search.py`).
+How Search's **Emails** mode matches a query against the email index. The Search tab, the tray's Quick search and `GET /api/v1/search/emails` ([service-api.md](service-api.md)) all answer from the same code (`src/email/search/search.py`).
 
 ## Matching
 
@@ -8,7 +8,7 @@ The index is read-only: this app's own, or another app's named by `email.index_p
 
 ## Tiers
 
-Results come in the tiers folder search ranks by (`src/search_tiers.py`, [folder-search.md](folder-search.md)), never interleaved:
+Results come in the tiers folder search ranks by (`src/search/search_tiers.py`, [folder-search.md](folder-search.md)), never interleaved:
 
 | Tier | Holds | Within the tier |
 | --- | --- | --- |
@@ -29,11 +29,11 @@ Each word is one FTS5 lookup, and near and closest words come from the index's o
 
 | Cap | Where | What it bounds |
 | --- | --- | --- |
-| `MAX_WORDS` 30 | `src/email/relaxed.py` | free words counted towards a tier |
-| `MAX_FUZZY_WORDS` 8 | `src/email/relaxed.py` | words looked up by near spelling or closest word |
-| `MAX_NEAR` 40, `MAX_TWO_EDIT` 40 | `src/index.py`, `src/search_tiers.py` | near words per query word |
-| `LOWER_LIMIT` 200 | `src/email/relaxed.py` | `partial` and `similar` mails listed |
-| `CLOSEST_MAILS` 200 | `src/email/relaxed.py` | mails one closest word brings |
-| `CLOSEST_WORDS` 20, `CLOSEST_LIMIT` 20 | `src/search_tiers.py` | closest words per query word, and closest results |
+| `MAX_WORDS` 30 | `src/email/search/relaxed.py` | free words counted towards a tier |
+| `MAX_FUZZY_WORDS` 8 | `src/email/search/relaxed.py` | words looked up by near spelling or closest word |
+| `MAX_NEAR` 40, `MAX_TWO_EDIT` 40 | `src/scan/index.py`, `src/search/search_tiers.py` | near words per query word |
+| `LOWER_LIMIT` 200 | `src/email/search/relaxed.py` | `partial` and `similar` mails listed |
+| `CLOSEST_MAILS` 200 | `src/email/search/relaxed.py` | mails one closest word brings |
+| `CLOSEST_WORDS` 20, `CLOSEST_LIMIT` 20 | `src/search/search_tiers.py` | closest words per query word, and closest results |
 
 On a real index of about 18,700 mails and 46,000 words, a query that reaches the lower tiers answers in 6 to 250 ms, within what a broad `exact` query takes there (about 100 to 370 ms, most of it the facets). Reading the vocabulary adds about 60 ms to the first such query after the index changes (about 200 ms on a cold start). On a slower PC the times grow with the caps above.

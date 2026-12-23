@@ -19,7 +19,7 @@ from __future__ import annotations
 import os
 import threading
 
-from src.email.archive import (
+from src.email.archiver.archive import (
     _MAX_DEDUPE_ATTEMPTS,
     EmailArchiver,
     _fit_filename_to_path,

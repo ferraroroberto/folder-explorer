@@ -13,10 +13,10 @@ import os
 from dataclasses import dataclass
 from typing import Any
 
-from src import store
 from src.docs.reader import is_document
-from src.index import Index, open_index
-from src.roots import Root, innermost_root, names_below
+from src.scan import store
+from src.scan.index import Index, open_index
+from src.settings.roots import Root, innermost_root, names_below
 
 MESSAGES = {
     "not_document": "Only Markdown files open in folder-explorer.",

@@ -20,10 +20,12 @@ from urllib.parse import urlencode
 import requests
 
 from app.webapp.bind import page_base, resolve_bind
-from src import config, desktop, store
 from src.docs.launch import NotPlaced, Place, place_of
 from src.pooled_http import build_session, pooled_request
-from src.roots import resolve_roots
+from src.scan import store
+from src.settings import config
+from src.settings.roots import resolve_roots
+from src.windows import desktop
 
 logger = logging.getLogger("app.launcher")
 

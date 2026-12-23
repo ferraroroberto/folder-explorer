@@ -4,7 +4,7 @@ The ``revert`` verb: undo an ``apply`` -- delete its files and put each mail bac
 Only the listed files are touched, and only those inside the email folders;
 anything else is refused per file with its reason. Deleting a ``.msg`` drops
 its index row in the same step, so ``plan`` stops reporting the mail as
-archived before the next scan, and its filing-log row (``src/email/filed_log.py``).
+archived before the next scan, and its filing-log row (``src/email/archiver/filed_log.py``).
 """
 from __future__ import annotations
 
@@ -12,10 +12,14 @@ import logging
 import os
 from typing import Any
 
-from src.email import filed_log
-from src.email.archive_paths import archive_roots as _archive_roots
-from src.email.archive_paths import resolve_under_roots as _resolve_under_roots
-from src.email.archive_settings import get_mailbox_archive_folder, get_outlook_category
+from src.email.archiver import filed_log
+from src.email.archiver.archive_paths import archive_roots as _archive_roots
+from src.email.archiver.archive_paths import resolve_under_roots as _resolve_under_roots
+from src.email.archiver.archive_settings import (
+    get_mailbox_archive_folder,
+    get_outlook_category,
+)
+from src.email.archiver.naming import normalize_message_id
 from src.email.batch.common import (
     ERROR_BAD_DECISION,
     envelope,
@@ -23,9 +27,8 @@ from src.email.batch.common import (
     unique_folders,
 )
 from src.email.batch.move import ERROR_MOVE_FAILED
-from src.email.mailboxes import Mailbox
-from src.email.naming import normalize_message_id
-from src.email.repository import EmailRepository, open_index
+from src.email.index.mailboxes import Mailbox
+from src.email.index.repository import EmailRepository, open_index
 
 logger = logging.getLogger(__name__)
 

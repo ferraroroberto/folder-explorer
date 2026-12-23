@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.webapp.server import app
-from src import store
+from src.scan import store
 from tests.conftest import write_config
 from tests.fixture_tree import build_tree
 

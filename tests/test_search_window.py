@@ -18,7 +18,6 @@ from fastapi.testclient import TestClient
 from app.webapp.routers import search as search_routes
 from app.webapp.server import app
 from app.webapp.state import EMAILS
-from src import config
 from src.search_window.client import UNREACHABLE, ApiError, SearchClient, Unreachable
 from src.search_window.model import (
     EMAILS as EMAIL_TAB,
@@ -37,6 +36,7 @@ from src.search_window.model import (
     plain,
     words,
 )
+from src.settings import config
 from tests.conftest import write_config
 from tests.email_fixture import build_email_index
 from tests.fixture_tree import build_tree
@@ -270,7 +270,7 @@ def test_the_window_reads_only_through_the_api() -> None:
     package = Path(__file__).resolve().parents[1] / "src" / "search_window"
     for source in package.glob("*.py"):
         imports = [ln.strip() for ln in source.read_text(encoding="utf-8").splitlines() if ln.strip().startswith(("import ", "from "))]
-        for banned in ("sqlite3", "src.index", "src.store", "src.email", "src.folder_search", "src.desktop"):
+        for banned in ("sqlite3", "src.scan.index", "src.scan.store", "src.email", "src.search.folder_search", "src.windows.desktop"):
             assert not [ln for ln in imports if banned in ln], "%s imports %s" % (source.name, banned)
 
 

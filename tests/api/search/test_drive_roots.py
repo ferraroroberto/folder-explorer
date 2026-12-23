@@ -15,10 +15,11 @@ from fastapi.testclient import TestClient
 
 from app.webapp.routers import search as search_routes
 from app.webapp.server import app
-from src import desktop, folder_search
-from src.index import Index, open_index
-from src.roots import resolve_roots
-from src.scanner import scan_to_index
+from src.scan.index import Index, open_index
+from src.scan.scanner import scan_to_index
+from src.search import folder_search
+from src.settings.roots import resolve_roots
+from src.windows import desktop
 from tests.conftest import write_config
 from tests.fixture_tree import build_tree
 

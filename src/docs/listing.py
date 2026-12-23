@@ -13,9 +13,9 @@ import threading
 from typing import Any, Sequence
 
 from src.docs import reader
-from src.folder_match import fold
-from src.index import Index
-from src.roots import Root
+from src.scan.index import Index
+from src.search.folder_match import fold
+from src.settings.roots import Root
 
 # The index keeps an extension lower-case and without its dot; the reader owns which ones are documents.
 EXTS = tuple(sorted(e.lstrip(".") for e in reader.DOC_EXTS))

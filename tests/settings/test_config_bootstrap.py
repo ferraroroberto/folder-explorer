@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.webapp.server import app
-from src import config
+from src.settings import config
 
 LOCAL = ("127.0.0.1", 50000)
 

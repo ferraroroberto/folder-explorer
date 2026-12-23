@@ -11,9 +11,10 @@ from fastapi.testclient import TestClient
 from app.webapp.routers import duplicates, reclaim
 from app.webapp.server import app
 from app.webapp.state import POOL
-from src import config, desktop
 from src.duplicates import move, stage
 from src.reclaim import passkey, recycle
+from src.settings import config
+from src.windows import desktop
 from tests.duplicates.invented import ONEDRIVE, A, Files, drive
 from tests.reclaim.authenticator import Authenticator
 from tests.reclaim.invented import MB

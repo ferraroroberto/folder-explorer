@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from src import atomic_write, runtime_files
+from src.files import atomic_write, runtime_files
 
 
 @pytest.mark.parametrize("folder", runtime_files.CODE_FOLDERS)

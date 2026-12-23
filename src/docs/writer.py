@@ -8,7 +8,7 @@ byte moves). Every save reads the file again through ``src/docs/reader.py``
 and compares its version (the listing's modified time, the size and a hash of
 the bytes) with the one the editor opened; any difference is a
 :class:`Conflict`, never a silent overwrite. The new bytes go through
-``src/atomic_write.py``, so the file is the old copy or the new one, never half.
+``src/files/atomic_write.py``, so the file is the old copy or the new one, never half.
 
 The file keeps its shape: a UTF-8 byte-order mark, its line ends and whether
 it ends in a newline. An unchanged text writes nothing, so a file with mixed
@@ -28,9 +28,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
-from src import runtime_files, store
-from src.atomic_write import atomic_write_bytes, is_held
 from src.docs import reader
+from src.files import runtime_files
+from src.files.atomic_write import atomic_write_bytes, is_held
+from src.scan import store
 
 logger = logging.getLogger(__name__)
 

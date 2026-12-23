@@ -23,8 +23,9 @@ import json
 import sys
 from typing import Any
 
-from src import config, folder_search
-from src.roots import resolve_roots
+from src.search import folder_search
+from src.settings import config
+from src.settings.roots import resolve_roots
 
 SCHEMA_VERSION = 1
 EXIT_OK, EXIT_BAD_QUERY, EXIT_NOT_SET_UP = 0, 1, 4

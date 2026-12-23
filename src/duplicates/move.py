@@ -14,12 +14,12 @@ from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from typing import Iterator, Optional
 
-from src import winfs
 from src.duplicates import check, groups, hasher, repository, stage
 from src.duplicates.candidates import path_key
+from src.files import winfs
 from src.reclaim import move as reclaim_move
 from src.reclaim import rules, verify
-from src.roots import Root
+from src.settings.roots import Root
 
 logger = logging.getLogger(__name__)
 

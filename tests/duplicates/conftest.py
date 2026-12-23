@@ -7,9 +7,9 @@ from typing import Any, Callable
 
 import pytest
 
-from src import store
 from src.duplicates import groups, stage
-from src.index import Index, open_index
+from src.scan import store
+from src.scan.index import Index, open_index
 from tests.conftest import write_config
 from tests.duplicates.invented import DRIVE, ONEDRIVE, Files
 from tests.reclaim.invented import MB, ROOT, scanned

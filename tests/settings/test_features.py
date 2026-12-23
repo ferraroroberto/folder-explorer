@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.webapp.server import app
-from src import config, features
+from src.settings import config, features
 from tests.conftest import write_config
 
 LOCAL = ("127.0.0.1", 50000)
@@ -58,7 +58,7 @@ def test_a_damaged_block_reads_as_on(isolated: Path) -> None:
 
 
 def test_the_config_file_is_never_committed() -> None:
-    ignored = (Path(config.__file__).resolve().parent.parent / ".gitignore").read_text(encoding="utf-8").splitlines()
+    ignored = (Path(config.__file__).resolve().parents[2] / ".gitignore").read_text(encoding="utf-8").splitlines()
     assert "config.json" in ignored
 
 
@@ -95,10 +95,10 @@ def email_folder(isolated: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def test_email_off_skips_the_stage_and_answers_search(isolated: Path, email_folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from src import scan_runner
-    from src.email import indexer
+    from src.email.index import indexer
     from src.email.settings import email_part
-    from src.roots import resolve_roots
+    from src.scan import scan_runner
+    from src.settings.roots import resolve_roots
 
     stage = _Stage()
     monkeypatch.setattr(indexer, "spawn", stage.spawn)
@@ -116,8 +116,8 @@ def test_email_off_skips_the_stage_and_answers_search(isolated: Path, email_fold
 
 
 def test_email_on_again_restores_the_stage(isolated: Path, email_folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from src import scan_runner
-    from src.email import indexer
+    from src.email.index import indexer
+    from src.scan import scan_runner
 
     stage = _Stage()
     monkeypatch.setattr(indexer, "spawn", stage.spawn)

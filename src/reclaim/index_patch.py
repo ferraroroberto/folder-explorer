@@ -19,11 +19,12 @@ from array import array
 from pathlib import Path
 from typing import Any, Optional
 
-from src import atomic_write, runtime_files, store, winfs
-from src.folder_match import IDS_TYPE, fold, name_words, unpack_ids
-from src.index import ManyNames
-from src.scanner import PERSON_FOLDER_RE
-from src.scanner import extension as ext_of
+from src.files import atomic_write, runtime_files, winfs
+from src.scan import store
+from src.scan.index import ManyNames
+from src.scan.scanner import PERSON_FOLDER_RE
+from src.scan.scanner import extension as ext_of
+from src.search.folder_match import IDS_TYPE, fold, name_words, unpack_ids
 
 logger = logging.getLogger(__name__)
 

@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
-from src.email.archive_paths import resolve_under_roots
+from src.email.archiver.archive_paths import resolve_under_roots
 
 # Below this blended score a suggestion is a weak guess; archive.js holds the same number and a test pins them together.
 WEAK_SCORE = 0.35

@@ -24,10 +24,9 @@ from fastapi.testclient import TestClient
 from app import outlook
 from app.webapp.routers import archive as archive_routes
 from app.webapp.server import app
-from src import child, config
 from src.archive_window.finder import Finder
-from src.email import archive_sheet
-from src.email.archive_sheet import (
+from src.email.archiver import archive_sheet
+from src.email.archiver.archive_sheet import (
     ERR_GONE,
     ERR_NO_COM,
     ERR_NO_ROOT,
@@ -35,8 +34,10 @@ from src.email.archive_sheet import (
     ERR_TIMEOUT,
     MESSAGES,
 )
-from src.explorer_window import ExplorerUnavailableError
 from src.outlook.mapi import OutlookUnavailableError
+from src.settings import config
+from src.windows import child
+from src.windows.explorer_window import ExplorerUnavailableError
 from tests.archive.batch_support import (
     FAKE_STORE_ID,
     FakeOutlookClient,
@@ -80,7 +81,7 @@ def fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     monkeypatch.setattr(outlook.bridge, "folder_name", lambda _item: "Inbox")
     monkeypatch.setattr(outlook.bridge, "display", shown.append)
     monkeypatch.setattr(outlook, "OutlookClient", lambda mailbox=None: client)
-    monkeypatch.setattr("src.email.indexer.spawn", lambda trigger, scope: spawned.append((trigger, scope)))
+    monkeypatch.setattr("src.email.index.indexer.spawn", lambda trigger, scope: spawned.append((trigger, scope)))
     monkeypatch.setattr(archive_routes, "PREPARED", archive_routes._Prepared())
     monkeypatch.setattr(archive_routes, "bridge", _in_process)
     monkeypatch.setattr(archive_routes, "bridge_file", _in_process_file)
@@ -286,7 +287,7 @@ def test_the_window_closes_on_the_save_and_a_failure_after_it_gets_its_own_notic
         raise OSError("no process")
 
     monkeypatch.setattr("src.archive_window.show_window", window)
-    monkeypatch.setattr("src.email.indexer.spawn", no_index)
+    monkeypatch.setattr("src.email.index.indexer.spawn", no_index)
     monkeypatch.setattr(fake.client, "set_category", lambda item, name: events.append("category"))
     with TestClient(app, client=LOCAL) as c:
         _route_handoff(monkeypatch, c)
@@ -370,7 +371,7 @@ def test_a_folder_the_window_finds_takes_the_mail_like_any_filing(fake: SimpleNa
 
     monkeypatch.setattr("src.archive_window.show_window", window)
     # The disk walk alone: its email stage would reach the spawn this fixture records for filings.
-    monkeypatch.setattr("src.scan_runner.index_emails_after", lambda trigger: None)
+    monkeypatch.setattr("src.scan.scan_runner.index_emails_after", lambda trigger: None)
     with TestClient(app, client=LOCAL) as c:
         _scan(c)
         _route_handoff(monkeypatch, c)

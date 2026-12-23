@@ -26,9 +26,9 @@ import os
 import time
 from typing import Any, Optional, Sequence
 
-from src import store
 from src.docs import listing, reader
-from src.folder_search import full_path, item_path
+from src.scan import store
+from src.search.folder_search import full_path, item_path
 
 logger = logging.getLogger(__name__)
 

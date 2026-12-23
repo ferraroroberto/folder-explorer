@@ -13,8 +13,8 @@ from app.cli.__main__ import main as cli
 from app.webapp.routers import search as search_routes
 from app.webapp.server import app
 from app.webapp.state import EMAILS
-from src import config
-from src.email.body import Body
+from src.email.content.body import Body
+from src.settings import config
 from tests.conftest import write_config
 from tests.email_fixture import build_email_index
 from tests.fixture_tree import build_tree
@@ -72,7 +72,7 @@ def test_one_mail_carries_its_place_in_the_tree(setup: Path) -> None:
 
 
 def test_a_mails_folder_opens_through_the_folder_views_route(setup: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from src import desktop
+    from src.windows import desktop
 
     launched: list[str] = []
     monkeypatch.setattr(desktop, "_shell", lambda path, verb: launched.append(path))
@@ -91,7 +91,7 @@ def test_a_mails_folder_opens_through_the_folder_views_route(setup: Path, monkey
 
 
 def test_a_folder_opens_only_by_an_id_of_the_current_scan(setup: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from src import desktop
+    from src.windows import desktop
 
     launched: list[str] = []
     monkeypatch.setattr(desktop, "_shell", lambda path, verb: launched.append(path))

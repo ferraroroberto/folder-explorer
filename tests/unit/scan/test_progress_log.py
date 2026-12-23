@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from src import scan_runner, store
-from src.roots import Root
-from src.scanner import Counters
+from src.scan import scan_runner, store
+from src.scan.scanner import Counters
+from src.settings.roots import Root
 from tests.conftest import write_config
 from tests.fixture_tree import build_tree
 

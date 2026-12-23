@@ -12,8 +12,8 @@ from fastapi.testclient import TestClient
 from app.webapp.routers import reclaim
 from app.webapp.server import app
 from app.webapp.state import POOL
-from src import desktop
 from src.reclaim import passkey, recycle, rules, verify
+from src.windows import desktop
 from tests.conftest import write_config
 from tests.reclaim.authenticator import Authenticator
 from tests.reclaim.invented import ROOT, drive, scanned

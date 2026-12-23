@@ -31,19 +31,19 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.webapp.bind import CERT_DIR, cert_host
 from src import password
-from src.local_caller import forwarded_by_proxy, is_local_caller
-from src.login_alert import build_login_alert
-from src.login_lockout import LoginLockout, retry_after_header
-from src.notify import Notifier, TelegramConfig, build_notifier
-from src.secret_compare import secrets_equal
-from src.secrets_env import (
+from src.api.secret_compare import secrets_equal
+from src.api.secrets_env import (
     PASSWORD_VAR,
     TELEGRAM_CHAT_VAR,
     TELEGRAM_TOKEN_VAR,
     TOKEN_VAR,
     get_secret,
 )
-from src.this_pc import is_local_address
+from src.api.this_pc import is_local_address
+from src.local_caller import forwarded_by_proxy, is_local_caller
+from src.login_alert import build_login_alert
+from src.login_lockout import LoginLockout, retry_after_header
+from src.notify import Notifier, TelegramConfig, build_notifier
 
 logger = logging.getLogger(__name__)
 

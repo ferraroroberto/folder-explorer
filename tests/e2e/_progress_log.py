@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 from app.tray.single_instance import cross_process_lock
-from src.atomic_write import atomic_write_text
+from src.files.atomic_write import atomic_write_text
 
 PROGRESS_ENV = "FOLDER_EXPLORER_E2E_PROGRESS_LOG"
 RUN_HEADER = "verify-before-ship run started"

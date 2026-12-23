@@ -21,9 +21,11 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 
 from app.webapp.auth import is_pc_itself, require_this_pc
 from app.webapp.state import POOL, ScanChanged, scanned_item_path
-from src import config, desktop, store
-from src.index import BASES, DEFAULT_BASIS, Index
-from src.roots import Root, resolve_roots
+from src.scan import store
+from src.scan.index import BASES, DEFAULT_BASIS, Index
+from src.settings import config
+from src.settings.roots import Root, resolve_roots
+from src.windows import desktop
 
 router = APIRouter(prefix="/api")
 

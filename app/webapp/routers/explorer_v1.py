@@ -2,7 +2,7 @@
 
 Answers the folder of the foremost File Explorer window to a caller on this PC,
 whatever the folder is: no email-folder restriction, unlike the Archive sheet's
-route. The read itself is ``src.explorer_window.get_current_explorer_folder``,
+route. The read itself is ``src.windows.explorer_window.get_current_explorer_folder``,
 the one place that asks Windows; nothing here reads a file.
 """
 
@@ -15,7 +15,10 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from app.webapp.auth import is_pc_itself
-from src.explorer_window import ExplorerUnavailableError, get_current_explorer_folder
+from src.windows.explorer_window import (
+    ExplorerUnavailableError,
+    get_current_explorer_folder,
+)
 
 logger = logging.getLogger(__name__)
 

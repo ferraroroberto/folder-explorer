@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from src import folder_search
-from src.folder_search import search
-from src.index import Index, open_index
-from src.roots import Root
-from src.scanner import scan_to_index
+from src.scan.index import Index, open_index
+from src.scan.scanner import scan_to_index
+from src.search import folder_search
+from src.search.folder_search import search
+from src.settings.roots import Root
 
 # Invented folders: the number as a name, inside longer runs of digits, spaced, reversed, and in a date.
 FOLDERS = (

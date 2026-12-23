@@ -27,14 +27,14 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from src.email.archive_settings import (
+from src.email.archiver.archive_settings import (
     get_mailbox_archive_folder,
     get_outlook_dismiss_category,
 )
+from src.email.archiver.naming import normalize_message_id
 from src.email.batch.common import ERROR_NOT_IN_INBOX, envelope
 from src.email.batch.move import move_and_tag
-from src.email.mailboxes import Mailbox
-from src.email.naming import normalize_message_id
+from src.email.index.mailboxes import Mailbox
 
 logger = logging.getLogger(__name__)
 

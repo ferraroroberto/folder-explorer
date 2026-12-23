@@ -14,7 +14,7 @@ import types
 import pytest
 
 from src.email.batch import draft, send
-from src.email.mailboxes import Mailbox, parse_mailbox_registry
+from src.email.index.mailboxes import Mailbox, parse_mailbox_registry
 from src.outlook import mapi, process
 from src.outlook.client import OutlookClient
 from src.outlook.drafts import (

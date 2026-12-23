@@ -167,7 +167,7 @@ def replay(cfg, archive_root, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(process, "get_active_application", lambda: object())
     _seed_index(cfg, archive_root, {"Clients/Northwind": ["Q3 budget review", "Budget notes"]})
     registry_path = tmp_path / "mailboxes.json"
-    from src.email import mailboxes
+    from src.email.index import mailboxes
 
     monkeypatch.setattr(mailboxes, "mailboxes_path", lambda: registry_path)
 

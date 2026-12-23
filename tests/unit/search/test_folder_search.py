@@ -6,10 +6,10 @@ import shutil
 import sqlite3
 from pathlib import Path
 
-from src.folder_search import display_path, parse_terms, search
-from src.index import Index, open_index
-from src.roots import Root
-from src.scanner import scan_to_index
+from src.scan.index import Index, open_index
+from src.scan.scanner import scan_to_index
+from src.search.folder_search import display_path, parse_terms, search
+from src.settings.roots import Root
 
 # Invented folders: a client folder holding one folder per person, and an ordinary project tree.
 FOLDERS = (

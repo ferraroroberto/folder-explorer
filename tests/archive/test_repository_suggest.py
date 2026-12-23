@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.email.repository import FOLDER_POOL_CAP
+from src.email.index.repository import FOLDER_POOL_CAP
 from tests.archive.index_support import EmailRecord, EmailRepository, init_db
 
 _FOLDERS = FOLDER_POOL_CAP + 5

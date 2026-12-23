@@ -20,7 +20,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from src.atomic_write import atomic_write_text
+from src.files.atomic_write import atomic_write_text
 from src.runtime_data import runtime_data_dir
 
 logger = logging.getLogger(__name__)

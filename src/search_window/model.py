@@ -21,7 +21,7 @@ from src.search_window.client import ApiError, SearchClient, Unreachable
 
 FOLDERS, EMAILS = "folders", "emails"
 TABS = ((FOLDERS, "Folders"), (EMAILS, "Emails"))
-# The private-use characters the email index wraps a match in (``src.email.search.MARK_START`` / ``MARK_END``).
+# The private-use characters the email index wraps a match in (``src.email.search.search.MARK_START`` / ``MARK_END``).
 MARK_START, MARK_END = chr(0xE000), chr(0xE001)
 
 HINTS = {FOLDERS: "Type part of a folder name. Folders holding every word come first.",
@@ -112,7 +112,7 @@ class Row:
     target: dict[str, Any]
 
 
-# The label a hit below the exact ones leads its meta line with (``src.search_tiers``); an exact hit has none.
+# The label a hit below the exact ones leads its meta line with (``src.search.search_tiers``); an exact hit has none.
 TIER_LABELS = {"partial": "Partial", "similar": "Similar", "closest": "Closest"}
 
 

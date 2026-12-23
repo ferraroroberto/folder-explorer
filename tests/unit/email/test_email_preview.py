@@ -12,10 +12,10 @@ from typing import Any
 import pytest
 
 from src.email import reader
-from src.email.manifest import Manifest, MsgFile
-from src.email.preview import clean_preview
-from src.email.schema import open_writer
-from src.email.stage import Stage
+from src.email.content.preview import clean_preview
+from src.email.index.manifest import Manifest, MsgFile
+from src.email.index.schema import open_writer
+from src.email.index.stage import Stage
 from src.outlook.client import OutlookClient
 
 LOGO = "<https://assets.shop.example/image/upload/f_auto,q_auto/Brand/Logo>"

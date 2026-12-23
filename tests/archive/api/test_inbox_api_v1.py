@@ -15,7 +15,8 @@ from typing import Any
 import pytest
 
 from app.webapp.routers import archive_v1, inbox_v1
-from src import archive_api, child, inbox_api
+from src.api import archive_api, inbox_api
+from src.windows import child
 from tests.archive.api.test_archive_api_v1 import MAIL_A, MAIL_B, Cli, api  # noqa: F401 - the fixture is used by name
 from tests.archive.batch_support import (  # noqa: F401 - fixtures are used by name
     _FakeAttachment,

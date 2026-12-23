@@ -26,8 +26,8 @@ import sys
 from datetime import datetime
 from typing import Any, Callable
 
-from src.email.naming import clean_subject, normalize_message_id
-from src.email.preview import clean_preview
+from src.email.archiver.naming import clean_subject, normalize_message_id
+from src.email.content.preview import clean_preview
 
 logger = logging.getLogger(__name__)
 

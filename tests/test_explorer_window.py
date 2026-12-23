@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-import src.explorer_window as explorer
-from src.explorer_window import ExplorerUnavailableError, pick_foremost
+import src.windows.explorer_window as explorer
+from src.windows.explorer_window import ExplorerUnavailableError, pick_foremost
 
 
 def test_no_eligible_windows_returns_none() -> None:

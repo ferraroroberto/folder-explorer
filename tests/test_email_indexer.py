@@ -15,11 +15,13 @@ from app.cli.__main__ import main as cli
 from app.webapp.routers import emails as email_routes
 from app.webapp.server import app
 from app.webapp.state import EMAILS
-from src import config, scan_runner, store
-from src.email import indexer, manifest, subject_audit
-from src.email.schema import own_index_path
-from src.index import Index, open_index
-from src.scanner import exclude_keys, scan_to_index
+from src.email.archiver import subject_audit
+from src.email.index import indexer, manifest
+from src.email.index.schema import own_index_path
+from src.scan import scan_runner, store
+from src.scan.index import Index, open_index
+from src.scan.scanner import exclude_keys, scan_to_index
+from src.settings import config
 from tests.conftest import write_config
 from tests.unit.email.test_email_stage import FakeReader
 
@@ -165,7 +167,7 @@ def test_the_api_starts_runs_and_reports_them(setup: Path, monkeypatch: pytest.M
 
 def test_a_running_row_carries_live_progress_through_the_api(setup: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     scan_runner.run_scans()
-    monkeypatch.setattr("src.email.stage.PROGRESS_EVERY_S", 0.0)
+    monkeypatch.setattr("src.email.index.stage.PROGRESS_EVERY_S", 0.0)
     live: list[dict[str, Any]] = []
     with TestClient(app, client=LOCAL) as c:
         inner = FakeReader()

@@ -37,15 +37,16 @@ from fastapi import APIRouter, Body, Depends, Header, HTTPException, Query, Requ
 from app.webapp.auth import is_pc_itself, require_this_pc
 from app.webapp.feature_gate import require
 from app.webapp.state import ScanChanged, locate_folder, sheet_folders, sheet_subfolders
-from src import child, config, features, macro_home
-from src.config import PROJECT_ROOT
-from src.desktop import outlook_exe
-from src.email import archive_sheet
-from src.email.archive import DATE_PREFIX_CHOICES
-from src.email.archive_sheet import ERR_FAILED, ERR_TIMEOUT, error_document
-from src.email.suggester import EmailData
+from src.email.archiver import archive_sheet
+from src.email.archiver.archive import DATE_PREFIX_CHOICES
+from src.email.archiver.archive_sheet import ERR_FAILED, ERR_TIMEOUT, error_document
+from src.email.archiver.suggester import EmailData
 from src.outlook.bridge import pywin32_installed
-from src.roots import resolve_roots
+from src.settings import config, features
+from src.settings.config import PROJECT_ROOT
+from src.settings.roots import resolve_roots
+from src.windows import child, macro_home
+from src.windows.desktop import outlook_exe
 
 logger = logging.getLogger(__name__)
 

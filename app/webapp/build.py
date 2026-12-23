@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from src.config import PROJECT_ROOT
-from src.static_versioning import BuildInfo
+from src.api.static_versioning import BuildInfo
+from src.settings.config import PROJECT_ROOT
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 

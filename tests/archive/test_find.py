@@ -14,7 +14,7 @@ from datetime import datetime
 import pytest
 
 from src.email.batch import find
-from src.email.mailboxes import Mailbox
+from src.email.index.mailboxes import Mailbox
 from src.outlook import mapi
 from src.outlook.client import (
     FIND_VIA_ABSENT,

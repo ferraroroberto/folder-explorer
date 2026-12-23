@@ -1,6 +1,6 @@
 """Opening an item on this PC: the verb mapping, the off switch, and every refusal of ``POST /api/open``.
 
-No test here launches anything: the two launch seams in ``src.desktop`` are
+No test here launches anything: the two launch seams in ``src.windows.desktop`` are
 replaced by recorders, and the off-switch test makes ``subprocess.Popen`` and
 ``os.startfile`` fail loudly if they are ever reached.
 """
@@ -19,8 +19,9 @@ from fastapi.testclient import TestClient
 from app.webapp.routers.archive import with_locations
 from app.webapp.server import app
 from app.webapp.state import locate_folder
-from src import config, desktop
-from src.roots import resolve_roots
+from src.settings import config
+from src.settings.roots import resolve_roots
+from src.windows import desktop
 from tests.conftest import write_config
 from tests.fixture_tree import build_tree
 
@@ -68,7 +69,7 @@ def test_only_the_desktop_module_launches_anything() -> None:
     for folder in ("src", "app"):
         for path in (ROOT / folder).rglob("*.py"):
             text = path.read_text(encoding="utf-8")
-            if ("startfile" in text or "explorer.exe" in text) and path != ROOT / "src" / "desktop.py":
+            if ("startfile" in text or "explorer.exe" in text) and path != ROOT / "src" / "windows" / "desktop.py":
                 offenders.append(str(path.relative_to(ROOT)))
     assert offenders == []
 

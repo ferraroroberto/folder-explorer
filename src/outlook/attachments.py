@@ -11,7 +11,7 @@ import mimetypes
 import os
 from typing import Any
 
-from src.email.archive import _is_inline
+from src.email.archiver.archive import _is_inline
 from src.outlook.mapi import safe_com
 
 # MAPI PR_ATTACH_MIME_TAG: the attachment's declared content type, absent on many.

@@ -10,7 +10,7 @@ import pytest
 
 from src.archive_window import model
 from src.archive_window.model import ModelView, Option
-from src.email import archive_sheet
+from src.email.archiver import archive_sheet
 from tests.archive.batch_support import (  # noqa: F401
     FakeOutlookClient,
     _mail,

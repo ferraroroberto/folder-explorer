@@ -13,7 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.webapp.server import app
-from src import file_assoc
+from src.windows import file_assoc
 
 LOCAL = ("127.0.0.1", 50000)
 REMOTE = ("100.64.0.7", 50000)
@@ -87,7 +87,7 @@ def test_the_command_runs_the_launcher_from_this_checkout(tmp_path: Path) -> Non
 
 
 def test_only_the_current_user_is_ever_touched() -> None:
-    source = (ROOT / "src" / "file_assoc.py").read_text(encoding="utf-8")
+    source = (ROOT / "src" / "windows" / "file_assoc.py").read_text(encoding="utf-8")
     assert "HKEY_LOCAL_MACHINE" not in source and "HKEY_CLASSES_ROOT" not in source
     assert source.count("winreg.HKEY_CURRENT_USER") >= 4
 

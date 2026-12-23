@@ -2,7 +2,7 @@
 
 The app's only outbound fetches (the Outlook bridge's hand-off to the running app and the install
 probes' version check) go through ``src.safe_outbound.fetch``, so the redirect check drives that
-helper with loopback allowed for the test's first hop. Contract: docs/security-ratchet.md
+helper with loopback allowed for the test's first hop. Contract: docs/ratchets/safety/security-ratchet.md
 ("Safe remote control"); the checks: fleet_ratchets.security_contract.
 """
 

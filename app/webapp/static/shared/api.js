@@ -4,7 +4,7 @@
  * 401 until the page holds the token, which the sheet trades the password for.
  */
 
-import { requestSignIn } from './_vendored/sign-in/sign-in.js';
+import { requestSignIn } from '../_vendored/sign-in/sign-in.js';
 
 const TOKEN_KEY = 'folder-explorer.token';
 

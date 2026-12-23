@@ -11,17 +11,17 @@
  * (local-doc.js), otherwise it is read-only.
  */
 
-import { authHeaders, getJSON } from './api.js';
-import { esc } from './fmt.js';
-import { APP, readPref, writePref } from './state.js';
+import { authHeaders, getJSON } from '../shared/api.js';
+import { esc } from '../shared/fmt.js';
+import { APP, readPref, writePref } from '../shared/state.js';
 import { docUrl, drawDoc, fetchDoc, locFromUrl, outlineHtml, scrollToHeading, stateHtml, wireDocHost } from './doc-view.js';
-import { createDocHost } from './dochost/doc-host.js';
+import { createDocHost } from './doc-host.js';
 import { initDrop } from './doc-drop.js';
 import { droppedToken, fetchDropped } from './doc-handoff.js';
-import { wireThemeToggle } from './theme.js';
-import { renderHeadStatus } from './_vendored/home-head/home-head.js';
-import { initNavTabs } from './_vendored/nav/nav-tabs.js';
-import { initUsageLog } from './_vendored/usage-log/usage-log.js';
+import { wireThemeToggle } from '../shared/theme.js';
+import { renderHeadStatus } from '../_vendored/home-head/home-head.js';
+import { initNavTabs } from '../_vendored/nav/nav-tabs.js';
+import { initUsageLog } from '../_vendored/usage-log/usage-log.js';
 
 const $ = (id) => document.getElementById(id);
 // Wide windows show the outline beside the text; narrower ones open it from the header.

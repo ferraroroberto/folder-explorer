@@ -5,7 +5,7 @@
  * the chosen action's value, or null when closed without one.
  */
 
-import { esc, glyph } from './fmt.js';
+import { esc, glyph } from '../shared/fmt.js';
 
 /**
  * Ask ``title`` with ``text`` and ``actions`` (``[{value, label, kind}]``,

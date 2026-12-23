@@ -1,7 +1,7 @@
 """The page's own writer of a dropped file: one module, no new server route, and nothing it sends is a path.
 
 A file dropped from a folder no scan covers is saved by the browser through its
-file handle (``app/webapp/static/localdoc/local-doc.js``). The server never receives or
+file handle (``app/webapp/static/doc/local-doc.js``). The server never receives or
 builds a path for it, and gains no endpoint that takes or returns one.
 """
 
@@ -14,7 +14,7 @@ from app.webapp.server import app
 
 ROOT = Path(__file__).resolve().parents[2]
 STATIC = ROOT / "app" / "webapp" / "static"
-LOCAL_DOC = STATIC / "localdoc" / "local-doc.js"
+LOCAL_DOC = STATIC / "doc" / "local-doc.js"
 # What gives a page write access to a user's file: the handle's writer, or a file the reader picks to save to.
 WRITES = re.compile(r"\b(createWritable|showSaveFilePicker|showOpenFilePicker|showDirectoryPicker|requestPermission)\b")
 # The page's side of the drop: the only requests that carry the dropped file's name or text.

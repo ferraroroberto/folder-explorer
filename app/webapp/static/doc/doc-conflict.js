@@ -7,11 +7,11 @@
  * has no such folder: its sheet says the copy is not kept).
  */
 
-import { esc, glyph } from './fmt.js';
+import { esc, glyph } from '../shared/fmt.js';
 import { confirmSheet } from './doc-confirm.js';
 import { lineDiff } from './md-source.js';
-import { copyText } from './search-state.js';
-import { showToast } from './_vendored/toast/toast.js';
+import { copyText } from '../search/search-state.js';
+import { showToast } from '../_vendored/toast/toast.js';
 
 const MARK = { '=': ' ', '-': '−', '+': '+' };
 

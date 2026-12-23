@@ -1,10 +1,10 @@
 /* Explore: the root's summary, the lazily loaded folder tree, and the selected folder's contents. */
 
-import { getJSON, postJSON } from './api.js';
-import { state, query, val } from './state.js';
-import { bar, cloudMark, esc, extLabel, fmtBytes, fmtDate, fmtNum, plural, fmtPct, glyph, pct } from './fmt.js';
+import { getJSON, postJSON } from '../shared/api.js';
+import { state, query, val } from '../shared/state.js';
+import { bar, cloudMark, esc, extLabel, fmtBytes, fmtDate, fmtNum, plural, fmtPct, glyph, pct } from '../shared/fmt.js';
 import { initExploreActions, isDocument, kebab, wireRowMenus } from './explore-actions.js';
-import { switchEl } from './_vendored/switch/switch.js';
+import { switchEl } from '../_vendored/switch/switch.js';
 
 const $ = (id) => document.getElementById(id);
 const WIDE = window.matchMedia('(min-width: 1100px) and (pointer: fine)');

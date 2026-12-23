@@ -41,9 +41,17 @@ folder-explorer/
 │                           #   sheets, md-source.js its DOM-free text helpers); doc-answer.js names a failed API answer for both;
 │                           #   doc-drop.js takes a Markdown or HTML file dropped on the window (drop-files.js its DOM-free request builders,
 │                           #   doc-handoff.js hands a rendered one, and its file handle, to the /doc window it opens in)
-│           ├── dochost/        # doc-host.js: the View/Edit lifecycle the sheet and the /doc window share (mode, editor, a dropped file's handle, the race guard); a test holds it to one copy
-│           ├── localdoc/       # local-doc.js: a dropped file no scan covers, read and saved through the browser's file handle (the only page-side writer of a
-│           │                   #   user file); local-text.js its DOM-free text shape: byte-order mark, line ends, version
+│           ├── shared/         # api, state, fmt and theme: what every view imports
+│           ├── styles/         # the app's tokens and view stylesheets
+│           ├── icons/          # favicon and the installed-app icons
+│           ├── search/         # the Search tab: the box, preview, side parts, query words and the Archive card
+│           ├── explore/        # the folder tree and its item actions
+│           ├── largest/        # the largest files and the cleanup shortlist
+│           ├── types/          # bytes and share per extension
+│           ├── scans/          # scan cards, the email index card among them
+│           ├── settings/       # Settings, its folder lists and its defaults
+│           ├── doc/            # the /doc window and the document sheet: viewer, editor, the shared View/Edit controller
+│           │                   #   (doc-host.js) and a dropped file no scan covers (local-doc.js, local-text.js)
 │           ├── duplicates/     # duplicates.js (the sheet and keeping one copy) and duplicates-scans.js (the Scans card)
 │           ├── filters/        # filter-trigger.js: the Filters & sort button's count badge and accessible name, shared by the Explore and Search sheets
 │           └── _vendored/      # fleet UI components, byte-for-byte from project-scaffolding

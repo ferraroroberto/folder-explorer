@@ -11,10 +11,10 @@
  * folder to put one in.
  */
 
-import { postRaw } from '../api.js';
-import { APP } from '../state.js';
-import { NO_ANSWER } from '../doc-answer.js';
-import { renderBody, toHex } from '../drop-files.js';
+import { postRaw } from '../shared/api.js';
+import { APP } from '../shared/state.js';
+import { NO_ANSWER } from './doc-answer.js';
+import { renderBody, toHex } from './drop-files.js';
 import { EDIT_MAX_BYTES, decode, encode, versionOf } from './local-text.js';
 
 const WRITE = { mode: 'readwrite' };

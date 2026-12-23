@@ -1,10 +1,10 @@
 /* Scans: the Duplicate files card: "Find duplicates", the run's progress and what the last one found. */
 
-import { getJSON, postJSON, ApiError } from '../api.js';
-import { bar, esc, fmtAgo, fmtBytes, fmtNum, pct } from '../fmt.js';
+import { getJSON, postJSON, ApiError } from '../shared/api.js';
+import { bar, esc, fmtAgo, fmtBytes, fmtNum, pct } from '../shared/fmt.js';
 import { showToast } from '../_vendored/toast/toast.js';
 import { singleFlight, startPoll } from '../_vendored/poll/poll.js';
-import { state } from '../state.js';
+import { state } from '../shared/state.js';
 
 const $ = (id) => document.getElementById(id);
 // How often the card re-reads while a run is going; the same cadence as the folder scans.

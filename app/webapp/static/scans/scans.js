@@ -1,8 +1,8 @@
 /* Scans: every root with its last result or live progress, and the Rescan actions. */
 
-import { getJSON } from './api.js';
-import { state } from './state.js';
-import { bar, esc, fmtAgo, fmtBytes, fmtDuration, fmtNum, glyph, pct, plural } from './fmt.js';
+import { getJSON } from '../shared/api.js';
+import { state } from '../shared/state.js';
+import { bar, esc, fmtAgo, fmtBytes, fmtDuration, fmtNum, glyph, pct, plural } from '../shared/fmt.js';
 
 const $ = (id) => document.getElementById(id);
 

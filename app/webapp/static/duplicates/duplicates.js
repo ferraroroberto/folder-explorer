@@ -4,8 +4,8 @@
  * Tapping a copy keeps it: the confirm names what moves, and the server reads both again before any of it does.
  */
 
-import { getJSON } from '../api.js';
-import { esc, fmtAgo, fmtBytes, glyph, plural } from '../fmt.js';
+import { getJSON } from '../shared/api.js';
+import { esc, fmtAgo, fmtBytes, glyph, plural } from '../shared/fmt.js';
 import { showToast } from '../_vendored/toast/toast.js';
 import { moveFailure, sendMove, showResults } from '../reclaim/reclaim.js';
 

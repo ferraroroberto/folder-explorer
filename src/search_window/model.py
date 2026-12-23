@@ -1,7 +1,7 @@
 """What the Quick search window shows and does, as plain data with no Tk.
 
 One query box over two tabs, Folders and Emails, each answered by the same API call the
-Search tab makes (``client.py``). The rows follow ``app/webapp/static/search.js``: a
+Search tab makes (``client.py``). The rows follow ``app/webapp/static/search/search.js``: a
 folder shows its name and its depth-trimmed path (``display``, cut by the server's
 ``folder_search.skip_levels``) with every query word marked, a folder of people its
 count; an email its sender, date, subject and snippet with the index's own marks.

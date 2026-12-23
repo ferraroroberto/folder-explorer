@@ -88,7 +88,7 @@ def test_the_document_window_keeps_its_own_modules(client: TestClient, tmp_path:
     _bundled(tmp_path)
     html = client.get("/doc").text
     assert BUNDLE_DIR not in html
-    assert f"/static/doc-page.js?v={BUILD_INFO.fleet_hash}" in html
+    assert f"/static/doc/doc-page.js?v={BUILD_INFO.fleet_hash}" in html
 
 
 def test_the_etag_changes_when_the_bundle_lands(client: TestClient, tmp_path: Path) -> None:

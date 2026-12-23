@@ -13,17 +13,17 @@
  * through that (local-doc.js); the editor itself is the same for both.
  */
 
-import { getRaw, postRaw } from './api.js';
-import { esc, glyph } from './fmt.js';
-import { APP } from './state.js';
+import { getRaw, postRaw } from '../shared/api.js';
+import { esc, glyph } from '../shared/fmt.js';
+import { APP } from '../shared/state.js';
 import { NO_ANSWER, refusal } from './doc-answer.js';
 import { askLeave, confirmSheet } from './doc-confirm.js';
 import { hideConflict, showConflict } from './doc-conflict.js';
 import { drawDoc, releaseDoc, stateHtml } from './doc-view.js';
 import { addEditorIcons } from './doc-icons.js';
-import { localSource } from './localdoc/local-doc.js';
+import { localSource } from './local-doc.js';
 import { caretLine, formatEdit, highlightSource } from './md-source.js';
-import { showToast } from './_vendored/toast/toast.js';
+import { showToast } from '../_vendored/toast/toast.js';
 
 // How long typing pauses before the preview renders again and before the draft is kept on the device.
 const PREVIEW_MS = 300;

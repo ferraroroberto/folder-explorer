@@ -1,10 +1,10 @@
 /* Scans: the email index card: what the last run did, failed files, "Index emails now" and one folder. */
 
-import { getJSON, postJSON, ApiError } from './api.js';
-import { bar, esc, fmtAgo, fmtNum, pct, winPath } from './fmt.js';
-import { showToast } from './_vendored/toast/toast.js';
-import { singleFlight, startPoll } from './_vendored/poll/poll.js';
-import { isOn, onFeaturesChange, state } from './state.js';
+import { getJSON, postJSON, ApiError } from '../shared/api.js';
+import { bar, esc, fmtAgo, fmtNum, pct, winPath } from '../shared/fmt.js';
+import { showToast } from '../_vendored/toast/toast.js';
+import { singleFlight, startPoll } from '../_vendored/poll/poll.js';
+import { isOn, onFeaturesChange, state } from '../shared/state.js';
 
 const $ =(id) => document.getElementById(id);
 // How often the card re-reads the run history while a run is going; the same cadence as the folder scans.

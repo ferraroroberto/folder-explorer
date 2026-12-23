@@ -8,14 +8,14 @@
  * Largest's row menu takes its open, copy and full-path pieces from here.
  */
 
-import { postJSON } from './api.js';
-import { esc, glyph } from './fmt.js';
-import { copyText } from './search-state.js';
-import { rootInfo, state, isOn } from './state.js';
-import { docUrl } from './doc-view.js';
-import { openDoc } from './doc-sheet.js';
-import { createRowMenu } from './_vendored/row-menu/row-menu.js';
-import { showToast } from './_vendored/toast/toast.js';
+import { postJSON } from '../shared/api.js';
+import { esc, glyph } from '../shared/fmt.js';
+import { copyText } from '../search/search-state.js';
+import { rootInfo, state, isOn } from '../shared/state.js';
+import { docUrl } from '../doc/doc-view.js';
+import { openDoc } from '../doc/doc-sheet.js';
+import { createRowMenu } from '../_vendored/row-menu/row-menu.js';
+import { showToast } from '../_vendored/toast/toast.js';
 
 // The second press of a double-click can land on a row that the first press
 // re-rendered, so the first press names the item; this bounds how stale it may be.

@@ -1,8 +1,8 @@
 /* Types: bytes, file count and share per extension under the selected folder; a row sets the filter. */
 
-import { getJSON } from './api.js';
-import { rootInfo, state, query, val } from './state.js';
-import { bar, esc, extLabel, fmtBytes, fmtNum, fmtPct, glyph, plural } from './fmt.js';
+import { getJSON } from '../shared/api.js';
+import { rootInfo, state, query, val } from '../shared/state.js';
+import { bar, esc, extLabel, fmtBytes, fmtNum, fmtPct, glyph, plural } from '../shared/fmt.js';
 
 const $ = (id) => document.getElementById(id);
 

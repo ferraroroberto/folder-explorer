@@ -16,6 +16,7 @@ from playwright.sync_api import Page, Route, expect
 from tests.e2e._filters import choose_root
 from tests.e2e._geometry import assert_no_overlap
 from tests.e2e._layout_lint import assert_layout_clean
+from tests.e2e._surface import surface
 from tests.fixture_tree import DOCS_FOLDER
 
 HEADINGS = ["Garden guide", "Beds", "Out of reach"]
@@ -84,6 +85,7 @@ def test_a_markdown_row_opens_in_the_document_sheet(page: Page, app_url: str, br
     assert_no_overlap([sheet.locator(sel) for sel in ("#docOutlineBtn", "#docWindow", ".detail-close")])  # the header tools' hit areas never meet
     sheet.locator("#docOutlineBtn").click()
     expect(sheet.locator("#docOutline a")).to_have_text(HEADINGS)
+    surface(page, "doc.outline")
     sheet.locator("#docOutline a", has_text="Out of reach").click()
     expect(sheet.locator("#docOutline")).to_be_hidden()
 

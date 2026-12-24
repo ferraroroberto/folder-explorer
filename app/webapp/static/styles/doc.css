@@ -373,7 +373,7 @@
   min-height: 360px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: #ffffff;
+  background: var(--frame-paper);
   color-scheme: light;
 }
 .doc-edit-preview .doc-frame { height: 100%; min-height: 0; }

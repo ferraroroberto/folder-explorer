@@ -233,7 +233,7 @@ kbd {
 .pv-label { font-size: var(--font-label); font-weight: 600; color: var(--muted); }
 .pv-snippet { margin: 0; padding: 12px 14px; border-radius: var(--radius-md); background: var(--neutral-soft); line-height: 1.55; overflow-wrap: anywhere; }
 .pv-body { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); white-space: pre-wrap; line-height: 1.55; font-family: var(--font); font-size: var(--font-body-sm); overflow-wrap: anywhere; max-height: 420px; overflow: auto; }
-.pv-frame { width: 100%; height: 280px; border: 1px solid var(--line); border-radius: var(--radius-md); background: #ffffff; }
+.pv-frame { width: 100%; height: 280px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--frame-paper); }
 .pv-frame.dark { background: var(--bg); }
 .pv-frame-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
 .pv-frame-opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--font-body-sm); }
@@ -258,7 +258,7 @@ kbd {
 .pv-utils { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .pv-utils .button-surface { display: inline-flex; align-items: center; gap: 6px; }
 .pv-utils .button-surface .icon { width: var(--icon-inline); height: var(--icon-inline); }
-.pv-path { margin: 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.pv-path { margin: 0; font-size: var(--font-body-sm); color: var(--muted); overflow-wrap: anywhere; }
 .pv-note { margin: 0; font-size: var(--font-body-sm); color: var(--muted); }
 .pv-error { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid var(--line); }
 .pv-error .icon { width: var(--icon-title); height: var(--icon-title); color: var(--danger-text); flex: none; margin-top: 2px; }

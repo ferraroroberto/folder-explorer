@@ -142,6 +142,43 @@ def test_type_filter_narrows_every_view(page: Page, app_url: str) -> None:
     expect(page.locator("#typesFilterLine")).to_be_hidden()
 
 
+def test_a_root_with_no_scan_yet_says_so_on_each_tree_tab(page: Page, app_url: str) -> None:
+    def never_scanned(route: Route) -> None:
+        body = route.fetch().json()
+        for root in body["roots"]:
+            root["current"] = None
+        route.fulfill(status=200, json=body)
+
+    page.route("**/api/roots", never_scanned)
+    page.goto(app_url + "/")
+    for tab in ("explore", "largest", "types"):
+        empty = _tab(page, tab).locator(".pane-empty")
+        expect(empty).to_contain_text("No scan of")
+        expect(empty.get_by_role("button", name="Scan now")).to_be_visible()
+        surface(page, tab + ".empty")
+
+
+def test_each_update_notice_offers_its_one_action(page: Page, app_url: str) -> None:
+    def moved_on(route: Route) -> None:
+        response = route.fetch()
+        route.fulfill(response=response, json={**response.json(), "asset_hash": "0" * 8})
+
+    page.route("**/api/restart/startup-check", lambda route: route.fulfill(
+        status=200, json={"state": "behind", "target": "invented", "checked_at": "1"}))
+    page.route("**/api/version", moved_on)
+    page.goto(app_url + "/")
+    startup = page.locator('[data-surface="app.startup-update"]')
+    expect(startup.get_by_role("button", name="Pull and restart")).to_be_visible()
+    surface(page, "app.startup-update")
+    startup.get_by_role("button", name="Dismiss").click()
+    expect(startup).to_be_hidden()
+    # The build watch reads on the page's return to the foreground.
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    banner = page.locator('[data-surface="app.update-banner"]')
+    expect(banner.get_by_role("button", name="Reload")).to_be_visible()
+    surface(page, "app.update-banner")
+
+
 @pytest.mark.desktop_only
 def test_the_scan_progress_poll_outlives_a_failed_read(page: Page, app_url: str) -> None:
     reads: list[int] = []

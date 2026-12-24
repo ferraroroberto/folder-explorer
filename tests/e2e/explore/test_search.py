@@ -272,6 +272,7 @@ def test_the_card_keys_do_nothing_when_no_search_mode_is_ready(page: Page, app_u
     page.route("**/api/search/status", nothing_ready)
     page.goto(app_url + "/#search")
     expect(page.locator("#searchOff")).to_be_visible()
+    surface(page, "search.off")
     for key in ("a", "Escape", "Tab"):
         page.keyboard.press(key)
     assert errors == []
@@ -283,6 +284,8 @@ def test_recent_searches_fold_remove_one_and_clear(page: Page, app_url: str) -> 
     page.reload()
     head = page.locator("#recentList .recent-head")
     items = page.locator("#recentList .recent-item")
+    expect(items).to_have_count(3)
+    surface(page, "search.recent")
     # Folded by default once the list has entries, and the choice survives a reload.
     expect(head).to_have_attribute("aria-expanded", "false")
     expect(page.locator("#recentItems")).to_be_hidden()
@@ -371,6 +374,7 @@ def test_the_markdown_search_switch_hides_the_mode_and_falls_back_to_folders(pag
         expect(page.locator("#settingsDialog")).to_be_visible()
         open_setting(page, "markdown-search")
         expect(switch).to_have_attribute("aria-checked", want)
+        surface(page, "settings.markdown-search")
 
     page.goto(app_url + "/#search?mode=docs&q=")
     expect(markdown).to_be_visible()

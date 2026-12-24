@@ -61,6 +61,7 @@ def test_hidden_items_switch_and_opening_items_on_and_off_the_pc(page: Page, app
     dock.locator(".row-item", has_text="notes.txt").locator(".row-kebab").click()
     menu = page.locator(".row-menu")
     expect(menu.locator(".row-menu-label")).to_have_text(["Open", "Edit", "Show in File Explorer", "Copy path"])
+    surface(page, "explore.row-menu")
     menu.locator(".row-menu-item", has_text="Edit").click()
     assert _wait_for(page, asked, 2)["verb"] == "edit"
 

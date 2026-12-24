@@ -30,6 +30,8 @@ def _add(section: Locator, path: str) -> None:
 def _ask_remove(page: Page, section: Locator, path: str) -> Locator:
     """Choose Remove on a folder's row and return the confirm sheet, open and naming that folder."""
     section.locator(".action-row", has_text=path).locator(".action-row-kebab").click()
+    expect(page.get_by_role("menuitem", name="Remove")).to_be_visible()
+    surface(page, "settings.folder-menu")
     page.get_by_role("menuitem", name="Remove").click()
     confirm = page.locator('dialog[data-track-view="folder-remove"]')
     expect(confirm).to_be_visible()
@@ -108,6 +110,10 @@ def test_settings_show_remote_access_and_the_schedule_and_edit_the_folder_lists(
     surface(page, "settings.email-roots")
     assert_layout_clean(page, allow=BELOW_FOLD)
     close_setting(page)
+    for name in ("exclude", "email-exclude", "remote-html", "explorer-window"):
+        expect(open_setting(page, name).locator('[data-surface="settings.%s"]' % name)).to_be_visible()
+        surface(page, "settings." + name)
+        close_setting(page)
 
     roots = open_setting(page, "roots").locator("#rootsEditor")
     _remove(page, roots, str(extra))
@@ -138,6 +144,7 @@ def test_the_tray_click_switch_saves_with_a_toast_and_says_what_a_click_opens(pa
     tray = sheet.locator("#trayClickSlot [role=switch]")
     expect(tray).to_have_attribute("aria-checked", "true")
     expect(sheet.locator("#trayClickNote")).to_contain_text("opens the small Quick search window")
+    surface(page, "settings.tray-click")
     try:
         tray.click()
         expect(tray).to_have_attribute("aria-checked", "false")
@@ -158,6 +165,7 @@ def test_the_archive_category_switch_is_off_by_default_and_saves(page: Page, app
     page.locator("#paneSearch .home-settings").click()
     expect(page.locator("#settingsDialog")).to_be_visible()
     sheet = open_setting(page, "outlook")
+    surface(page, "settings.outlook")
     category = sheet.locator("#archiveCategorySlot [role=switch]")
     expect(category).to_have_attribute("aria-label", "Outlook category")
     expect(category).to_have_attribute("aria-checked", "false")

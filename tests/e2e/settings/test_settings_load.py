@@ -14,6 +14,7 @@ from playwright.sync_api import Page, Route, expect
 
 from tests.e2e._layout_lint import assert_layout_clean
 from tests.e2e._settings import close_setting, open_setting
+from tests.e2e._surface import surface
 from tests.e2e.settings.test_settings_folders import BELOW_FOLD
 
 RAW_ERROR = "Cannot read properties"
@@ -148,6 +149,7 @@ def test_with_no_config_file_the_card_creates_it_in_one_tap(page: Page, app_url:
     card = page.locator("#setupCard")
     expect(card).to_be_visible()
     expect(card).to_contain_text("Set up folder-explorer")
+    surface(page, "settings.setup")
     card.get_by_role("button", name="Create config.json").click()
     expect(page.locator(".toast")).to_contain_text(CREATED_TOAST)
     expect(card).to_be_hidden()
@@ -185,6 +187,7 @@ def test_the_markdown_association_row_shows_its_state_on_this_pc(page: Page, app
     detail = open_setting(page, "md-assoc")
     expect(detail.locator("#mdAssocNote")).to_contain_text("unknown")
     expect(detail.locator("#mdAssocSlot [role=switch]")).to_be_disabled()
+    surface(page, "settings.md-assoc")
 
     asked: list[Any] = []
     _serve_config(page, lambda body: body.update(md_assoc={"state": "off"}))

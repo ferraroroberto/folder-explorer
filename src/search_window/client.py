@@ -27,6 +27,7 @@ UNREACHABLE = "The folder-explorer web app isn't answering, so nothing can be se
 
 # The local API is on 127.0.0.1, which the tailnet certificate does not name, so it is not verified (as the tray's probe).
 _SESSION = build_session(pool_size=2)
+# security-exempt: this app's own server on 127.0.0.1, whose certificate names the tailnet host
 _SESSION.verify = False
 # Off the environment: a CA bundle there overrides verify=False, and a proxy cannot reach loopback.
 _SESSION.trust_env = False

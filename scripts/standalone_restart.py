@@ -223,6 +223,7 @@ def _served_sha(url: str) -> str | None:
     # Loopback and this app's own cert: the tailnet leaf names the PC, not 127.0.0.1.
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
+    # security-exempt: this app's own server on 127.0.0.1, whose certificate names the tailnet host
     ctx.verify_mode = ssl.CERT_NONE
     try:
         resp = safe_outbound.fetch(url, timeout=2, allow_loopback=True, tls_context=ctx)

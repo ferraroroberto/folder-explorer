@@ -36,6 +36,7 @@ def served_sha(port: int) -> str | None:
     # This app's own certificate names the tailnet host, not 127.0.0.1.
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
+    # security-exempt: this app's own server on 127.0.0.1, whose certificate names the tailnet host
     ctx.verify_mode = ssl.CERT_NONE
     for scheme in ("https", "http"):
         url = f"{scheme}://127.0.0.1:{port}/api/version"

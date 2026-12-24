@@ -21,6 +21,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 
 from app.webapp.auth import is_pc_itself, require_this_pc
 from app.webapp.state import POOL, ScanChanged, scanned_item_path
+from src.safe_files.safe_redact import redact
 from src.scan import store
 from src.scan.index import BASES, DEFAULT_BASIS, Index
 from src.settings import config
@@ -133,7 +134,7 @@ def open_item(body: dict[str, Any] = Body(...)) -> dict[str, str]:
     except desktop.GoneError as exc:
         raise HTTPException(status_code=410, detail="it is no longer there") from exc
     except FileNotFoundError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail=redact(exc)) from exc
     except OSError as exc:
         raise HTTPException(status_code=422, detail="Windows can't " + str(verb) + " this file: " + str(exc)) from exc
     return {"status": "opened"}

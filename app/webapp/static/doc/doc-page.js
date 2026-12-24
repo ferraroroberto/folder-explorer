@@ -46,6 +46,7 @@ let leaving = false;
 async function go(href) {
   if (host.editor && !(await host.editor.leave())) return;
   leaving = true;
+  // security-exempt: every caller builds this address from a path of this app
   location.href = href;
 }
 

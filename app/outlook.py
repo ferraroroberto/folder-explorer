@@ -240,6 +240,7 @@ def _post_json(url: str, doc: dict[str, Any], timeout: float) -> tuple[int, dict
     """
     unverified = ssl.create_default_context()
     unverified.check_hostname = False
+    # security-exempt: this app's own server on 127.0.0.1, whose certificate names the tailnet host
     unverified.verify_mode = ssl.CERT_NONE
     try:
         resp = safe_outbound.fetch(url, method="POST", body=json.dumps(doc).encode("utf-8"),

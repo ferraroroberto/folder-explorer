@@ -17,6 +17,7 @@ from app.webapp.routers.archive import OFF_REASON, archive_status, bridge_off
 from app.webapp.state import REQUEST_STATS
 from src.health_routes import health_router
 from src.remote_bind import hint
+from src.safe_files.safe_redact import redact
 from src.scan import store
 from src.settings import config, features, folder_lists
 from src.windows import file_assoc
@@ -119,5 +120,5 @@ def post_md_assoc(body: dict[str, Any] = Body(...)) -> JSONResponse:
         return JSONResponse({"detail": str(exc)}, status_code=409)
     except OSError as exc:
         logger.warning("⚠️ file association not changed: %s", exc)
-        return JSONResponse({"detail": "Windows refused the change: " + (exc.strerror or str(exc)), "state": file_assoc.state()},
+        return JSONResponse({"detail": "Windows refused the change: " + (exc.strerror or redact(exc)), "state": file_assoc.state()},
                             status_code=500)

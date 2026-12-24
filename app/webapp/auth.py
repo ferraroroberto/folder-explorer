@@ -44,6 +44,10 @@ from src.local_caller import forwarded_by_proxy, is_local_caller
 from src.login_alert import build_login_alert
 from src.login_lockout import LoginLockout, retry_after_header
 from src.notify import Notifier, TelegramConfig, build_notifier
+from src.safe_files.safe_body import limited_json
+
+#: A sign-in body holds one password.
+MAX_LOGIN_BYTES = 16 * 1024
 
 logger = logging.getLogger(__name__)
 
@@ -245,7 +249,7 @@ async def login(request: Request) -> Any:
     if wait > 0:
         return JSONResponse({"detail": "too many attempts"}, status_code=429, headers=retry_after_header(wait))
     try:
-        body = await request.json()
+        body = await limited_json(request, MAX_LOGIN_BYTES)
     except ValueError:
         body = {}
     presented = str(body.get("password") or "") if isinstance(body, dict) else ""

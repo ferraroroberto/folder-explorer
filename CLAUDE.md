@@ -58,7 +58,7 @@ Each is a gate stage running a vendored script, configured in its `.fleet.toml` 
 - `[install_standard_ratchet]`: `docs/ratchets/machine/install-standard-ratchet.md`.
 - `[personal_data_ratchet]`: `docs/ratchets/safety/personal-data-ratchet.md`.
 - `[glossary_ratchet]`: `docs/ratchets/writing/glossary-ratchet.md`.
-- `[security_ratchet]`: `docs/ratchets/safety/security-ratchet.md`. semgrep and pip-audit are isolated tools on `PATH`.
+- `[security_ratchet]`: `docs/ratchets/safety/security-ratchet.md`. semgrep, pip-audit and gitleaks are isolated tools on `PATH`.
 
 ## CI expectations
 

@@ -2,8 +2,8 @@
 
 import { getJSON, postJSON, ApiError } from '../shared/api.js';
 import { bar, esc, fmtAgo, fmtNum, pct, winPath } from '../shared/fmt.js';
-import { showToast } from '../_vendored/toast/toast.js';
-import { singleFlight, startPoll } from '../_vendored/poll/poll.js';
+import { showToast } from '../_vendored/surfaces/toast/toast.js';
+import { singleFlight, startPoll } from '../_vendored/data/poll/poll.js';
 import { isOn, onFeaturesChange, state } from '../shared/state.js';
 
 const $ =(id) => document.getElementById(id);

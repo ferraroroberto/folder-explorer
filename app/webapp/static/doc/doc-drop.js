@@ -23,7 +23,7 @@ import { handleFrom, handlesSupported, renderDropped } from './local-doc.js';
 import { docUrl } from './doc-view.js';
 import { handOff } from './doc-handoff.js';
 import { glyph } from '../shared/fmt.js';
-import { showToast } from '../_vendored/toast/toast.js';
+import { showToast } from '../_vendored/surfaces/toast/toast.js';
 import { isOn } from '../shared/state.js';
 
 async function post(path, body) {

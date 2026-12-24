@@ -7,7 +7,7 @@
  * why a document can't show with the one action that helps.
  */
 
-import { bindCodeListing } from '../_vendored/code-listing/code-listing.js';
+import { bindCodeListing } from '../_vendored/surfaces/code-listing/code-listing.js';
 import { answered, api, getRaw, postRaw, postRes } from '../shared/api.js';
 import { NO_ANSWER, refusal } from './doc-answer.js';
 import { esc, glyph } from '../shared/fmt.js';

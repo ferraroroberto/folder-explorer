@@ -11,9 +11,14 @@ from src.api.static_versioning import expand_includes
 
 def test_include_is_replaced_by_the_fragment(tmp_path: Path) -> None:
     (tmp_path / "parts").mkdir()
-    (tmp_path / "parts" / "part.html").write_text("<svg>\n  <symbol/>\n</svg>\n", encoding="utf-8")
+    (tmp_path / "parts" / "part.html").write_text(
+        "<svg>\n  <symbol/>\n</svg>\n", encoding="utf-8"
+    )
     body = "<body>\n<!--include parts/part.html-->\n<nav></nav>\n</body>"
-    assert expand_includes(body, tmp_path) == "<body>\n<svg>\n  <symbol/>\n</svg>\n<nav></nav>\n</body>"
+    assert (
+        expand_includes(body, tmp_path)
+        == "<body>\n<svg>\n  <symbol/>\n</svg>\n<nav></nav>\n</body>"
+    )
 
 
 def test_a_page_without_a_directive_is_unchanged(tmp_path: Path) -> None:
@@ -45,7 +50,9 @@ def test_added_assets_are_stamped_and_never_replace_a_known_hash() -> None:
 
     info = BuildInfo(STATIC_DIR, PROJECT_ROOT)
     info.add_assets(["js-bundle/main.js"])
-    stamped = info.stamp_html('<script type="module" src="/static/js-bundle/main.js"></script>')
+    stamped = info.stamp_html(
+        '<script type="module" src="/static/js-bundle/main.js"></script>'
+    )
     assert f"/static/js-bundle/main.js?v={info.fleet_hash}" in stamped
     info.asset_hashes["js-bundle/x.js"] = "keep"
     info.add_assets(["js-bundle/x.js"])

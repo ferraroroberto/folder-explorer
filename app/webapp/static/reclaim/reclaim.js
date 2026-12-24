@@ -7,7 +7,7 @@
 
 import { ApiError, getJSON, postJSON } from '../shared/api.js';
 import { esc, fmtBytes, glyph, plural } from '../shared/fmt.js';
-import { showToast } from '../_vendored/toast/toast.js';
+import { showToast } from '../_vendored/surfaces/toast/toast.js';
 import { assertWith } from './passkey.js';
 
 const $ = (id) => document.getElementById(id);

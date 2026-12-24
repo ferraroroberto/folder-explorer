@@ -6,7 +6,7 @@
 
 import { getJSON } from '../shared/api.js';
 import { esc, fmtAgo, fmtBytes, glyph, plural } from '../shared/fmt.js';
-import { showToast } from '../_vendored/toast/toast.js';
+import { showToast } from '../_vendored/surfaces/toast/toast.js';
 import { moveFailure, sendMove, showResults } from '../reclaim/reclaim.js';
 
 const $ = (id) => document.getElementById(id);

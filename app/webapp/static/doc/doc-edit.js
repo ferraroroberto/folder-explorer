@@ -23,7 +23,7 @@ import { drawDoc, releaseDoc, stateHtml } from './doc-view.js';
 import { addEditorIcons } from './doc-icons.js';
 import { localSource } from './local-doc.js';
 import { caretLine, formatEdit, highlightSource } from './md-source.js';
-import { showToast } from '../_vendored/toast/toast.js';
+import { showToast } from '../_vendored/surfaces/toast/toast.js';
 
 // How long typing pauses before the preview renders again and before the draft is kept on the device.
 const PREVIEW_MS = 300;

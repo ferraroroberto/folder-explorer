@@ -9,8 +9,8 @@ import { S, $, WIDE, copyText, effectiveMode, hl, mailDate, marked, shortFolder 
 import { docUrl } from '../doc/doc-view.js';
 import { openDoc } from '../doc/doc-sheet.js';
 import { esc, fmtBytes, fmtDate, fmtNum, glyph, plural, winPath } from '../shared/fmt.js';
-import { showToast } from '../_vendored/toast/toast.js';
-import { switchEl } from '../_vendored/switch/switch.js';
+import { showToast } from '../_vendored/surfaces/toast/toast.js';
+import { switchEl } from '../_vendored/controls/switch/switch.js';
 
 let showInExplore = () => {};
 

@@ -7,7 +7,7 @@ import { rootInfo, state, query, val } from '../shared/state.js';
 import { bar, cloudMark, esc, fmtBytes, fmtNum, fmtPct, glyph, pct, plural } from '../shared/fmt.js';
 import { bookmarkItem, markSign } from './shortlist.js';
 import { NOT_HERE, askOpen, copyPathItem, diskPath } from '../explore/explore-actions.js';
-import { createRowMenu } from '../_vendored/row-menu/row-menu.js';
+import { createRowMenu } from '../_vendored/controls/row-menu/row-menu.js';
 
 const $ = (id) => document.getElementById(id);
 // Wider than the vendored default: the menu's header is the file's full path.

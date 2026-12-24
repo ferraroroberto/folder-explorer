@@ -37,6 +37,7 @@ _LOG_MAX_BYTES = 5_000_000
 # The probe goes to 127.0.0.1, which the tailnet certificate does not name,
 # so it checks liveness without verifying the certificate.
 _SESSION = build_session(pool_size=2)
+# security-exempt: this app's own server on 127.0.0.1, whose certificate names the tailnet host
 _SESSION.verify = False
 # Off the environment: a CA bundle there overrides verify=False, and a proxy cannot reach loopback.
 _SESSION.trust_env = False

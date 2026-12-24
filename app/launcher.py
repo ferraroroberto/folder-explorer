@@ -40,6 +40,7 @@ Send = Callable[[Place], Any]
 def _send(place: Place) -> Any:
     """``POST /api/doc/find`` on the app's loopback address; the local certificate names the tailnet, so it is not verified."""
     session = build_session(pool_size=1)
+    # security-exempt: this app's own server on 127.0.0.1, whose certificate names the tailnet host
     session.verify = False
     # Off the environment: a CA bundle there overrides verify=False, and a proxy cannot reach loopback.
     session.trust_env = False

@@ -26,6 +26,7 @@ from src.docs.listing import PAGE as DOC_PAGE
 from src.email.content.body import ERR_NOT_SET_UP, ERR_OUTSIDE, failed, fetch_body
 from src.email.search.search import PAGE, SORTS, EmailIndex
 from src.email.settings import EmailPart, email_part
+from src.safe_files.safe_redact import redact
 from src.scan import store
 from src.settings import config, features
 from src.settings.roots import Root, resolve_roots, under_any
@@ -59,7 +60,7 @@ def _emails() -> EmailIndex:
     try:
         return EMAILS.get(part.index_path)
     except (OSError, ValueError) as exc:
-        raise HTTPException(status_code=503, detail="Email search isn't set up here: " + str(exc)) from exc
+        raise HTTPException(status_code=503, detail="Email search isn't set up here: " + redact(exc)) from exc
 
 
 def _scanned(roots: list[Root]) -> list[tuple[Root, dict[str, Any]]]:
@@ -189,7 +190,7 @@ def open_email(row_id: int) -> dict[str, str]:
     try:
         open_in_outlook(path)
     except FileNotFoundError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail=redact(exc)) from exc
     return {"status": "opened"}
 
 
@@ -207,7 +208,7 @@ def reveal_email(row_id: int) -> dict[str, str]:
     try:
         open_item(path, "reveal")
     except FileNotFoundError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail=redact(exc)) from exc
     except OSError as exc:
         raise HTTPException(status_code=422, detail="Windows can't show this file: " + str(exc)) from exc
     return {"status": "opened"}
@@ -237,7 +238,7 @@ def open_folder(body: dict[str, Any] = Body(...)) -> dict[str, str]:
     except GoneError as exc:
         raise HTTPException(status_code=410, detail="the folder is no longer there") from exc
     except FileNotFoundError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail=redact(exc)) from exc
     except OSError as exc:
         raise HTTPException(status_code=422, detail="Windows can't open this folder: " + str(exc)) from exc
     return {"status": "opened"}

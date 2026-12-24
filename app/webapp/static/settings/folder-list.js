@@ -7,7 +7,7 @@
  * re-rendered the lists from its answer.
  */
 
-import { createRowMenu } from '../_vendored/row-menu/row-menu.js';
+import { createRowMenu } from '../_vendored/controls/row-menu/row-menu.js';
 import { confirmSheet } from '../doc/doc-confirm.js';
 import { esc, glyph } from '../shared/fmt.js';
 

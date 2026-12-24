@@ -6,7 +6,7 @@
 
 import { deleteJSON, getJSON, postJSON } from '../shared/api.js';
 import { esc, glyph, plural } from '../shared/fmt.js';
-import { showToast } from '../_vendored/toast/toast.js';
+import { showToast } from '../_vendored/surfaces/toast/toast.js';
 import { confirmSheet } from '../doc/doc-confirm.js';
 
 const $ = (id) => document.getElementById(id);

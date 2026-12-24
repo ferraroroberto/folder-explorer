@@ -3,12 +3,12 @@
 import { getJSON, postJSON, postRaw } from '../shared/api.js';
 import { DEFAULT_BASIS, readPref, state, writePref, setFeatures } from '../shared/state.js';
 import { fmtBytes } from '../shared/fmt.js';
-import { setSwitch, switchEl } from '../_vendored/switch/switch.js';
-import { showToast } from '../_vendored/toast/toast.js';
+import { setSwitch, switchEl } from '../_vendored/controls/switch/switch.js';
+import { showToast } from '../_vendored/surfaces/toast/toast.js';
 import { folderList } from './folder-list.js';
-import { bindSecuritySettings } from '../_vendored/security-settings/security-settings.js';
-import { openRestartSheet } from '../_vendored/page-foot/restart-sheet.js';
-import { initDataStructure } from '../_vendored/data-structure/data-structure.js';
+import { bindSecuritySettings } from '../_vendored/access/security-settings/security-settings.js';
+import { openRestartSheet } from '../_vendored/shell/page-foot/restart-sheet.js';
+import { initDataStructure } from '../_vendored/data/data-structure/data-structure.js';
 import { copyText } from '../search/search-state.js';
 import { DEFAULTS, loadFailureText, serverSentence, settingsBody } from './config-defaults.js';
 import { initPasskeys, loadPasskeys } from '../reclaim/passkey.js';

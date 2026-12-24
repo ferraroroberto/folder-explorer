@@ -17,8 +17,8 @@ import {
 } from './search-side.js';
 import { initPreview, openPreviewSheet, previewAction, renderPreview } from './search-preview.js';
 import { renderOutlookCard, scoreChip } from './archive.js';
-import { renderHeadStatus } from '../_vendored/home-head/home-head.js';
-import { showToast } from '../_vendored/toast/toast.js';
+import { renderHeadStatus } from '../_vendored/shell/home-head/home-head.js';
+import { showToast } from '../_vendored/surfaces/toast/toast.js';
 import { cloudMark, esc, fmtBytes, fmtDate, glyph, plural, winPath } from '../shared/fmt.js';
 
 // How long typing pauses before the box searches.

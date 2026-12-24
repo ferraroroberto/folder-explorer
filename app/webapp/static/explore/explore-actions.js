@@ -14,8 +14,8 @@ import { copyText } from '../search/search-state.js';
 import { rootInfo, state, isOn } from '../shared/state.js';
 import { docUrl } from '../doc/doc-view.js';
 import { openDoc } from '../doc/doc-sheet.js';
-import { createRowMenu } from '../_vendored/row-menu/row-menu.js';
-import { showToast } from '../_vendored/toast/toast.js';
+import { createRowMenu } from '../_vendored/controls/row-menu/row-menu.js';
+import { showToast } from '../_vendored/surfaces/toast/toast.js';
 
 // The second press of a double-click can land on a row that the first press
 // re-rendered, so the first press names the item; this bounds how stale it may be.

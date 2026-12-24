@@ -11,7 +11,7 @@
 import { drawDoc, releaseDoc, stateHtml } from './doc-view.js';
 import { openEditor, saveButtonHooks } from './doc-edit.js';
 import { renderLocal, withLocal } from './local-doc.js';
-import { showToast } from '../_vendored/toast/toast.js';
+import { showToast } from '../_vendored/surfaces/toast/toast.js';
 
 const LOADING = '<p class="doc-loading" role="status">Loading…</p>';
 

@@ -10,9 +10,9 @@
 import { api, getJSON, postJSON } from '../shared/api.js';
 import { mailDate } from './search-state.js';
 import { bar, esc, glyph, plural, winPath } from '../shared/fmt.js';
-import { showToast } from '../_vendored/toast/toast.js';
-import { setSwitch, switchEl } from '../_vendored/switch/switch.js';
-import { bindCodeListing } from '../_vendored/code-listing/code-listing.js';
+import { showToast } from '../_vendored/surfaces/toast/toast.js';
+import { setSwitch, switchEl } from '../_vendored/controls/switch/switch.js';
+import { bindCodeListing } from '../_vendored/surfaces/code-listing/code-listing.js';
 import { isOn, onFeaturesChange } from '../shared/state.js';
 
 const $ = (id) => document.getElementById(id);

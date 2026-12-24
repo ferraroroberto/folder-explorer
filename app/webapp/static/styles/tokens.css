@@ -29,6 +29,8 @@
   --tile-yellow: #bf8700;
   --input-bg: var(--card-off);
   --toggle-knob: #ffffff;
+  /* What an HTML document or mail is drawn on: white as its author made it, in both themes (no dark override). */
+  --frame-paper: #ffffff;
   --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
   --accent-border-soft: color-mix(in srgb, var(--accent) 24%, transparent);
   --accent-border-strong: color-mix(in srgb, var(--accent) 28%, transparent);

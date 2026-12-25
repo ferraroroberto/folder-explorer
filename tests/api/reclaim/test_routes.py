@@ -15,8 +15,8 @@ from app.webapp.state import POOL
 from src.reclaim import passkey, recycle, rules, verify
 from src.windows import desktop
 from tests.conftest import write_config
-from tests.reclaim.authenticator import Authenticator
-from tests.reclaim.invented import ROOT, drive, scanned
+from tests.unit.reclaim.authenticator import Authenticator
+from tests.unit.reclaim.invented import ROOT, drive, scanned
 
 HOST = "pc.example.ts.net"
 RP = passkey.RelyingParty(HOST, "https://%s:8453" % HOST)

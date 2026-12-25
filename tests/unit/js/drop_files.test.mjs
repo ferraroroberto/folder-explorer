@@ -1,7 +1,7 @@
 // What a dropped Markdown or HTML file sends: its name, size, modified time and the SHA-256 of its bytes (then its text), never a path.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DROP_MAX_BYTES, dragHasFiles, fileItemFor, isDocumentName, matchBody, noHandleNote, pickDrop, renderBody, toHex, whyNote } from '../../app/webapp/static/doc/drop-files.js';
+import { DROP_MAX_BYTES, dragHasFiles, fileItemFor, isDocumentName, matchBody, noHandleNote, pickDrop, renderBody, toHex, whyNote } from '../../../app/webapp/static/doc/drop-files.js';
 
 // A browser File carries more than the page needs; a Chromium build may add a path-like property too.
 const file = (name, size = 10, extra = {}) => ({ name, size, lastModified: 1700000000123.7, type: '', webkitRelativePath: 'folder/' + name, path: 'C:\\invented\\' + name, ...extra });

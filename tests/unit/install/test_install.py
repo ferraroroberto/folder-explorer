@@ -20,7 +20,7 @@ from src import installer
 from src.install import probes, startup
 from src.settings import config
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 TEMPLATE = json.loads((REPO_ROOT / "config.example.json").read_text(encoding="utf-8"))
 FIXED_NOW = datetime.datetime(2026, 1, 2, 3, 4, 5)
 TRACKED = (".fleet.toml", "config.example.json", ".env.example", "mailboxes.sample.json", "requirements.txt",

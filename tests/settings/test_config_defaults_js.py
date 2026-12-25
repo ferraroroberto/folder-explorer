@@ -25,7 +25,7 @@ def _run(args: list[str]) -> subprocess.CompletedProcess[str]:
 
 
 def test_config_defaults_table_passes_under_node() -> None:
-    done = _run(["--test", str(ROOT / "tests" / "js" / "config_defaults.test.mjs")])
+    done = _run(["--test", str(ROOT / "tests" / "unit" / "js" / "config_defaults.test.mjs")])
     assert done.returncode == 0, done.stdout + done.stderr
 
 

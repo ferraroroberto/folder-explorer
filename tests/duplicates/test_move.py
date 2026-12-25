@@ -12,7 +12,7 @@ from src.reclaim import move as reclaim_move
 from src.reclaim import recycle, rules, verify
 from tests.duplicates.conftest import found, names
 from tests.duplicates.invented import CLOUD, DRIVE, ONEDRIVE, ONLINE, A, B, Files, drive
-from tests.reclaim.invented import full
+from tests.unit.reclaim.invented import full
 
 Run = Callable[..., dict[str, Any]]
 ONE, TWO, THREE = "Media/one/clip.mov", "Media/two/clip copy.mov", "Media/three/clip.mov"

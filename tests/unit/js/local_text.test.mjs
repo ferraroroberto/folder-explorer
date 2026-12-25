@@ -1,7 +1,7 @@
 // What a local document's save keeps of the file it replaces: byte-order mark, line end and final newline (the server writer's shape).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EDIT_MAX_BYTES, decode, encode, versionOf } from '../../app/webapp/static/doc/local-text.js';
+import { EDIT_MAX_BYTES, decode, encode, versionOf } from '../../../app/webapp/static/doc/local-text.js';
 
 const bytes = (text, bom = false) => Uint8Array.from([...(bom ? [0xef, 0xbb, 0xbf] : []), ...new TextEncoder().encode(text)]);
 

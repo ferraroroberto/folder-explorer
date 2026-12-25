@@ -28,4 +28,4 @@ Whether a mail's full message in the Search preview is not asked for, being read
 
 ## Adding a reader
 
-Read the entry with `bodyOf` and compare against `BodyState`, never a string. A fact the entry needs goes in the `detail` of the move that sets it. The machine is declared in `.fleet.toml` (`[[state_machines]]`, name `body-state`); `tests/js/body_state.test.mjs` proves an illegal move is refused and `tests/unit/core/test_body_state_js.py` runs it inside the suite.
+Read the entry with `bodyOf` and compare against `BodyState`, never a string. A fact the entry needs goes in the `detail` of the move that sets it. The machine is declared in `.fleet.toml` (`[[state_machines]]`, name `body-state`); `tests/unit/js/body_state.test.mjs` proves an illegal move is refused and `tests/unit/core/test_body_state_js.py` runs it inside the suite.

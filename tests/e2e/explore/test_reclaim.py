@@ -18,7 +18,7 @@ from src.reclaim import find, passkey, rules
 from tests.e2e._layout_lint import assert_layout_clean
 from tests.e2e._surface import surface
 from tests.e2e.conftest import FOOT_UNDER_SCROLLED_ROWS, LIVE_PORT
-from tests.reclaim.invented import NOW, ONEDRIVE, drive, index_of
+from tests.unit.reclaim.invented import NOW, ONEDRIVE, drive, index_of
 
 BLOCKED_REASON = "it is still there: something inside may be open in another program"
 # The rules Clean all moves, in the sheet's order, and the ones it never sends.

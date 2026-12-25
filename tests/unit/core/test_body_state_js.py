@@ -21,6 +21,6 @@ def test_the_js_module_tests_pass_under_node(name: str) -> None:
     node = shutil.which("node")
     if node is None:
         pytest.fail("node is not on PATH: %s cannot run (the gate needs Node for jscpd as well)" % name)
-    done = subprocess.run([node, "--test", str(ROOT / "tests" / "js" / name)], capture_output=True, text=True,
+    done = subprocess.run([node, "--test", str(ROOT / "tests" / "unit" / "js" / name)], capture_output=True, text=True,
                           encoding="utf-8", errors="replace", timeout=120, creationflags=NO_WINDOW)
     assert done.returncode == 0, done.stdout + done.stderr

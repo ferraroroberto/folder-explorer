@@ -215,7 +215,7 @@ def test_the_enumeration_helpers_see_this_process_and_its_listener() -> None:
 
 
 def test_tray_bat_routes_a_missing_helper_restart_to_the_standalone_restart() -> None:
-    bat = (Path(__file__).resolve().parents[2] / "tray.bat").read_bytes()
+    bat = (Path(__file__).resolve().parents[3] / "tray.bat").read_bytes()
     assert bat.isascii()
     text = bat.decode("ascii")
     assert 'if not exist "%TRAY_PS%" goto :standalone_restart' in text
@@ -246,6 +246,6 @@ def test_with_no_config_the_owned_port_is_the_default(isolated: Path) -> None:
 
 
 def test_tray_bat_carries_no_port_of_its_own() -> None:
-    text = (Path(__file__).resolve().parents[2] / "tray.bat").read_text(encoding="ascii")
+    text = (Path(__file__).resolve().parents[3] / "tray.bat").read_text(encoding="ascii")
     assert not re.search(r"OWNED_PORTS=\d", text) and "8453" not in text
     assert "-m scripts.standalone_restart ports" in text

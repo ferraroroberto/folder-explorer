@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from src.reclaim import passkey
-from tests.reclaim.authenticator import Authenticator
+from tests.unit.reclaim.authenticator import Authenticator
 
 RP = passkey.RelyingParty("pc.example.ts.net", "https://pc.example.ts.net:8453")
 ITEMS = passkey.digest([["python-caches", "q", 1, "folder", 7], ["python-caches", "q", 1, "folder", 9]])

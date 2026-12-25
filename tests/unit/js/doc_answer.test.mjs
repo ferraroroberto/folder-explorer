@@ -1,7 +1,7 @@
 // What a failed document-API answer means: the server's own refusal passes through; an answer with no reason is never a disk read.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { NO_ANSWER, refusal } from '../../app/webapp/static/doc/doc-answer.js';
+import { NO_ANSWER, refusal } from '../../../app/webapp/static/doc/doc-answer.js';
 
 test("the server's own refusal passes through, unreadable included", () => {
   assert.deepEqual(refusal(422, { reason: 'unreadable', detail: 'Windows could not read it' }), { reason: 'unreadable', message: 'Windows could not read it' });

@@ -16,8 +16,8 @@ from src.reclaim import passkey, recycle
 from src.settings import config
 from src.windows import desktop
 from tests.duplicates.invented import ONEDRIVE, A, Files, drive
-from tests.reclaim.authenticator import Authenticator
-from tests.reclaim.invented import MB
+from tests.unit.reclaim.authenticator import Authenticator
+from tests.unit.reclaim.invented import MB
 
 HOST = "pc.example.ts.net"
 RP = passkey.RelyingParty(HOST, "https://%s:8453" % HOST)

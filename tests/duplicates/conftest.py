@@ -12,7 +12,7 @@ from src.scan import store
 from src.scan.index import Index, open_index
 from tests.conftest import write_config
 from tests.duplicates.invented import DRIVE, ONEDRIVE, Files
-from tests.reclaim.invented import MB, ROOT, scanned
+from tests.unit.reclaim.invented import MB, ROOT, scanned
 
 
 @pytest.fixture()

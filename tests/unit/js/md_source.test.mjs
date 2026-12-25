@@ -1,7 +1,7 @@
 // The Markdown editor's text helpers: the highlighting keeps every character, the format edits toggle, the diff reads - then +.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { caretLine, formatEdit, highlightSource, lineDiff } from '../../app/webapp/static/doc/md-source.js';
+import { caretLine, formatEdit, highlightSource, lineDiff } from '../../../app/webapp/static/doc/md-source.js';
 
 const unhtml = (html) => html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
   .replace(/&#39;/g, "'").replace(/&amp;/g, '&');

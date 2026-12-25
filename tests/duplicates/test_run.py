@@ -24,7 +24,7 @@ from tests.duplicates.invented import (
     B,
     drive,
 )
-from tests.reclaim.invented import MB, scanned
+from tests.unit.reclaim.invented import MB, scanned
 
 Run = Callable[..., dict[str, Any]]
 PAIR = ["Media/one/clip.mov", "Media/two/clip copy.mov"]

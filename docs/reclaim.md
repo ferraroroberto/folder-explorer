@@ -85,4 +85,4 @@ One device per window. Removing one is done on the PC. Passkeys need `remote_acc
 
 ## Tests
 
-No test moves a real file: the mover, the Windows facts it reads and the pre-move listing are all replaced, over an invented tree (`tests/reclaim/`). The passkey is exercised with real keys and signatures against the server's own verification, and in the browser with Chromium's virtual authenticator.
+No test moves a real file: the mover, the Windows facts it reads and the pre-move listing are all replaced, over an invented tree (`tests/unit/reclaim/`). The passkey is exercised with real keys and signatures against the server's own verification, and in the browser with Chromium's virtual authenticator.

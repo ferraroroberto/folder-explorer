@@ -13,7 +13,7 @@ from src.scan.index import Index, open_index
 from src.scan.scan_lock import ScanBusy
 from src.search import folder_search
 from src.settings.roots import Root
-from tests.reclaim.invented import MB, NOW, ROOT, Drive, drive, full, scanned
+from tests.unit.reclaim.invented import MB, NOW, ROOT, Drive, drive, full, scanned
 
 DRIVE = Root("q", "Q", ROOT, "local")
 

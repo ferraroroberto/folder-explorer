@@ -13,7 +13,7 @@ import pytest
 from src.reclaim import recycle, verify
 from src.windows import desktop
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 @pytest.fixture(autouse=True)
@@ -92,7 +92,7 @@ def test_with_opening_off_no_child_is_started(monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_the_size_is_the_logical_size_below_the_item_without_following_links(monkeypatch: pytest.MonkeyPatch) -> None:
-    from tests.reclaim.invented import Drive
+    from tests.unit.reclaim.invented import Drive
 
     d = Drive()
     d.file("a/b/one.bin", 100, alloc=0)

@@ -9,7 +9,7 @@ import pytest
 
 from src.files import winfs
 from src.reclaim import find, rules, verify
-from tests.reclaim.invented import (
+from tests.unit.reclaim.invented import (
     NOW,
     ONEDRIVE,
     PROTECTED,

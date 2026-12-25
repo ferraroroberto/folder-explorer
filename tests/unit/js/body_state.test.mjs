@@ -1,7 +1,7 @@
 // The Search preview's body load: every legal move, and the moves it refuses.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BodyState, bodyOf, bodyStep, canLoad } from '../../app/webapp/static/search/body-state.js';
+import { BodyState, bodyOf, bodyStep, canLoad } from '../../../app/webapp/static/search/body-state.js';
 
 test('a mail never asked for is idle and may be loaded', () => {
   const bodies = new Map();

@@ -1,7 +1,7 @@
 // What Settings reads when the server's answer is old, partial or not a config at all.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULTS, configWithDefaults, loadFailureText, serverSentence, settingsBody } from '../../app/webapp/static/settings/config-defaults.js';
+import { DEFAULTS, configWithDefaults, loadFailureText, serverSentence, settingsBody } from '../../../app/webapp/static/settings/config-defaults.js';
 
 test('an empty or non-object config is every default', () => {
   for (const raw of [{}, null, undefined, [], 'text', 7]) assert.deepEqual(configWithDefaults(raw), DEFAULTS);

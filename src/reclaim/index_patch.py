@@ -22,9 +22,8 @@ from typing import Any, Optional
 from src.files import atomic_write, runtime_files, winfs
 from src.scan import store
 from src.scan.index import ManyNames
-from src.scan.scanner import PERSON_FOLDER_RE
+from src.scan.scanner import PERSON_FOLDER_RE, write_type_totals
 from src.scan.scanner import extension as ext_of
-from src.scan.scanner import write_type_totals
 from src.search.folder_match import IDS_TYPE, fold, name_words, unpack_ids
 
 logger = logging.getLogger(__name__)

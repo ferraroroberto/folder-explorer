@@ -24,6 +24,7 @@ from src.scan import store
 from src.scan.index import ManyNames
 from src.scan.scanner import PERSON_FOLDER_RE
 from src.scan.scanner import extension as ext_of
+from src.scan.scanner import write_type_totals
 from src.search.folder_match import IDS_TYPE, fold, name_words, unpack_ids
 
 logger = logging.getLogger(__name__)
@@ -168,6 +169,8 @@ def patch(scan: dict[str, Any], removals: list[tuple[list[str], str]]) -> bool:
         work = _Patch(conn)
         found = sum(work.remove(names, kind) for names, kind in removals if names)
         work.forget_words()
+        if found and _has_table(conn, "type_totals"):
+            write_type_totals(conn)
         conn.commit()
     except BaseException:
         conn.close()

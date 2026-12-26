@@ -85,6 +85,14 @@ def test_percentile_groups_by_top_level_folder(indexed: Index) -> None:
     assert r["where"] == [{"name": "Videos", "files": 2, "bytes": 4_500_000}]
 
 
+@pytest.mark.parametrize("basis", index.BASES)
+def test_stored_type_totals_match_the_on_demand_query(indexed: Index, basis: str) -> None:
+    assert indexed.stores_types()
+    stored = indexed._types_uncached(0, basis)
+    indexed._stores_types = False
+    assert indexed._types_uncached(0, basis) == stored
+
+
 def test_types_breakdown_sums_to_the_whole(indexed: Index) -> None:
     body = indexed.types(0, "size")
     assert body["whole"] == TOTAL_BYTES

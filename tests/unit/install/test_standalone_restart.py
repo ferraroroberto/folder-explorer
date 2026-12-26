@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 
 from scripts import standalone_restart as sr
+from src import ports_scan
 
 VENV = Path(r"X:\apps\folder-explorer\.venv")
 OTHER_VENV = Path(r"X:\apps\other-app\.venv")
@@ -179,6 +180,19 @@ def test_stop_that_cannot_read_the_process_list_is_not_confirmed_and_ends_nothin
 
     assert sr.stop() == sr.EXIT_NOT_CONFIRMED
     assert "NOT CONFIRMED" in capsys.readouterr().out
+
+
+def test_listeners_are_those_on_the_asked_ports(monkeypatch) -> None:
+    rows = [ports_scan.Listener("127.0.0.1", 8453, 11), ports_scan.Listener("[::]", 9000, 40)]
+    monkeypatch.setattr(sr.ports_scan, "scan_listeners", lambda: rows)
+    assert sr.listener_pids([8453]) == {11}
+
+
+def test_an_unreadable_listener_table_is_not_an_empty_one(monkeypatch) -> None:
+    unknown = ports_scan.ScanUnknown(ports_scan.Reason.TIMEOUT, "netstat gave no answer")
+    monkeypatch.setattr(sr.ports_scan, "scan_listeners", lambda: unknown)
+    with pytest.raises(RuntimeError, match="netstat gave no answer"):
+        sr.listener_pids([8453])
 
 
 @pytest.mark.parametrize(

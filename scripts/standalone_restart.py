@@ -44,7 +44,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from src import safe_outbound
+from src import ports_scan, safe_outbound
 from src.build_info import resolve_git_sha
 from src.no_window import NO_WINDOW
 from src.settings import config
@@ -107,7 +107,7 @@ def _powershell(script: str) -> str:
     exe = Path(os.environ["SystemRoot"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
     prefix = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; "
     result = subprocess.run(
-        # security-exempt: no shell; the executable is Windows' own PowerShell and the script is this module's literals and integer ports
+        # security-exempt: no shell; the executable is Windows' own PowerShell and the script is this module's literals
         [str(exe), "-NoProfile", "-NonInteractive", "-Command", prefix + script],
         capture_output=True,
         stdin=subprocess.DEVNULL,
@@ -136,16 +136,12 @@ def list_processes() -> list[Proc]:
 def listener_pids(ports: list[int]) -> set[int]:
     if not ports:
         return set()
-    # "No matching connections" is ObjectNotFound: an empty answer. Any other error is a failed
-    # read and must surface, or a missing cmdlet would pass as "nothing is listening". The
-    # explicit exit 0 is needed: a handled error still ends a -Command run with exit 1.
-    out = _powershell(
-        "try { Get-NetTCPConnection -State Listen -LocalPort "
-        + ",".join(str(p) for p in ports)
-        + " -ErrorAction Stop | Select-Object -ExpandProperty OwningProcess } "
-        "catch { if ($_.CategoryInfo.Category -ne 'ObjectNotFound') { throw } }; exit 0"
-    )
-    return {int(line) for line in out.split() if line.strip().isdigit()}
+    # netstat, not Get-NetTCPConnection: that cmdlet goes through WMI, which on some PCs returns
+    # no row at all, and that reads the same as "nothing is listening".
+    found = ports_scan.scan_listeners()
+    if isinstance(found, ports_scan.ScanUnknown):
+        raise RuntimeError(f"could not read the listener table ({found.reason.value}: {found.detail})")
+    return {listener.pid for listener in found if listener.port in ports}
 
 
 def app_ports() -> list[int]:

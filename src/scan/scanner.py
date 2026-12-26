@@ -54,6 +54,7 @@ CREATE TABLE folder_ext (
     size INTEGER NOT NULL, alloc INTEGER NOT NULL, files INTEGER NOT NULL,
     online_files INTEGER NOT NULL, online_size INTEGER NOT NULL
 );
+CREATE TABLE type_totals (ext TEXT NOT NULL, size INTEGER NOT NULL, alloc INTEGER NOT NULL, files INTEGER NOT NULL);
 CREATE TABLE folder_paths (id INTEGER PRIMARY KEY, lpath TEXT NOT NULL);
 CREATE TABLE folder_words (word TEXT NOT NULL, ids BLOB NOT NULL);
 CREATE TABLE folder_people (id INTEGER PRIMARY KEY, people INTEGER NOT NULL);
@@ -195,6 +196,12 @@ def _write_paths(conn: sqlite3.Connection, f: _Folders, root_path: str) -> None:
     conn.executemany("INSERT INTO folder_people VALUES (?, ?)", f.people.items())
 
 
+def write_type_totals(conn: sqlite3.Connection) -> None:
+    """The whole root's totals per extension, so the root's type list never sums every ``folder_ext`` row when asked."""
+    conn.execute("DELETE FROM type_totals")
+    conn.execute("INSERT INTO type_totals SELECT ext, SUM(size), SUM(alloc), SUM(files) FROM folder_ext GROUP BY ext")
+
+
 def _write_folders(conn: sqlite3.Connection, f: _Folders) -> None:
     n = len(f.parent)
     hi = list(range(n))
@@ -333,6 +340,7 @@ def scan_to_index(
                 last_report = now
                 on_progress(walk.counters.as_dict())
         walk.flush()
+        write_type_totals(conn)
         _write_folders(conn, walk.folders)
         _write_paths(conn, walk.folders, root_path)
         conn.executescript(INDEX_INDEXES)

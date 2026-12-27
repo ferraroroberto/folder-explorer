@@ -224,7 +224,7 @@ function waitForTap(label) {
 }
 
 /** The refusal of a whole request that passes on its own: a scan holds the lock. */
-const busy = (e) => e instanceof ApiError && e.status === 409 && e.message.startsWith('a scan is running');
+const scanHolds = (e) => e instanceof ApiError && e.status === 409 && e.message.startsWith('a scan is running');
 
 /** One group's request: its report lines, how many moved, and why the run must stop, or an empty string. */
 async function moveGroup(group, mode, stale) {
@@ -242,7 +242,7 @@ async function moveGroup(group, mode, stale) {
     if (e.name === 'NotAllowedError') return { out: [warn('<strong>' + esc(title) + '</strong> not moved: the passkey check was cancelled')], moved: 0, stop: 'the passkey check was cancelled' };
     // An answer below 500 refused the request before anything moved; no answer, or a server error, says nothing about it.
     if (e instanceof ApiError && e.status < 500) {
-      const again = busy(e) ? offer(group.matches, 'Try again', 'reclaim-retry') : '';
+      const again = scanHolds(e) ? offer(group.matches, 'Try again', 'reclaim-retry') : '';
       return { out: [warn('<strong>' + esc(title) + '</strong> not moved: ' + esc(e.message) + again)], moved: 0, stop: '' };
     }
     return { out: [warn('<strong>' + esc(title) + '</strong> not confirmed: ' + esc(e.message || 'no answer'))], moved: 0,
@@ -316,7 +316,7 @@ async function move() {
     await onMoved();
   } catch (e) {
     showToast(moveFailure(e), 'error');
-    if (busy(e)) {
+    if (scanHolds(e)) {
       $('reclaimResults').innerHTML = warn('Not moved: ' + esc(e.message) + offer(sent, 'Try again', 'reclaim-retry'));
       $('reclaimResults').hidden = false;
     }

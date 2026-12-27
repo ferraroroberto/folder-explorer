@@ -3,18 +3,37 @@
    themes follow. Touch devices keep their native overlay scrollbars. */
 @media (hover: hover) and (pointer: fine) {
   :root {
-    --scrollbar-size: 10px;
-    --scrollbar-inset: 2px;
+    --scrollbar-thumb-width: 6px;
     --scrollbar-thumb: color-mix(in srgb, var(--muted) 35%, transparent);
     --scrollbar-thumb-hover: color-mix(in srgb, var(--muted) 65%, transparent);
     --scrollbar-thumb-active: var(--muted);
   }
 
-  ::-webkit-scrollbar { width: var(--scrollbar-size); height: var(--scrollbar-size); }
+  /* A full-bleed scroll area has no corner to clear, so its thumb sits flush with the right and top.
+     A pane with rounded borders takes one gap on the thumb's side and at its ends: --space-xs keeps a
+     6px thumb inside the curve of the roundest one (--radius, 16px). Set on every element, so a
+     scroll area nested in a rounded pane does not inherit the pane's gap. */
+  * { --scrollbar-inset: 0px; }
+  .explore-split > .card,
+  .results-card,
+  .preview-card,
+  .detail-dialog,
+  .doc-outline-pop,
+  .doc-src,
+  .doc-diff,
+  .pv-body,
+  .code-listing pre { --scrollbar-inset: var(--space-xs); }
+  /* A sheet's dialog is transparent, which would leave its thumb over the backdrop beside the card. */
+  .detail-dialog { background: var(--card); }
+
+  ::-webkit-scrollbar {
+    width: calc(var(--scrollbar-thumb-width) + 2 * var(--scrollbar-inset));
+    height: calc(var(--scrollbar-thumb-width) + 2 * var(--scrollbar-inset));
+  }
   ::-webkit-scrollbar-track,
   ::-webkit-scrollbar-corner { background: transparent; }
   ::-webkit-scrollbar-button { display: none; }
-  /* The transparent border insets the thumb from the edge while the whole gutter stays grabbable. */
+  /* The transparent border is the gap, and keeps the whole gutter grabbable. */
   ::-webkit-scrollbar-thumb {
     min-height: var(--hit-min);
     border: var(--scrollbar-inset) solid transparent;

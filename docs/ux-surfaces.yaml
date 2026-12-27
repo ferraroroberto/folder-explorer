@@ -77,7 +77,7 @@ areas:
   - id: chrome
     title: Chrome
     notes: |
-      What every tab shares: the nav, the toolbar, the footer, toasts, the update banner, the sign-in sheet and the drop overlay. With a mouse, the page and every scroll area draw one thin scrollbar with no track or arrows, stronger under the pointer; touch keeps the native one.
+      What every tab shares: the nav, the toolbar, the footer, toasts, the update banner, the sign-in sheet and the drop overlay. With a mouse, the page and every scroll area draw one thin scrollbar with no track or arrows, stronger under the pointer, flush with the edge of a full-bleed area and inset evenly from the side and ends in a pane with rounded corners; touch keeps the native one.
   - id: search
     title: Search
     notes: |

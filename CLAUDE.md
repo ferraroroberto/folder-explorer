@@ -56,6 +56,8 @@ Each is a gate stage running a vendored script, configured in its `.fleet.toml` 
 - `[design_lint_ratchet]`: `docs/ratchets/web/design-lint-ratchet.md`.
 - `[request_budget_ratchet]`: `docs/ratchets/web/request-budget-ratchet.md`. Carries recorded debt, which only shrinks; the other baselines are empty.
 - `[install_standard_ratchet]`: `docs/ratchets/machine/install-standard-ratchet.md`.
+- `[port_host_ratchet]`: `docs/ratchets/machine/port-host-ratchet.md`.
+- `[clean_tree_ratchet]`: `docs/ratchets/machine/clean-tree-ratchet.md`.
 - `[personal_data_ratchet]`: `docs/ratchets/safety/personal-data-ratchet.md`.
 - `[glossary_ratchet]`: `docs/ratchets/writing/glossary-ratchet.md`.
 - `[security_ratchet]`: `docs/ratchets/safety/security-ratchet.md`. semgrep, pip-audit and gitleaks are isolated tools on `PATH`.

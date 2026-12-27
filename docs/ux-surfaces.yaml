@@ -109,6 +109,8 @@ surfaces:
   - id: chrome.nav
     area: chrome
     title: Nav
+    walk:
+      state: initial
     root: data-surface
     reach:
       - always on screen on the five tabs
@@ -134,6 +136,9 @@ surfaces:
   - id: chrome.toolbar
     area: chrome
     title: Toolbar
+    walk:
+      state: initial
+      from: explore.tab
     root: data-surface
     reach:
       - the top of Explore, Largest and Types; one toolbar that moves into the active tab
@@ -151,6 +156,9 @@ surfaces:
   - id: chrome.filters
     area: chrome
     title: Filters and sort
+    walk:
+      from: explore.tab
+      trigger: "#filtersOpen"
     root: data-surface
     reach:
       - the Filters & sort button in the toolbar of Explore, Largest and Types
@@ -171,6 +179,8 @@ surfaces:
   - id: chrome.footer
     area: chrome
     title: Footer
+    walk:
+      state: initial
     root: data-surface
     reach:
       - the bottom of the page, under every tab
@@ -182,6 +192,8 @@ surfaces:
   - id: app.update-banner
     area: chrome
     title: New-version notice
+    walk:
+      state: update-pending
     root: data-surface
     holds:
       - (stamped by the vendored build-watch component itself).
@@ -190,6 +202,8 @@ surfaces:
   - id: app.startup-update
     area: chrome
     title: Startup update notice
+    walk:
+      state: update-available
     root: data-surface
     reach:
       - the bottom of the page, shortly after the app starts and finds its checkout behind
@@ -206,6 +220,11 @@ surfaces:
   - id: chrome.toast
     area: chrome
     title: Toast
+    walk:
+      from: largest.tab
+      trigger:
+        - "#topList .row-kebab"
+        - ".row-menu-item:has-text(\"Copy path\")"
     root:
       none: built by the vendored toast component, which stamps no id; one element appended to the body
     reach:
@@ -219,6 +238,8 @@ surfaces:
   - id: chrome.sign-in
     area: chrome
     title: Sign-in sheet
+    walk:
+      state: signed-out
     root:
       none: built by the vendored sign-in component, which stamps no id; a dialog appended to the body
     reach:
@@ -234,6 +255,8 @@ surfaces:
   - id: chrome.drop-overlay
     area: chrome
     title: Drop overlay
+    walk:
+      state: file-dragging
     root: data-surface
     reach:
       - dragging a file over the app window or the document window
@@ -251,6 +274,8 @@ surfaces:
   - id: search.tab
     area: search
     title: Search tab
+    walk:
+      state: initial
     root: data-surface
     reach:
       - nav, Search
@@ -288,6 +313,8 @@ surfaces:
   - id: search.off
     area: search
     title: Search not set up
+    walk:
+      state: search-off
     root: data-surface
     reach:
       - neither the folder index nor the email index is ready
@@ -301,6 +328,8 @@ surfaces:
   - id: search.recent
     area: search
     title: Recent searches
+    walk:
+      state: recent-searches
     root: data-surface
     reach:
       - an empty search box in a mode that has recent queries
@@ -315,6 +344,8 @@ surfaces:
   - id: search.filters
     area: search
     title: Filters and sort
+    walk:
+      trigger: "#searchFiltersOpen"
     root: data-surface
     reach:
       - the Filters & sort button beside the search box, which shows how many settings differ from their default
@@ -336,6 +367,8 @@ surfaces:
   - id: search.results
     area: search
     title: Results
+    walk:
+      state: initial
     root: data-surface
     reach:
       - the results card under the box
@@ -364,6 +397,9 @@ surfaces:
   - id: search.preview
     area: search
     title: Preview
+    walk:
+      from: search.results
+      trigger: "#results [role=\"option\"]"
     root: data-surface
     reach:
       - the pane beside the results on a wide desktop
@@ -393,6 +429,8 @@ surfaces:
   - id: search.keys
     area: search
     title: Keyboard sheet
+    walk:
+      trigger: "#keysInfo"
     root: data-surface
     reach:
       - the keyboard button beside the mode switch (mouse only)
@@ -407,6 +445,8 @@ surfaces:
   - id: explore.tab
     area: explore
     title: Explore tab
+    walk:
+      trigger: "#tabExplore"
     root: data-surface
     reach:
       - nav, Explore
@@ -436,6 +476,9 @@ surfaces:
   - id: explore.empty
     area: explore
     title: Explore with nothing to show
+    walk:
+      state: no-scan
+      from: explore.tab
     root: data-surface
     reach:
       - no root is set, a first scan is running, the root is not on this PC, or it has no scan yet
@@ -450,6 +493,9 @@ surfaces:
   - id: explore.tree
     area: explore
     title: Folder tree
+    walk:
+      state: initial
+      from: explore.tab
     root: data-surface
     reach:
       - the Folders card in Explore
@@ -466,6 +512,9 @@ surfaces:
   - id: explore.contents
     area: explore
     title: Folder contents
+    walk:
+      from: explore.tab
+      trigger: "#tree .tree-main"
     root: data-surface
     reach:
       - the pane beside the tree on a wide desktop
@@ -491,6 +540,9 @@ surfaces:
   - id: explore.row-menu
     area: explore
     title: Row menu
+    walk:
+      from: explore.contents
+      trigger: ":is(#contentsDock, #contentsSheetBody) .row-kebab"
     root: data-surface
     reach:
       - the kebab on a row in the contents (pane or sheet)
@@ -512,6 +564,9 @@ surfaces:
   - id: explore.sizes-info
     area: explore
     title: Size and On disk
+    walk:
+      from: chrome.filters
+      trigger: "#basisInfo"
     root: data-surface
     reach:
       - the info button beside Totals by in the Filters & sort sheet
@@ -521,6 +576,8 @@ surfaces:
   - id: largest.tab
     area: largest
     title: Largest tab
+    walk:
+      trigger: "#tabLargest"
     root: data-surface
     reach:
       - nav, Largest
@@ -554,6 +611,9 @@ surfaces:
   - id: largest.row-menu
     area: largest
     title: Largest row menu
+    walk:
+      from: largest.tab
+      trigger: "#topList .row-kebab"
     root: data-surface
     reach:
       - the kebab on a Top 10 files row
@@ -569,6 +629,9 @@ surfaces:
   - id: largest.empty
     area: largest
     title: Largest with nothing to show
+    walk:
+      state: no-scan
+      from: largest.tab
     root: data-surface
     reach:
       - the same cases as explore.empty
@@ -578,6 +641,9 @@ surfaces:
   - id: largest.shortlist
     area: largest
     title: Cleanup shortlist
+    walk:
+      from: largest.tab
+      trigger: "#paneLargest [data-shortlist-open]"
     root: data-surface
     reach:
       - the Cleanup shortlist row on Largest or on Types
@@ -599,6 +665,9 @@ surfaces:
   - id: largest.reclaim
     area: largest
     title: Reclaimable
+    walk:
+      from: largest.tab
+      trigger: "#reclaimOpen"
     root: data-surface
     reach:
       - the Reclaimable row on Largest
@@ -630,6 +699,10 @@ surfaces:
   - id: largest.reclaim-confirm
     area: largest
     title: Move to Recycle Bin confirm
+    walk:
+      state: reclaimable-items
+      from: largest.reclaim
+      trigger: "#reclaimCleanAll"
     root: data-surface
     reach:
       - a move button, Move all or Clean all in Reclaimable
@@ -643,6 +716,8 @@ surfaces:
   - id: types.tab
     area: types
     title: Types tab
+    walk:
+      trigger: "#tabTypes"
     root: data-surface
     reach:
       - nav, Types
@@ -668,6 +743,9 @@ surfaces:
   - id: types.empty
     area: types
     title: Types with nothing to show
+    walk:
+      state: no-scan
+      from: types.tab
     root: data-surface
     reach:
       - the same cases as explore.empty
@@ -677,6 +755,9 @@ surfaces:
   - id: largest.duplicates
     area: largest
     title: Duplicates
+    walk:
+      from: largest.tab
+      trigger: "#dupesOpen"
     root: data-surface
     reach:
       - the Duplicates row on Largest
@@ -701,6 +782,12 @@ surfaces:
   - id: largest.duplicates-confirm
     area: largest
     title: Keep this copy confirm
+    walk:
+      state: duplicates-found
+      from: largest.duplicates
+      trigger:
+        - "#dupesGroups summary"
+        - "#dupesGroups [data-keep]"
     root: data-surface
     reach:
       - a tap on a copy in Duplicates
@@ -713,6 +800,8 @@ surfaces:
   - id: scans.tab
     area: scans
     title: Scans tab
+    walk:
+      trigger: "#tabScans"
     root: data-surface
     reach:
       - nav, Scans
@@ -744,6 +833,9 @@ surfaces:
   - id: scans.info
     area: scans
     title: How scanning works
+    walk:
+      from: scans.tab
+      trigger: "#scanInfo"
     root: data-surface
     reach:
       - the help button beside Scan roots
@@ -753,6 +845,9 @@ surfaces:
   - id: scans.email
     area: scans
     title: Email index card
+    walk:
+      state: initial
+      from: scans.tab
     root: data-surface
     reach:
       - the Email index card on Scans (Email block on)
@@ -777,6 +872,9 @@ surfaces:
   - id: scans.email-info
     area: scans
     title: What the email stage reads
+    walk:
+      from: scans.email
+      trigger: "#emailInfo"
     root: data-surface
     reach:
       - the help button on the Email index card
@@ -786,6 +884,10 @@ surfaces:
   - id: scans.failures
     area: scans
     title: Failed reads
+    walk:
+      state: failed-reads
+      from: scans.email
+      trigger: "#emailStats [data-email-act=\"failures\"]"
     root: data-surface
     reach:
       - the Failed reads cell of the Email index card
@@ -797,6 +899,9 @@ surfaces:
   - id: scans.duplicates
     area: scans
     title: Duplicate files card
+    walk:
+      state: initial
+      from: scans.tab
     root: data-surface
     reach:
       - the Duplicate files card on Scans
@@ -814,6 +919,8 @@ surfaces:
   - id: doc.sheet
     area: doc
     title: Document sheet
+    walk:
+      state: markdown-document-open
     root: data-surface
     reach:
       - View or Edit here from the Search preview or an Explore row menu
@@ -847,6 +954,9 @@ surfaces:
   - id: doc.outline
     area: doc
     title: Outline popover
+    walk:
+      from: doc.sheet
+      trigger: "#docOutlineBtn"
     root: data-surface
     reach:
       - the outline button in the document sheet's header, when the document has headings
@@ -860,6 +970,8 @@ surfaces:
   - id: doc.state
     area: doc
     title: Why a document can't show
+    walk:
+      state: document-refused
     root:
       none: a block drawn inside the document sheet or window in place of the document
     reach:
@@ -877,6 +989,9 @@ surfaces:
   - id: doc.editor
     area: doc
     title: Document editor
+    walk:
+      from: doc.sheet
+      trigger: "#docDialog .doc-mode [data-mode=\"edit\"]"
     root: data-surface
     reach:
       - Edit in the document sheet or window, or Edit here
@@ -899,6 +1014,10 @@ surfaces:
   - id: doc.conflict
     area: doc
     title: Changed on disk
+    walk:
+      state: document-changed-on-disk
+      from: doc.editor
+      trigger: "#docSave"
     root: data-surface
     reach:
       - Save when the file changed on disk since the editor opened it
@@ -915,6 +1034,9 @@ surfaces:
   - id: doc.confirm
     area: doc
     title: Confirm sheet
+    walk:
+      from: settings.folder-menu
+      trigger: ".row-menu-item:has-text(\"Remove\")"
     root: data-surface
     reach:
       - leaving the editor with unsaved changes (Discard, Keep draft or Save)
@@ -931,6 +1053,8 @@ surfaces:
   - id: doc.window
     area: doc
     title: Document window
+    walk:
+      state: document-window
     root: data-surface
     reach:
       - Open in new window from the sheet, an Explore row menu or the Search preview
@@ -963,6 +1087,9 @@ surfaces:
   - id: doc.nav
     area: doc
     title: Nav in the document window
+    walk:
+      state: initial
+      from: doc.window
     root: data-surface
     reach:
       - the top of the document window
@@ -979,6 +1106,9 @@ surfaces:
   - id: doc.side
     area: doc
     title: Outline and recent documents
+    walk:
+      state: initial
+      from: doc.window
     root: data-surface
     reach:
       - the sidebar of the document window, unless hidden with the button beside View / Edit (a popover under the header on a narrow window)
@@ -991,6 +1121,8 @@ surfaces:
   - id: archive.card
     area: archive
     title: Archive card
+    walk:
+      state: initial
     root: data-surface
     reach:
       - Search, Emails mode, on the PC with the Outlook archive block on
@@ -1008,6 +1140,10 @@ surfaces:
   - id: archive.sheet
     area: archive
     title: Archive sheet
+    walk:
+      state: archive-ready
+      from: archive.card
+      trigger: "#openArchive"
     root: data-surface
     reach:
       - the Archive card
@@ -1035,6 +1171,9 @@ surfaces:
   - id: archive.macro
     area: archive
     title: Outlook macro sheet
+    walk:
+      from: settings.sheet
+      trigger: "#showMacro"
     root: data-surface
     reach:
       - Settings, Outlook macro
@@ -1051,6 +1190,8 @@ surfaces:
   - id: settings.sheet
     area: settings
     title: Settings page
+    walk:
+      trigger: "#paneSearch .open-settings"
     root: data-surface
     reach:
       - the gear in any tab's header
@@ -1084,6 +1225,9 @@ surfaces:
   - id: settings.setup
     area: settings
     title: Set up folder-explorer
+    walk:
+      state: no-config
+      from: settings.sheet
     root: data-surface
     reach:
       - the top of the Settings sheet while there is no config.json
@@ -1096,6 +1240,9 @@ surfaces:
   - id: settings.display
     area: settings
     title: Display group
+    walk:
+      state: initial
+      from: settings.sheet
     root: data-surface
     holds:
       - Text size, Small, Default or Large
@@ -1107,6 +1254,9 @@ surfaces:
   - id: settings.features
     area: settings
     title: Available features group
+    walk:
+      state: initial
+      from: settings.sheet
     root: data-surface
     holds:
       - a switch each for Email, Outlook archive and Documents, with what each does and why one is not available here
@@ -1117,6 +1267,9 @@ surfaces:
   - id: settings.scanning
     area: settings
     title: Scanning group
+    walk:
+      state: initial
+      from: settings.sheet
     root: data-surface
     holds:
       - Scan schedule, Folders to scan and Skipped folders, each showing its value and opening a sheet
@@ -1132,6 +1285,9 @@ surfaces:
   - id: settings.email
     area: settings
     title: Email group
+    walk:
+      state: initial
+      from: settings.sheet
     root: data-surface
     reach:
       - the Settings sheet, Email block on
@@ -1148,6 +1304,9 @@ surfaces:
   - id: settings.outlook-group
     area: settings
     title: Outlook archive group
+    walk:
+      state: initial
+      from: settings.sheet
     root: data-surface
     reach:
       - the Settings sheet, Outlook archive block on
@@ -1163,6 +1322,9 @@ surfaces:
   - id: settings.files
     area: settings
     title: Files and documents group
+    walk:
+      state: initial
+      from: settings.sheet
     root: data-surface
     holds:
       - Documents search and Remote content, with the Documents block on
@@ -1181,6 +1343,9 @@ surfaces:
   - id: settings.tray
     area: settings
     title: Tray group
+    walk:
+      state: initial
+      from: settings.sheet
     root: data-surface
     holds:
       - Tray click, showing Quick search or Open app
@@ -1194,6 +1359,9 @@ surfaces:
   - id: shared.security
     area: settings
     title: Security group
+    walk:
+      state: initial
+      from: settings.sheet
     root: data-surface
     reach:
       - Settings, Security
@@ -1212,6 +1380,9 @@ surfaces:
   - id: shared.set-password
     area: settings
     title: Set password sheet
+    walk:
+      from: settings.sheet
+      trigger: "#securityPasswordRow"
     root: data-surface
     reach:
       - Settings, Password
@@ -1229,6 +1400,9 @@ surfaces:
   - id: settings.data-structure
     area: settings
     title: Data structure group
+    walk:
+      state: initial
+      from: settings.sheet
     root: data-surface
     reach:
       - Settings, Data structure
@@ -1247,6 +1421,9 @@ surfaces:
   - id: settings.data-structure-sheet
     area: settings
     title: Data structure sheet
+    walk:
+      from: settings.sheet
+      trigger: "#settingsDialog .data-structure-row"
     root: data-surface
     reach:
       - Settings, Data structure, a database
@@ -1265,6 +1442,9 @@ surfaces:
   - id: settings.setting
     area: settings
     title: Setting sheet
+    walk:
+      from: settings.sheet
+      trigger: "#settingsDialog [data-open=\"schedule\"]"
     root: data-surface
     reach:
       - any Settings row that holds a choice
@@ -1276,6 +1456,9 @@ surfaces:
   - id: settings.schedule
     area: settings
     title: Scan schedule
+    walk:
+      from: settings.sheet
+      trigger: "#settingsDialog [data-open=\"schedule\"]"
     root: data-surface
     reach:
       - Settings, Scanning, Scan schedule
@@ -1289,6 +1472,9 @@ surfaces:
   - id: settings.roots
     area: settings
     title: Folders to scan
+    walk:
+      from: settings.sheet
+      trigger: "#settingsDialog [data-open=\"roots\"]"
     root: data-surface
     reach:
       - Settings, Scanning, Folders to scan
@@ -1305,6 +1491,9 @@ surfaces:
   - id: settings.exclude
     area: settings
     title: Skipped folders
+    walk:
+      from: settings.sheet
+      trigger: "#settingsDialog [data-open=\"exclude\"]"
     root: data-surface
     reach:
       - Settings, Scanning, Skipped folders
@@ -1317,6 +1506,9 @@ surfaces:
   - id: settings.email-roots
     area: settings
     title: Email folders
+    walk:
+      from: settings.sheet
+      trigger: "#settingsDialog [data-open=\"email-roots\"]"
     root: data-surface
     reach:
       - Settings, Email, Email folders
@@ -1329,6 +1521,9 @@ surfaces:
   - id: settings.email-exclude
     area: settings
     title: Left out of the email index
+    walk:
+      from: settings.sheet
+      trigger: "#settingsDialog [data-open=\"email-exclude\"]"
     root: data-surface
     reach:
       - Settings, Email, Left out of the index
@@ -1341,6 +1536,9 @@ surfaces:
   - id: settings.budget
     area: settings
     title: Mail downloads per run
+    walk:
+      from: settings.sheet
+      trigger: "#settingsDialog [data-open=\"budget\"]"
     root: data-surface
     reach:
       - Settings, Email, Mail downloads
@@ -1351,6 +1549,9 @@ surfaces:
   - id: settings.outlook
     area: settings
     title: Outlook archiving
+    walk:
+      from: settings.sheet
+      trigger: "#settingsDialog [data-open=\"outlook\"]"
     root: data-surface
     reach:
       - Settings, Outlook archive, Outlook archiving
@@ -1363,6 +1564,9 @@ surfaces:
   - id: settings.markdown-search
     area: settings
     title: Documents search
+    walk:
+      from: settings.sheet
+      trigger: "#settingsDialog [data-open=\"markdown-search\"]"
     root: data-surface
     reach:
       - Settings, Files and documents, Documents search
@@ -1372,6 +1576,9 @@ surfaces:
   - id: settings.remote-html
     area: settings
     title: Block remote content in HTML
+    walk:
+      from: settings.sheet
+      trigger: "#settingsDialog [data-open=\"remote-html\"]"
     root: data-surface
     reach:
       - Settings, Files and documents, Remote content
@@ -1381,6 +1588,9 @@ surfaces:
   - id: settings.explorer-window
     area: settings
     title: Reuse an open Explorer window
+    walk:
+      from: settings.sheet
+      trigger: "#settingsDialog [data-open=\"explorer-window\"]"
     root: data-surface
     reach:
       - Settings, Files and documents, Explorer window
@@ -1390,6 +1600,10 @@ surfaces:
   - id: settings.md-assoc
     area: settings
     title: Associate Markdown files with this app
+    walk:
+      state: markdown-association-available
+      from: settings.sheet
+      trigger: "#mdAssocRow"
     root: data-surface
     reach:
       - Settings, Files and documents, Markdown files (the PC only)
@@ -1402,6 +1616,9 @@ surfaces:
   - id: settings.tray-click
     area: settings
     title: Tray click opens Quick search
+    walk:
+      from: settings.sheet
+      trigger: "#settingsDialog [data-open=\"tray-click\"]"
     root: data-surface
     reach:
       - Settings, Tray, Tray click
@@ -1411,6 +1628,9 @@ surfaces:
   - id: settings.remote
     area: settings
     title: Remote access
+    walk:
+      from: settings.sheet
+      trigger: "#settingsDialog [data-open=\"remote\"]"
     root: data-surface
     reach:
       - Settings, Remote access
@@ -1420,6 +1640,9 @@ surfaces:
   - id: settings.passkeys
     area: settings
     title: Passkeys
+    walk:
+      from: settings.sheet
+      trigger: "#settingsDialog [data-open=\"passkeys\"]"
     root: data-surface
     reach:
       - Settings, Passkeys
@@ -1439,6 +1662,9 @@ surfaces:
   - id: settings.folder-menu
     area: settings
     title: Folder row menu
+    walk:
+      from: settings.roots
+      trigger: "#rootsEditor .action-row-kebab"
     root: data-surface
     reach:
       - the kebab on a row of any folder list
@@ -1453,6 +1679,8 @@ surfaces:
   - id: keys.search
     area: keys
     title: Search keys
+    walk:
+      none: "keyboard paths with no element of their own; the keyboard sheet, search.keys, lists them"
     root:
       none: keyboard paths on the Search tab, with no element of their own; the keyboard sheet lists them
     reach:
@@ -1468,6 +1696,8 @@ surfaces:
   - id: keys.doc
     area: keys
     title: Document keys
+    walk:
+      none: "keyboard paths with no element of their own, which no click reaches"
     root:
       none: keyboard paths in the viewer and editor, with no element of their own
     reach:
@@ -1482,6 +1712,8 @@ surfaces:
   - id: keys.double-click
     area: keys
     title: Open a row
+    walk:
+      none: "a gesture that draws nothing of its own; what it opens is walked as doc.sheet"
     root:
       none: a gesture on Explore's contents rows, with no element of its own
     reach:
@@ -1496,6 +1728,8 @@ surfaces:
   - id: keys.drop-file
     area: keys
     title: Drop a file
+    walk:
+      none: "a file drop from outside the page; the overlay it shows is walked as chrome.drop-overlay"
     root:
       none: a gesture on the window; the overlay it shows is chrome.drop-overlay
     reach:

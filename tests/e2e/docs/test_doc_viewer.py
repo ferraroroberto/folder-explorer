@@ -193,8 +193,8 @@ def test_search_lists_every_document_and_a_row_opens_the_viewer(page: Page, app_
     names = [r.locator(".rr-who").inner_text().strip() for r in rows.all()]
     assert sorted(names) == ["big.md", "guide.md", "journal.md", "page.html", "sketch.htm", "watering.md"]
     expect(rows.filter(has_text="watering.md").locator(".rr-snip")).to_contain_text(DOCS_FOLDER + " › sub")
-    expect(rows.filter(has_text="journal.md").locator(".chip")).to_have_text("Online-only")
-    expect(rows.filter(has_text="guide.md").locator(".chip")).to_have_count(0)
+    expect(rows.filter(has_text="journal.md").locator(".status-chip")).to_have_text("Online-only")
+    expect(rows.filter(has_text="guide.md").locator(".status-chip")).to_have_count(0)
     expect(page.locator("#searchFiltersOpen")).to_be_hidden()
     assert page.evaluate("() => document.documentElement.scrollWidth <= document.documentElement.clientWidth")
 

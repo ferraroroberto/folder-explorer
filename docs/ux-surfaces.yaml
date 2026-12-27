@@ -352,7 +352,7 @@ surfaces:
       - hidden in Documents
     holds:
       - "Emails: Sort (Best match, Newest), Date (Any, 30 days, This year, Range with After and Before), From, To, Cc, Subject or topic, Attachment name, In folder, Size, Has an attachment, Flagged only"
-      - "Emails, Refine: facet chips for Sender, Folder, Year and Has (Attachments, Flagged), each with its count"
+      - "Emails, Refine: toggle chips for Sender, Folder, Year and Has (Attachments, Flagged), each with its count; a name too long for the sheet ends in an ellipsis"
       - "Folders: Hide leading levels (a stepper), One result per folder of people, Show OneDrive folders once"
       - Clear and Done
     does:

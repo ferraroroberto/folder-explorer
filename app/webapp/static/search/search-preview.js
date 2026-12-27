@@ -108,7 +108,7 @@ function emailHtml(d) {
   const online = !!(d.location && d.location.file && d.location.file.online);
   const size = d.size || (d.location && d.location.file ? d.location.file.size : null);
   const atts = d.attachments;
-  const flags = (d.flagged ? '<span class="chip tone-attention">Flagged</span>' : '') + (online ? '<span class="chip">Online-only</span>' : '');
+  const flags = (d.flagged ? '<span class="status-chip tone-attention">Flagged</span>' : '') + (online ? '<span class="status-chip">Online-only</span>' : '');
   return '<div class="pv">' +
     '<h2 class="pv-subject">' + marked(d.subject || '(no subject)') + '</h2>' +
     (flags ? '<div class="pv-flags">' + flags + '</div>' : '') +
@@ -164,7 +164,7 @@ function docHtml(h) {
   const pc = S.status.pc;
   return '<div class="pv">' +
     '<h2 class="pv-subject">' + esc(h.name) + '</h2>' +
-    (h.online ? '<div class="pv-flags"><span class="chip">Online-only</span></div>' : '') +
+    (h.online ? '<div class="pv-flags"><span class="status-chip">Online-only</span></div>' : '') +
     '<dl class="pv-fields"><dt>Folder</dt><dd><button type="button" class="reference-pill" data-act="folder" data-track="folder-pill">' + glyph('folder') +
     '<span data-user-content>' + esc([h.root_name].concat(h.folder).join(' › ')) + '</span></button></dd>' +
     '<dt>Size</dt><dd>' + fmtBytes(h.size) + '</dd><dt>Modified</dt><dd>' + esc(fmtDate(h.mtime)) + '</dd></dl>' +

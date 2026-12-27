@@ -280,7 +280,7 @@ button.list-row .lr-name { font-weight: 600; }
 }
 .rows > li:first-child > .root-row { border-top: 0; }
 .root-row .share-bar { grid-column: 1 / -1; margin-top: 6px; }
-.chip { display: inline-block; padding: 2px var(--space-sm); border-radius: var(--radius-pill); background: var(--neutral-soft); color: var(--ink); font-size: var(--font-caption); font-weight: 600; margin-left: var(--space-xs); vertical-align: 1px; }
+.status-chip { display: inline-block; padding: 2px var(--space-sm); border-radius: var(--radius-pill); background: var(--neutral-soft); color: var(--ink); font-size: var(--font-caption); font-weight: 600; margin-left: var(--space-xs); vertical-align: 1px; }
 
 /* ----------------------------------------------------------------- dialogs */
 /* A list sheet is as wide as the cards behind it. */
@@ -393,7 +393,7 @@ button.list-row .lr-name { font-weight: 600; }
 .root-row .root-glyph { width: var(--icon-inline); height: var(--icon-inline); color: var(--muted); }
 .root-row .action-row-meta.is-live { color: var(--accent-text); }
 .root-row .action-row-meta.is-warn { color: var(--danger-text); }
-.root-row .chip { margin-left: 0; }
+.root-row .status-chip { margin-left: 0; }
 .root-row > .share-bar { flex: 1 0 100%; margin: 0 0 var(--space-sm); }
 .root-row .action-row-main:disabled { cursor: default; }
 /* The action-list card has no padding of its own (its rows run edge to edge), so the header and the footer action carry it. */

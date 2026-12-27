@@ -36,7 +36,8 @@ def moves(isolated: Path, monkeypatch: pytest.MonkeyPatch) -> Moves:
     write_config(isolated, roots=[ROOT])
     scanned(d)
     real = verify.check
-    monkeypatch.setattr(verify, "check", lambda rule, path, kind, now, onedrive, **_: real(rule, path, kind, now, onedrive, [], verify.Listings(d.list_dir)))
+    monkeypatch.setattr(verify, "check", lambda rule, path, kind, now, onedrive, onedrive_ok=False, **_: real(
+        rule, path, kind, now, onedrive, [], verify.Listings(d.list_dir), onedrive_ok))
     monkeypatch.setattr(rules, "protected_folders", lambda: [])
     made = Moves()
     monkeypatch.setattr(recycle, "move", made)
@@ -84,12 +85,31 @@ def test_the_move_refuses_what_it_cannot_name(moves: Moves) -> None:
     client = _client()
     good = _items(client, rules.PYTHON_CACHES)[0]
     for items, status in (([], 400), ([{"rule": "nope"}], 400), ([{**good, "id": "7"}], 400),
-                          ([{**good, "rule": rules.RECYCLE_BIN}], 400), (_items(client, rules.BUILD_OUTPUT, 2), 400),
+                          ([{**good, "rule": rules.RECYCLE_BIN}], 400), ([{**good, "onedrive": "yes"}], 400),
                           ([{**good, "scan_id": good["scan_id"] + 1}], 409), ([good] * 201, 400)):
         assert client.post("/api/reclaim/move", json={"items": items}).status_code == status, items
     assert moves == []
     missing = client.post("/api/reclaim/move", json={"items": [{**good, "id": 10_000}]}).json()
     assert missing["results"][0]["status"] == "refused" and moves == [[]]
+
+
+def test_build_folders_move_together(moves: Moves) -> None:
+    client = _client()
+    done = client.post("/api/reclaim/move", json={"items": _items(client, rules.BUILD_OUTPUT, 2)}).json()
+    assert [r["status"] for r in done["results"]] == ["moved", "moved"] and len(moves[0]) == 2
+
+
+def test_onedrive_moves_only_with_the_override(moves: Moves, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(reclaim, "onedrive_folders", lambda: [ROOT + "Work"])
+    client = _client()
+    body = client.get("/api/reclaim").json()
+    held = next(m for r in body["rules"] if r["key"] == rules.PYTHON_CACHES for m in r["matches"] if m["name"] == "__pycache__")
+    assert held["onedrive"] and not held["movable"]
+    item = {k: held[k] for k in ("rule", "root", "scan_id", "kind", "id")}
+    (result,) = client.post("/api/reclaim/move", json={"items": [item]}).json()["results"]
+    assert (result["status"], result["reason"], result["onedrive"]) == ("refused", rules.IN_ONEDRIVE, True) and moves == [[]]
+    (result,) = client.post("/api/reclaim/move", json={"items": [{**item, "onedrive": True}]}).json()["results"]
+    assert result["status"] == "moved" and len(moves[-1]) == 1
 
 
 def test_another_site_cannot_ask_for_a_move(moves: Moves) -> None:
@@ -135,6 +155,11 @@ def test_another_device_needs_the_token_then_a_passkey_for_these_items(moves: Mo
     others = _items(phone, rules.PACKAGE_CACHES, 1, PHONE)
     wrong = phone.post("/api/reclaim/move", json={"items": others, "passkey": device.get(challenge)}, headers=PHONE)
     assert wrong.status_code == 403 and moves == []
+
+    # A passkey answered for a plain move does not answer the same items with the OneDrive override added.
+    challenge = phone.post("/api/reclaim/challenge", json={"items": items}, headers=PHONE).json()
+    forced = [{**items[0], "onedrive": True}]
+    assert phone.post("/api/reclaim/move", json={"items": forced, "passkey": device.get(challenge)}, headers=PHONE).status_code == 403
 
     challenge = phone.post("/api/reclaim/challenge", json={"items": items}, headers=PHONE).json()
     answer = device.get(challenge)

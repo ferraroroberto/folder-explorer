@@ -121,13 +121,11 @@ def _items(body: dict[str, Any]) -> list[move.Item]:
     items = []
     for row in raw:
         if not (isinstance(row, dict) and row.get("rule") in rules.BY_KEY and row.get("kind") in ("folder", "file")
-                and _int(row.get("id")) and _int(row.get("scan_id"))):
+                and _int(row.get("id")) and _int(row.get("scan_id")) and isinstance(row.get("onedrive", False), bool)):
             raise HTTPException(status_code=400, detail="not an item")
         if rules.BY_KEY[row["rule"]].action == rules.REPORT:
             raise HTTPException(status_code=400, detail="that rule only reports a size")
-        items.append(move.Item(row["rule"], str(row.get("root")), row["scan_id"], row["kind"], row["id"]))
-    if len(items) > 1 and any(rules.BY_KEY[i.rule].action == rules.MOVE_ONE for i in items):
-        raise HTTPException(status_code=400, detail="those are moved one at a time")
+        items.append(move.Item(row["rule"], str(row.get("root")), row["scan_id"], row["kind"], row["id"], row.get("onedrive", False)))
     return items
 
 
@@ -177,7 +175,7 @@ def move_to_bin(request: Request, body: dict[str, Any] = Body(...)) -> dict[str,
     except ScanBusy as exc:
         raise HTTPException(status_code=409, detail="a scan is running: move after it finishes") from exc
     refresh_pool(roots)
-    results = [{"name": name, **result} for name, result in zip(names, done["results"])]  # type: ignore[arg-type]
+    results = [{"name": name, **result, **move.offers(result)} for name, result in zip(names, done["results"])]  # type: ignore[arg-type]
     return {"results": results, "stale_roots": done["stale_roots"]}
 
 

@@ -30,9 +30,10 @@ class Item:
     scan_id: int
     kind: str
     id: int
+    onedrive: bool = False  # the user confirmed moving it although it is in OneDrive
 
     def key(self) -> list[object]:
-        return [self.rule, self.root, self.scan_id, self.kind, self.id]
+        return [self.rule, self.root, self.scan_id, self.kind, self.id, self.onedrive]
 
 
 Mover = Callable[[list[str]], list[dict[str, str]]]
@@ -94,6 +95,20 @@ def run_checked(paths: list[Optional[str]], kinds: list[str], roots: list[Root],
     return {"results": results, "stale_roots": stale}
 
 
+# Refusals of the fresh check or of the bin guard that can pass once something else is done.
+_CLEARS = (verify.UNCHECKED, recycle.TOO_BIG)
+
+
+def offers(result: dict[str, str]) -> dict[str, bool]:
+    """What the page may offer for a result that did not move: ``retry``, or ``onedrive`` (the confirmed override).
+
+    A move that is not confirmed is never offered again, and what Windows would delete for good stays refused.
+    """
+    status, reason = result["status"], result["reason"]
+    return {"retry": status == recycle.FAILED or (status == recycle.REFUSED and reason in _CLEARS),
+            "onedrive": status == recycle.REFUSED and reason == rules.IN_ONEDRIVE}
+
+
 def run(items: list[Item], paths: list[Optional[str]], roots: list[Root], onedrive: list[str], *,
         now: Optional[float] = None, mover: Optional[Mover] = None) -> dict[str, object]:
     """Move Reclaimable's ``items`` (each with its path), each checked again against its rule: see :func:`run_checked`."""
@@ -102,8 +117,9 @@ def run(items: list[Item], paths: list[Optional[str]], roots: list[Root], onedri
     listings = verify.Listings()
 
     def check(i: int, path: str) -> None:
-        if items[i].root in synced:
+        item = items[i]
+        if item.root in synced and not item.onedrive:
             raise verify.Refused(rules.IN_ONEDRIVE)
-        verify.check(items[i].rule, path, items[i].kind, now, onedrive, listings=listings)
+        verify.check(item.rule, path, item.kind, now, onedrive, listings=listings, onedrive_ok=item.onedrive)
 
     return run_checked(paths, [item.kind for item in items], roots, lambda: nullcontext(check), mover)

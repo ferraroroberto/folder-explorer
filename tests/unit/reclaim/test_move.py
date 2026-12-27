@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from src.files import winfs
 from src.reclaim import index_patch, move, recycle, rules, verify
 from src.scan import scan_runner, store
 from src.scan.index import Index, open_index
@@ -24,7 +26,8 @@ def on_drive(isolated: Path, monkeypatch: pytest.MonkeyPatch) -> Drive:
     d = drive()
     scanned(d)
     real = verify.check
-    monkeypatch.setattr(verify, "check", lambda rule, path, kind, now, onedrive, **_: real(rule, path, kind, now, onedrive, [], verify.Listings(d.list_dir)))
+    monkeypatch.setattr(verify, "check", lambda rule, path, kind, now, onedrive, onedrive_ok=False, **_: real(
+        rule, path, kind, now, onedrive, [], verify.Listings(d.list_dir), onedrive_ok))
     return d
 
 
@@ -141,6 +144,43 @@ def test_an_item_that_no_longer_resolves_or_sits_in_a_synced_root_is_refused(on_
     done = move.run([item, item], [None, path], [Root("q", "Q", ROOT, "synced")], [], now=NOW, mover=mover)
     assert [r["status"] for r in done["results"]] == [recycle.REFUSED, recycle.REFUSED]
     assert done["results"][1]["reason"] == rules.IN_ONEDRIVE and mover.paths == []
+
+
+def test_the_onedrive_override_lets_through_only_the_item_it_was_confirmed_for(on_drive: Drive) -> None:
+    plain, path = _item(rules.PYTHON_CACHES, "Work/atlas/__pycache__")
+    confirmed, other = _item(rules.PYTHON_CACHES, "Work/atlas/.pytest_cache")
+    confirmed = replace(confirmed, onedrive=True)
+    mover = Mover()
+    done = move.run([plain, confirmed], [path, other], [Root("q", "Q", ROOT, "synced")], [full("Work")], now=NOW, mover=mover)
+    assert [r["status"] for r in done["results"]] == [recycle.REFUSED, recycle.MOVED]
+    assert done["results"][0]["reason"] == rules.IN_ONEDRIVE and mover.paths == [other]
+    # The passkey answers the override too.
+    assert confirmed.key() != replace(confirmed, onedrive=False).key()
+
+
+@pytest.mark.parametrize("attrs, moved", [(winfs.FILE_ATTRIBUTE_PINNED, True), (winfs.FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS, False)])
+def test_the_override_takes_a_synced_file_on_this_pc_and_never_an_online_only_one(on_drive: Drive, attrs: int, moved: bool) -> None:
+    item, path = _item(rules.PYTHON_CACHES, "Work/atlas/__pycache__")
+    on_drive.file("Work/atlas/__pycache__/synced.pyc", 10, attrs=attrs)
+    mover = Mover()
+    refused = move.run([item], [path], [DRIVE], [], now=NOW, mover=mover)
+    assert refused["results"][0]["status"] == recycle.REFUSED and mover.paths == []
+    done = move.run([replace(item, onedrive=True)], [path], [DRIVE], [], now=NOW, mover=mover)
+    assert (done["results"][0]["status"] == recycle.MOVED) is moved
+    assert done["results"][0]["reason"] == ("" if moved else rules.ONLINE_ONLY)
+
+
+def test_what_is_offered_after_a_refusal() -> None:
+    def offers(status: str, reason: str = "") -> tuple[bool, bool]:
+        got = move.offers({"status": status, "reason": reason})
+        return got["retry"], got["onedrive"]
+
+    assert offers(recycle.FAILED, "it is still there") == (True, False)
+    assert offers(recycle.REFUSED, verify.UNCHECKED) == offers(recycle.REFUSED, recycle.TOO_BIG) == (True, False)
+    assert offers(recycle.REFUSED, rules.IN_ONEDRIVE) == (False, True)
+    for reason in (recycle.NOT_RECYCLABLE, recycle.NO_BIN, rules.ONLINE_ONLY, verify.EXCLUDED):
+        assert offers(recycle.REFUSED, reason) == (False, False)
+    assert offers(recycle.UNCONFIRMED, "no answer") == offers(recycle.MOVED) == (False, False)
 
 
 def test_a_move_waits_for_no_scan(on_drive: Drive) -> None:

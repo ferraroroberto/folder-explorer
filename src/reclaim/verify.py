@@ -37,6 +37,13 @@ def cloud_reason(entry: winfs.Entry) -> Optional[str]:
     return None
 
 
+def _refuse_cloud(entry: winfs.Entry, onedrive_ok: bool) -> None:
+    """Refuse a cloud file; ``onedrive_ok`` lets one that is on this PC through, never an online-only one."""
+    reason = cloud_reason(entry)
+    if reason and not (onedrive_ok and reason == rules.IN_ONEDRIVE):
+        raise Refused(reason)
+
+
 def join(parts: list[str]) -> str:
     return parts[0] + os.sep + os.sep.join(parts[1:])
 
@@ -70,7 +77,7 @@ class Listings:
         return self._above[key]
 
 
-def _walk_down(parts: list[str], listings: Listings) -> tuple[winfs.Entry, dict[str, winfs.Entry]]:
+def _walk_down(parts: list[str], listings: Listings, onedrive_ok: bool) -> tuple[winfs.Entry, dict[str, winfs.Entry]]:
     """The item's own record and its folder's listing, every folder above it checked on the way."""
     entry: Optional[winfs.Entry] = None
     siblings: dict[str, winfs.Entry] = {}
@@ -83,15 +90,13 @@ def _walk_down(parts: list[str], listings: Listings) -> tuple[winfs.Entry, dict[
             raise Refused(GONE)
         if winfs.is_link(entry):
             raise Refused(LINKED)
-        reason = cloud_reason(entry)
-        if reason:
-            raise Refused(reason)
+        _refuse_cloud(entry, onedrive_ok)
     if entry is None:  # a drive itself is never an item
         raise Refused(EXCLUDED)
     return entry, siblings
 
 
-def _check_below(path: str, lister: Lister) -> tuple[int, int]:
+def _check_below(path: str, lister: Lister, onedrive_ok: bool) -> tuple[int, int]:
     """``(newest modified time, files)`` below the folder; raises for a lock, a worktree, a ``.venv`` or a cloud file."""
     newest = files = 0
     pending = [path]
@@ -100,9 +105,7 @@ def _check_below(path: str, lister: Lister) -> tuple[int, int]:
         for entry in _list(lister, folder):
             if winfs.is_link(entry):
                 continue
-            reason = cloud_reason(entry)
-            if reason:
-                raise Refused(reason)
+            _refuse_cloud(entry, onedrive_ok)
             if entry.is_dir:
                 if entry.name.casefold() in rules.FORBIDDEN_FOLDERS:
                     raise Refused(EXCLUDED)
@@ -134,20 +137,23 @@ def _still_matches(rule: str, parts: list[str], is_dir: bool, newest: int, sibli
 
 
 def check(rule: str, path: str, kind: str, now: float, onedrive: list[str], protected: Optional[list[list[str]]] = None,
-          listings: Optional[Listings] = None) -> None:
-    """Raise :class:`Refused` unless the item at ``path`` may be moved under ``rule`` right now."""
+          listings: Optional[Listings] = None, onedrive_ok: bool = False) -> None:
+    """Raise :class:`Refused` unless the item at ``path`` may be moved under ``rule`` right now.
+
+    ``onedrive_ok`` is the user's confirmed override for this one item: it lifts the OneDrive refusal and nothing else.
+    """
     parts = rules.split(path)
     protected = rules.protected_folders() if protected is None else protected
     if len(parts) < 2 or rules.never_offered(parts, protected) or rules.never_within(parts):
         raise Refused(EXCLUDED)
-    if rules.in_onedrive(parts, onedrive):
+    if not onedrive_ok and rules.in_onedrive(parts, onedrive):
         raise Refused(rules.IN_ONEDRIVE)
     listings = Listings() if listings is None else listings
-    entry, siblings = _walk_down(parts, listings)
+    entry, siblings = _walk_down(parts, listings, onedrive_ok)
     if entry.is_dir != (kind == "folder"):
         raise Refused(NO_LONGER)
     if entry.is_dir:
-        newest, files = _check_below(path, listings.lister)
+        newest, files = _check_below(path, listings.lister, onedrive_ok)
         if not files and rule == rules.TEMP_AND_DUMPS:
             raise Refused(NO_LONGER)
     else:

@@ -352,7 +352,9 @@ def _shown(match: Match) -> dict[str, Any]:
     above = match.parts[:-1]
     return {"rule": match.rule, "root": match.root.key, "root_name": match.root.name, "kind": match.kind, "id": match.item_id,
             "name": match.parts[-1], "where": os.sep.join(above) + (os.sep if len(above) == 1 else ""),
-            "size": match.size, "disk": match.alloc, "files": match.files, "movable": match.movable, "reason": match.blocked or ""}
+            "size": match.size, "disk": match.alloc, "files": match.files, "movable": match.movable, "reason": match.blocked or "",
+            # Held only for being in OneDrive: the page may offer the confirmed override.
+            "onedrive": match.blocked == rules.IN_ONEDRIVE and rules.BY_KEY[match.rule].action != rules.REPORT}
 
 
 def listing(matches: list[Match]) -> dict[str, Any]:
@@ -362,7 +364,7 @@ def listing(matches: list[Match]) -> dict[str, Any]:
         mine = sorted((m for m in matches if m.rule == rule.key), key=lambda m: (-m.alloc, -m.size, m.key))
         if not mine:
             continue
-        out.append({"key": rule.key, "title": rule.title, "why": rule.why, "action": rule.action, "count": len(mine),
+        out.append({"key": rule.key, "title": rule.title, "why": rule.why, "action": rule.action, "risk": rule.risk, "count": len(mine),
                     "disk": sum(m.alloc for m in mine), "more": max(0, len(mine) - MAX_MATCHES),
                     "matches": [_shown(m) for m in mine[:MAX_MATCHES]]})
     movable = [m for m in matches if m.movable]

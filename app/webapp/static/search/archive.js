@@ -115,7 +115,7 @@ function errorBlock(title, message, retry) {
 /** The % match as a chip: neutral for a real match, attention for a weak guess. Folder search shows the same chip. */
 export function scoreChip(score) {
   const weak = score < WEAK_SCORE;
-  return '<span class="chip' + (weak ? ' tone-attention' : '') + '" title="' + (weak ? 'A weak match' : 'Match') + '">' +
+  return '<span class="status-chip' + (weak ? ' tone-attention' : '') + '" title="' + (weak ? 'A weak match' : 'Match') + '">' +
     Math.round(score * 100) + '%</span>';
 }
 
@@ -145,7 +145,7 @@ function optionHtml(o, i) {
     glyph(on ? 'circle-dot' : 'circle') +
     '<span class="ao-line">' + (typeof o.score === 'number' ? '<span class="rank">' + rank + '</span>' + scoreHtml(o.score) : '') +
     '<span class="ao-path">' + esc(underRoot(o.folder_path)) + '</span></span>' +
-    '<span class="ao-why">' + (o.why || []).map((w) => '<span class="chip' + (w.tone ? ' tone-' + w.tone : '') + '">' + esc(w.label) + '</span>').join('') +
+    '<span class="ao-why">' + (o.why || []).map((w) => '<span class="status-chip' + (w.tone ? ' tone-' + w.tone : '') + '">' + esc(w.label) + '</span>').join('') +
     esc(o.note || '') + '</span>' + similarHtml(o) + '</button>' + openButton(o, i) + '</li>';
 }
 
@@ -328,7 +328,7 @@ function foundHtml() {
   if (note) out.push('<li><p class="row-note' + (A.foundNote ? ' tone-danger-text' : '') + '">' + esc(note) + '</p></li>');
   folders.forEach((f, i) => {
     out.push('<li class="arch-found-row"><button type="button" class="arch-pick' + (f.fileable ? '' : ' is-outside') + '" data-found="' + i + '" aria-pressed="' + (i === A.sel) +
-      '" data-track="archive-found"><span class="ao-name">' + esc(f.name) + '</span>' + (f.fileable ? '' : '<span class="chip">Outside the email folders</span>') +
+      '" data-track="archive-found"><span class="ao-name">' + esc(f.name) + '</span>' + (f.fileable ? '' : '<span class="status-chip">Outside the email folders</span>') +
       '<span class="ao-path">' + esc(underRoot(f.path)) + '</span></button>' +
       '<button type="button" class="icon-button" data-step="' + i + '" aria-label="Subfolders of ' + esc(f.name) + '" title="Subfolders"' + (A.stepping ? ' disabled' : '') +
       ' data-track="archive-step-in">' + glyph('chevron-right') + '</button></li>');

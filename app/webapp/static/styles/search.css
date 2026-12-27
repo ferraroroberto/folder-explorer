@@ -28,9 +28,9 @@ kbd {
 @media (pointer: coarse), (max-width: 699px) { .kbd-only { display: none !important; } }
 .search-layout[hidden], .search-off[hidden], .recent-list[hidden], .ff-pair[hidden], #modeSeg[hidden], #modeSeg .segmented-item[hidden] { display: none; }
 .wide-dialog { width: min(640px, 92vw); }
-.chip.tone-attention { background: color-mix(in srgb, var(--attention) 16%, transparent); color: var(--attention-text); }
-.chip.tone-danger { background: color-mix(in srgb, var(--deficit) 16%, transparent); color: var(--danger-text); }
-.chip.tone-accent { background: var(--accent-soft); color: var(--accent-text); }
+.status-chip.tone-attention { background: color-mix(in srgb, var(--attention) 16%, transparent); color: var(--attention-text); }
+.status-chip.tone-danger { background: color-mix(in srgb, var(--deficit) 16%, transparent); color: var(--danger-text); }
+.status-chip.tone-accent { background: var(--accent-soft); color: var(--accent-text); }
 .tone-attention-text { color: var(--attention-text); }
 .tone-danger-text { color: var(--danger-text); }
 .muted { color: var(--muted); }
@@ -69,9 +69,9 @@ kbd {
 
 /* Removable query chips: each one is the operator the box holds. 28px visual,
    44px target via ::before; 16px row gap keeps the expanded targets apart. */
-.query-chips, .saved-row, .facet-chips { display: flex; flex-wrap: wrap; gap: 16px var(--space-sm); align-items: center; }
+.query-chips, .saved-row { display: flex; flex-wrap: wrap; gap: 16px var(--space-sm); align-items: center; }
 .query-chips:empty { display: none; }
-.qchip, .facet, .saved-chip {
+.qchip, .saved-chip {
   font: inherit;
   line-height: 1.1;
   position: relative;
@@ -89,20 +89,18 @@ kbd {
   font-weight: 600;
   cursor: pointer;
 }
-.qchip::before, .facet::before, .saved-chip::before { content: ""; position: absolute; inset: -8px -2px; }
+.qchip::before, .saved-chip::before { content: ""; position: absolute; inset: -8px -2px; }
 .qchip { padding-right: 6px; }
 .qchip .q-key { font-weight: 700; }
 .qchip .q-val { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
 .qchip .icon { width: var(--icon-inline); height: var(--icon-inline); color: var(--muted); }
 .qchip.is-not { text-decoration: line-through; }
 .saved-chip { background: var(--accent-soft); border-color: var(--accent-border-soft); color: var(--accent-text); }
-.saved-chip .icon, .facet .icon { width: var(--icon-inline); height: var(--icon-inline); }
+.saved-chip .icon { width: var(--icon-inline); height: var(--icon-inline); }
 /* The row always holds Bookmark query, so it keeps that height before the saved searches load. */
 .saved-row { min-height: 28px; }
 .saved-row .button-ghost { min-height: 28px; padding: 0 10px; font-size: var(--font-caption); font-weight: 600; position: relative; }
 .saved-row .button-ghost::before { content: ""; position: absolute; inset: -8px -2px; }
-.facet[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-border-soft); color: var(--accent-text); }
-.facet .count { font-weight: 400; color: inherit; opacity: 0.85; font-variant-numeric: tabular-nums; }
 .recent-items { list-style: none; margin: 0; padding: 0; }
 .recent-items[hidden] { display: none; }
 .recent-items li { display: flex; align-items: center; gap: var(--space-sm); }
@@ -171,7 +169,9 @@ kbd {
 .ff-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 @media (min-width: 600px) and (max-width: 1099px) { .ff-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .facet-group { display: grid; gap: var(--space-sm); }
-.facet-chips { gap: 16px var(--space-sm); }
+/* A long sender or folder name stays inside the sheet. */
+.facet-chips > .chip { max-width: 100%; }
+.facet-label { overflow: hidden; text-overflow: ellipsis; }
 
 /* --------------------------------------------------------------- results */
 .results-card { padding-bottom: var(--space-sm); }
@@ -204,7 +204,7 @@ kbd {
 .rr-subj { grid-area: subj; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rr-snip { grid-area: snip; font-size: var(--font-body-sm); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rr-meta { grid-area: meta; display: flex; align-items: center; gap: var(--space-sm); min-width: 0; margin-top: 4px; font-size: var(--font-body-sm); color: var(--muted); }
-.rr-meta .chip { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.rr-meta .status-chip { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .rr-meta .icon { width: var(--icon-inline); height: var(--icon-inline); flex: none; }
 .rr-meta .is-flag { color: var(--attention-text); }
 .result-row[aria-selected="true"] .rr-when, .result-row[aria-selected="true"] .rr-snip, .result-row[aria-selected="true"] .rr-meta { color: var(--ink); }
@@ -213,7 +213,7 @@ kbd {
 .result-row.is-folder .rr-who, .result-row.is-doc .rr-who { display: flex; align-items: center; gap: var(--space-sm); }
 .result-row.is-folder .rr-who .icon, .result-row.is-doc .rr-who .icon { width: var(--icon-inline); height: var(--icon-inline); color: var(--muted); flex: none; }
 .result-row.is-doc .rr-who > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.rr-meta .rr-score .chip { font-variant-numeric: tabular-nums; min-width: 4ch; text-align: center; overflow: visible; }
+.rr-meta .rr-score .status-chip { font-variant-numeric: tabular-nums; min-width: 4ch; text-align: center; overflow: visible; }
 .result-row.is-folder .rr-snip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 13px; }
 .keys-line { margin: var(--space-sm) 0 0; padding-top: var(--space-sm); border-top: 1px solid var(--line-muted); font-size: var(--font-body-sm); color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .keys-line span { display: inline-flex; align-items: center; gap: 4px; }
@@ -225,7 +225,7 @@ kbd {
 .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .pv-subject { margin: 0; font-size: var(--font-heading-md); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .pv-flags { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
-.pv-flags .chip { margin: 0; }
+.pv-flags .status-chip { margin: 0; }
 .pv-fields { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: var(--font-body-sm); }
 .pv-fields dt { color: var(--muted); font-weight: 600; }
 .pv-fields dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }

@@ -81,7 +81,7 @@ function emailRow(h, i) {
     '<span class="rr-subj" data-user-content>' + marked(h.subject || '(no subject)') + '</span>' +
     '<span class="rr-snip" data-user-content>' + marked(h.snippet) + '</span>' +
     '<span class="rr-meta">' + tierChip(h.tier) + (S.words.length ? '<span class="rr-score">' + scoreChip(h.score) + '</span>' : '') +
-    '<span class="chip">' + esc(shortFolder(h.folder)) + '</span>' +
+    '<span class="status-chip">' + esc(shortFolder(h.folder)) + '</span>' +
     (h.attachments ? '<span title="' + plural(h.attachments, 'attachment') + '">' + glyph('paperclip') + '</span>' + h.attachments : '') +
     (h.flagged ? '<span class="is-flag" title="Flagged">' + glyph('flag') + '</span>' : '') + '</span></button></li>';
 }
@@ -95,7 +95,7 @@ const TIER_CHIP = {
 
 function tierChip(tier) {
   const t = TIER_CHIP[tier];
-  return t ? '<span class="chip tier-chip" title="' + esc(t[1]) + '">' + t[0] + '</span>' : '';
+  return t ? '<span class="status-chip tier-chip" title="' + esc(t[1]) + '">' + t[0] + '</span>' : '';
 }
 
 function folderRow(f, i, terms) {
@@ -103,7 +103,7 @@ function folderRow(f, i, terms) {
     '<span class="rr-who">' + glyph(f.people ? 'users' : 'folder') + '<span data-user-content>' + hl(f.name, terms) + '</span></span>' +
     '<span class="rr-when">' + fmtBytes(f.size) + '</span>' +
     '<span class="rr-snip" data-user-content>' + hl(f.display, terms) + '</span>' +
-    '<span class="rr-meta">' + tierChip(f.tier) + '<span class="rr-score">' + scoreChip(f.score) + '</span>' + plural(f.files, 'file') + (f.people ? ' · <span class="chip tone-accent">' + plural(f.people, 'person', 'people') + '</span>' : '') +
+    '<span class="rr-meta">' + tierChip(f.tier) + '<span class="rr-score">' + scoreChip(f.score) + '</span>' + plural(f.files, 'file') + (f.people ? ' · <span class="status-chip tone-accent">' + plural(f.people, 'person', 'people') + '</span>' : '') +
     (f.kind === 'synced' ? ' · ' + glyph('cloud') + 'OneDrive' : '') + '</span></button></li>';
 }
 
@@ -113,7 +113,7 @@ function docRow(h, i, terms) {
     '<span class="rr-who">' + glyph('file-text') + '<span data-user-content>' + hl(h.name, terms) + '</span>' + cloudMark(h.online) + '</span>' +
     '<span class="rr-when">' + esc(fmtDate(h.mtime)) + '</span>' +
     '<span class="rr-snip" data-user-content>' + esc(where) + '</span>' +
-    '<span class="rr-meta"><span>' + fmtBytes(h.size) + '</span>' + (h.online ? '<span class="chip">Online-only</span>' : '') + '</span></button></li>';
+    '<span class="rr-meta"><span>' + fmtBytes(h.size) + '</span>' + (h.online ? '<span class="status-chip">Online-only</span>' : '') + '</span></button></li>';
 }
 
 function emptyRow(icon, text, clear) {

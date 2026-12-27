@@ -183,8 +183,8 @@ export const toggled = (key, on, val) => withOp(box().value, key, on ? '' : val)
 // --------------------------------------------------------------- facets
 
 function facetChip(op, val, label, count, pressed, track, own = false) {
-  return '<button type="button" class="facet" data-op="' + op + '" data-val="' + esc(val) + '" aria-pressed="' + pressed +
-    '" data-track="' + track + '">' + (own ? '<span data-user-content>' + esc(label) + '</span>' : esc(label)) + ' <span class="count">' + fmtNum(count) + '</span></button>';
+  return '<button type="button" class="chip facet" data-op="' + op + '" data-val="' + esc(val) + '" aria-pressed="' + pressed +
+    '" title="' + esc(label) + '" data-track="' + track + '"><span class="facet-label"' + (own ? ' data-user-content' : '') + '>' + esc(label) + '</span> <span class="chip-count">' + fmtNum(count) + '</span></button>';
 }
 
 export function renderFacets() {
@@ -194,7 +194,7 @@ export function renderFacets() {
   if (group.hidden) return;
   if (!f) { $('facetsBody').innerHTML = '<p class="row-note">Nothing to refine yet.</p>'; return; }
   const toks = tokenize(box().value);
-  const section = (title, items) => (items.length ? '<div class="facet-group"><span class="facet-title">' + title + '</span><div class="facet-chips">' + items.join('') + '</div></div>' : '');
+  const section = (title, items) => (items.length ? '<div class="facet-group"><span class="facet-title">' + title + '</span><div class="chip-group facet-chips" role="group" aria-label="' + title + '">' + items.join('') + '</div></div>' : '');
   const from = getOp(toks, 'from');
   const inF = getOp(toks, 'in');
   const senders = f.senders.map((s) => facetChip('from', s.value, s.name || s.value, s.count, from === s.value, 'facet-sender', true));

@@ -179,8 +179,8 @@ def test_the_card_opens_the_sheet_files_to_a_folder_and_files_a_copy_only_throug
     expect(options.first).to_have_attribute("aria-checked", "true")
     expect(options.first.locator(".ao-path")).to_have_text("Clients\\Project Alpha\\2026")
     expect(sheet.locator(".ao-line .rank")).to_have_text(["1", "2", "3"])
-    expect(sheet.locator(".ao-score .chip")).to_have_text(["81%", "52%", "30%"])
-    expect(sheet.locator(".ao-score .chip.tone-attention")).to_have_count(1)
+    expect(sheet.locator(".ao-score .status-chip")).to_have_text(["81%", "52%", "30%"])
+    expect(sheet.locator(".ao-score .status-chip.tone-attention")).to_have_count(1)
     surface(page, "archive.sheet")
     expect(options.nth(2).locator(".ao-similar")).to_have_text("23 similar emails · e.g. “Agenda for week 23”")
     expect(sheet.locator("#archiveGo")).to_have_text("Archive to Project Alpha\\2026")
@@ -205,7 +205,7 @@ def test_the_card_opens_the_sheet_files_to_a_folder_and_files_a_copy_only_throug
     _lint_both_themes(page, allow=BELOW_FOLD)
     sheet.locator("#archSearch").fill("northwind")
     sheet.locator("#archFound .arch-pick").click()
-    expect(options.first.locator(".chip")).to_have_text("Chosen")
+    expect(options.first.locator(".status-chip")).to_have_text("Chosen")
     sheet.locator("#archiveGo").click()
     expect(sheet).to_be_hidden()
     assert filed == [{"token": "invented-token", "folder": ROOT + "/Clients/Northwind/2026", "category": "Archived", "date_prefix": "on"}]
@@ -261,7 +261,7 @@ def test_the_current_explorer_folder_is_offered_with_its_path_and_each_failure_s
     # The path comes first: it waits for the answer, and the old first option has two chips, which a chip check would trip on.
     expect(first.locator(".ao-path")).to_have_text("Clients\\Northwind\\2026")
     expect(sheet.locator(".arch-other .pv-error")).to_have_count(0)
-    expect(first.locator(".chip")).to_have_text("Explorer window")
+    expect(first.locator(".status-chip")).to_have_text("Explorer window")
     expect(first).to_contain_text("open in File Explorer: \\archive\\Mail\\Clients\\Northwind\\2026")
     expect(sheet.locator("#archiveGo")).to_have_text("Archive to Northwind\\2026")
     assert filed == []
@@ -368,7 +368,7 @@ def test_a_found_folder_can_be_stepped_into_and_back_and_the_mail_filed_there_wh
     expect(picks).to_have_count(2)
     expect(found).to_contain_text("12 folders, first 2 shown")
     # The outside folder is listed, marked, and cannot be filed in; it can still be shown in File Explorer.
-    expect(picks.nth(1).locator(".chip")).to_have_text("Outside the email folders")
+    expect(picks.nth(1).locator(".status-chip")).to_have_text("Outside the email folders")
     picks.nth(1).click()
     expect(found.locator("#archHere")).to_be_disabled()
     expect(found).to_contain_text("pick a folder inside them to archive")

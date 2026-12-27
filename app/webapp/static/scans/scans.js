@@ -44,7 +44,7 @@ export function renderRoots() {
     const progress = r.running && known ? bar(pct(r.running.files, known)) : '';
     return '<li class="action-row root-row">' +
       '<button type="button" class="action-row-main" data-act="open-root" data-root="' + esc(r.key) + '" data-track="root-open"' + (r.current ? '' : ' disabled') + '>' +
-      '<span class="action-row-title">' + glyph(r.kind === 'synced' ? 'cloud' : 'folder', 'root-glyph') + esc(r.name) + '<span class="chip">' + esc(r.kind) + '</span></span>' +
+      '<span class="action-row-title">' + glyph(r.kind === 'synced' ? 'cloud' : 'folder', 'root-glyph') + esc(r.name) + '<span class="status-chip">' + esc(r.kind) + '</span></span>' +
       '<span class="action-row-meta' + (m.live ? ' is-live' : '') + (m.warn ? ' is-warn' : '') + '"' + (m.title ? ' title="' + esc(m.title) + '"' : '') + '>' +
       '<span class="action-row-meta-text">' + esc(m.text) + '</span>' +
       m.tail.map((t) => '<span class="action-row-meta-tail">' + esc(t) + '</span>').join('') + '</span>' +

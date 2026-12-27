@@ -53,14 +53,14 @@
 .ao-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-sm); min-width: 0; }
 .ao-line .rank { min-width: 1ch; }
 .ao-score { display: inline-flex; align-items: center; gap: 6px; }
-.ao-score .chip { margin: 0; font-variant-numeric: tabular-nums; min-width: 4ch; text-align: center; }
+.ao-score .status-chip { margin: 0; font-variant-numeric: tabular-nums; min-width: 4ch; text-align: center; }
 .ao-score .share-bar { width: 40px; }
 .ao-similar { font-size: var(--font-body-sm); color: var(--muted); overflow-wrap: anywhere; }
 /* Three short labels would fall under the 44px tap target. */
 #archDate .segmented-item { min-width: 44px; }
 .ao-path { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
 .ao-why { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--font-body-sm); color: var(--muted); overflow-wrap: anywhere; }
-.ao-why .chip { margin: 0; }
+.ao-why .status-chip { margin: 0; }
 .arch-other { display: grid; gap: 6px; margin-top: 10px; }
 .arch-other .search-field { margin: 0; }
 .arch-other .button-surface { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -88,7 +88,7 @@
 }
 .arch-pick[aria-pressed="true"] { background: var(--accent-soft); }
 .arch-pick .ao-name { font-weight: 600; }
-.arch-pick .chip { margin: 0; }
+.arch-pick .status-chip { margin: 0; }
 .arch-pick .ao-path { flex-basis: 100%; font-weight: 400; color: var(--muted); }
 .arch-pick.is-outside .ao-name { color: var(--muted); }
 .arch-crumb { display: flex; align-items: center; gap: var(--space-xs); }

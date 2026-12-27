@@ -95,6 +95,7 @@ segmented = { src = "app/webapp/static/_vendored/controls/segmented", sha = "f6f
 select-native = { src = "app/webapp/static/_vendored/controls/select-native", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/select-native" }
 icon-button = { src = "app/webapp/static/_vendored/controls/icon-button", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/icon-button" }
 button = { src = "app/webapp/static/_vendored/controls/button", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/button" }
+chip = { src = "app/webapp/static/_vendored/controls/chip", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/chip" }
 modal = { src = "app/webapp/static/_vendored/surfaces/modal", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/modal" }
 empty-state = { src = "app/webapp/static/_vendored/surfaces/empty-state", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/empty-state" }
 toast = { src = "app/webapp/static/_vendored/surfaces/toast", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/toast" }
@@ -287,7 +288,7 @@ history_phrases = true
 exclude_by_rule = { "password-input-vendored" = ["**/_vendored/access/**"] }
 enabled        = true
 baseline       = ".ratchets/conventions.json"
-rules          = ["no-window", "logging-not-print", "no-drive-path", "secret-compare", "git-wrapper", "password-input-vendored", "nav-standalone-head", "login-lockout", "state-literal", "state-set-repeat", "state-write", "subprocess-timeout", "browser-per-iteration", "host-identity", "path-sep", "launcher-tmp-ignored"]
+rules          = ["no-window", "logging-not-print", "no-drive-path", "secret-compare", "git-wrapper", "password-input-vendored", "nav-standalone-head", "login-lockout", "chip-class", "state-literal", "state-set-repeat", "state-write", "subprocess-timeout", "browser-per-iteration", "host-identity", "path-sep", "launcher-tmp-ignored"]
 secret_helpers = ["src/api/secret_compare.py"]
 git_wrappers   = ["src/build_info.py"]
 

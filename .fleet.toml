@@ -134,6 +134,7 @@ setup_bat = { src = "scripts/templates/setup.bat", sha = "3edf826135cbc9e5fbf37c
 fleet_glossary = { src = "docs/fleet-glossary.md", sha = "c1db5cbeafae0131e5fd1b8cc5288eaaf8f7af4a", dest = "docs/fleet-glossary.md" }
 data-structure = { src = "app/webapp/static/_vendored/data/data-structure", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/data/data-structure" }
 tray_lifecycle = { src = "scripts/tray_lifecycle.ps1", sha = "af465ff6e291e033f2f1343fe58c8828e9b17cda", dest = "scripts/tray_lifecycle.ps1" }
+clean_tree_ratchet_doc = { src = "docs/ratchets/machine/clean-tree-ratchet.md", sha = "de45032", dest = "docs/ratchets/machine/clean-tree-ratchet.md" }
 comment_ratchet_doc = { src = "docs/ratchets/code/comment-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/comment-ratchet.md" }
 conventions_ratchet_doc = { src = "docs/ratchets/code/conventions-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/conventions-ratchet.md" }
 dead_code_ratchet_doc = { src = "docs/ratchets/code/dead-code-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/dead-code-ratchet.md" }
@@ -143,6 +144,7 @@ glossary_ratchet_doc = { src = "docs/ratchets/writing/glossary-ratchet.md", sha 
 install_standard_ratchet_doc = { src = "docs/ratchets/machine/install-standard-ratchet.md", sha = "8720322", dest = "docs/ratchets/machine/install-standard-ratchet.md" }
 instruction_ratchet_doc = { src = "docs/ratchets/writing/instruction-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/instruction-ratchet.md" }
 personal_data_ratchet_doc = { src = "docs/ratchets/safety/personal-data-ratchet.md", sha = "8720322", dest = "docs/ratchets/safety/personal-data-ratchet.md" }
+port_host_ratchet_doc = { src = "docs/ratchets/machine/port-host-ratchet.md", sha = "de45032", dest = "docs/ratchets/machine/port-host-ratchet.md" }
 request_budget_ratchet_doc = { src = "docs/ratchets/web/request-budget-ratchet.md", sha = "8720322", dest = "docs/ratchets/web/request-budget-ratchet.md" }
 runtime_write_ratchet_doc = { src = "docs/ratchets/safety/runtime-write-ratchet.md", sha = "8720322", dest = "docs/ratchets/safety/runtime-write-ratchet.md" }
 static_ratchet_doc = { src = "docs/ratchets/code/static-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/static-ratchet.md" }
@@ -437,6 +439,25 @@ exclude  = ["LICENSE"]
 
 [design_lint_ratchet]
 enabled = true
+
+# [port_host_ratchet] -- fleet_ratchets.port_host_ratchet fails when a script or code file gains a port or host
+# literal beyond .ratchets/port-host.json. The config resolver owns the defaults, so it is never read.
+# Exit 3 (not confirmed) fails the gate. Mechanism: project-scaffolding docs/ratchets/machine/port-host-ratchet.md.
+[port_host_ratchet]
+enabled   = true
+baseline  = ".ratchets/port-host.json"
+resolvers = ["src/settings/config.py"]
+
+# [clean_tree_ratchet] -- fleet_ratchets.clean_tree_ratchet fails when the start smoke leaves `git status` changed
+# beyond .ratchets/clean-tree.json. The smoke is the design review's throwaway app: it scans invented trees,
+# boots on a free loopback port with a temp data folder and config, and stops when stdin closes (the stage
+# gives it none). It never touches the live tray, Outlook or File Explorer. timeout_s covers its own
+# 60 s scan and 60 s start limits. Exit 3 fails the gate. Mechanism: project-scaffolding docs/ratchets/machine/clean-tree-ratchet.md.
+[clean_tree_ratchet]
+enabled   = true
+baseline  = ".ratchets/clean-tree.json"
+smoke     = ["{python}", "scripts/dev/design_review_synthetic.py"]
+timeout_s = 150
 
 # ---------------------------------------------------------------------------
 # Security ratchet. fleet_ratchets.security_ratchet runs maintained scanners (ruff's

@@ -145,7 +145,7 @@ folder-explorer/
 │                               #   tests/duplicates runs and moves over an invented drive whose files hold bytes in memory, and the reader on temp files,
 │                               #   tests/e2e/_surface.py (vendored) is the `surface(page, id)` hook: a no-op in the gate, and under the design review's capture a test that calls it records that open surface in light and dark,
 │                               #   tests/unit/js the front-end state tables under Node (run by tests/unit/core/test_body_state_js.py)
-├── scripts/                    # the gate, the fourteen vendored ratchets (the UX surface one with its map generator), this
+├── scripts/                    # the gate, the vendored ratchets (the UX surface one with its map generator), this
 │                               #   repo's own readme_index_ratchet.py (README feature-bullet word count), gen_icons,
 │                               #   gen_tailscale_cert, gen_token, standalone_restart (tray.bat --restart on a PC without the shared
 │                               #   tray helper, and the owned ports tray.bat reads from the config; the tray's restart of a server it did not start uses its ownership rule), disposable_webapp (the throwaway

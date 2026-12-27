@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "entries": [
+    {"key": "app/webapp/static/settings/config-defaults.js", "counts": {"port-literal": 1}}
+  ]
+}

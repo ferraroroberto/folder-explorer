@@ -71,6 +71,12 @@
                              email address, the owner's handle or a word from the
                              machine-local term list in a tracked file, against the
                              baseline; no term list to read is exit 3, a failure
+     18. port host ratchet   - fleet_ratchets.port_host_ratchet: a port or host literal in a
+                             script or code file outside the config resolver, against the
+                             baseline; exit 3 is a failure
+     19. clean tree ratchet  - fleet_ratchets.clean_tree_ratchet: a path the start smoke (a
+                             throwaway app over invented trees) leaves changed in
+                             `git status`, against the baseline; exit 3 is a failure
 
     Verdict line: the last line on stdout is `GATE-RESULT: PASS` or
     `GATE-RESULT: FAIL`, on every path that can still run code. Never pipe the
@@ -191,6 +197,8 @@ Invoke-Stage "request budget ratchet" { & $py -m fleet_ratchets.request_budget_r
 Invoke-Stage "install standard ratchet" { & $py -m fleet_ratchets.install_standard_ratchet }
 Invoke-Stage "glossary ratchet" { & $py -m fleet_ratchets.glossary_ratchet }
 Invoke-Stage "personal data ratchet" { & $py -m fleet_ratchets.personal_data_ratchet }
+Invoke-Stage "port host ratchet" { & $py -m fleet_ratchets.port_host_ratchet }
+Invoke-Stage "clean tree ratchet" { & $py -m fleet_ratchets.clean_tree_ratchet }
 Invoke-Stage "security ratchet" { & $py -m fleet_ratchets.security_ratchet }
 
 Write-Host ""

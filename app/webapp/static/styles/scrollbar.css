@@ -3,8 +3,11 @@
    themes follow. Touch devices keep their native overlay scrollbars. */
 @media (hover: hover) and (pointer: fine) {
   :root {
-    --scrollbar-size: 10px;
-    --scrollbar-inset: 2px;
+    /* One gap on the thumb's side and at its ends. --space-xs is what keeps a 6px thumb inside the
+       curve of the roundest scroll pane (--radius, 16px); 2px lets its ends cross it. */
+    --scrollbar-inset: var(--space-xs);
+    --scrollbar-thumb-width: 6px;
+    --scrollbar-size: calc(var(--scrollbar-thumb-width) + 2 * var(--scrollbar-inset));
     --scrollbar-thumb: color-mix(in srgb, var(--muted) 35%, transparent);
     --scrollbar-thumb-hover: color-mix(in srgb, var(--muted) 65%, transparent);
     --scrollbar-thumb-active: var(--muted);

@@ -43,6 +43,7 @@ Byte-compile, the unit tests, the e2e suite (`tests/e2e`, Chromium desktop + Web
 Each is a gate stage running a vendored script, configured in its `.fleet.toml` table; the rule, its exit codes and how to fix a hit are in `docs/<name>-ratchet.md`. Never raise a baseline to get green.
 
 - `[static_ratchet]`: `docs/ratchets/code/static-ratchet.md`.
+- `[test_value_ratchet]`: `docs/ratchets/testing/test-value-ratchet.md`. Runs after the unit tests, `new-test-value` only.
 - `[comment_ratchet]`: `docs/ratchets/code/comment-ratchet.md`.
 - `[docs_ratchet]`: `docs/ratchets/writing/docs-ratchet.md`.
 - `[structure_ratchet]`: `docs/ratchets/code/structure-ratchet.md`.

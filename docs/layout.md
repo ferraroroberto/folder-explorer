@@ -147,7 +147,7 @@ folder-explorer/
 │                               #   tests/unit/js the front-end state tables under Node (run by tests/unit/core/test_body_state_js.py)
 ├── scripts/                    # the gate, the vendored ratchets (the UX surface one with its map generator), this
 │                               #   repo's own readme_index_ratchet.py (README feature-bullet word count), gen_icons,
-│                               #   gen_tailscale_cert, gen_token, standalone_restart (tray.bat --restart on a PC without the shared
+│                               #   gen_tailscale_cert, gen_token, the vendored test value run ledger and weekly burst (unit_ledger, spawn_probe, weekly_burst, run-weekly-burst.bat), standalone_restart (tray.bat --restart on a PC without the shared
 │                               #   tray helper, and the owned ports tray.bat reads from the config; the tray's restart of a server it did not start uses its ownership rule), disposable_webapp (the throwaway
 │                               #   scanned instance on a free port that the e2e suite and the design review's synthetic run both boot) and
 │                               #   design_review_synthetic (prints that instance's URL for `/design-review --synthetic` and `measure --e2e`)

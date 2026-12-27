@@ -150,6 +150,11 @@ request_budget_ratchet_doc = { src = "docs/ratchets/web/request-budget-ratchet.m
 runtime_write_ratchet_doc = { src = "docs/ratchets/safety/runtime-write-ratchet.md", sha = "8720322", dest = "docs/ratchets/safety/runtime-write-ratchet.md" }
 static_ratchet_doc = { src = "docs/ratchets/code/static-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/static-ratchet.md" }
 structure_ratchet_doc = { src = "docs/ratchets/code/structure-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/structure-ratchet.md" }
+unit_ledger = { src = "scripts/ledger/unit_ledger.py", sha = "9b95f5a385ae192c21d71865b676cdf631513cc6", dest = "scripts/unit_ledger.py" }
+spawn_probe = { src = "scripts/ledger/spawn_probe", sha = "9b95f5a385ae192c21d71865b676cdf631513cc6", dest = "scripts/spawn_probe" }
+unit_ledger_pytest = { src = "scripts/ledger/unit_ledger_pytest.py", sha = "9b95f5a385ae192c21d71865b676cdf631513cc6", dest = "scripts/unit_ledger_pytest.py" }
+weekly_burst = { src = "scripts/ledger/weekly_burst.py", sha = "9b95f5a385ae192c21d71865b676cdf631513cc6", dest = "scripts/weekly_burst.py" }
+test_value_ratchet_doc = { src = "docs/ratchets/testing/test-value-ratchet.md", sha = "9b95f5a385ae192c21d71865b676cdf631513cc6", dest = "docs/ratchets/testing/test-value-ratchet.md" }
 usage_track_ratchet_doc = { src = "docs/ratchets/web/usage-track-ratchet.md", sha = "8720322", dest = "docs/ratchets/web/usage-track-ratchet.md" }
 ux_surface_ratchet_doc = { src = "docs/ratchets/web/ux-surface-ratchet.md", sha = "8720322", dest = "docs/ratchets/web/ux-surface-ratchet.md" }
 
@@ -473,6 +478,24 @@ enabled  = true
 baseline = ".ratchets/security.json"
 tools    = ["ruff", "semgrep", "pip-audit", "gitleaks"]
 require_contract = true
+
+# [test_value_ratchet] + [test_value_burst] -- a test module new in the diff has to show
+# its value (red before the fix, a covered line no other unit covers, a sole mutant kill or
+# an exempt marker). The gate records its unit pytest run in a machine-local ledger
+# (scripts/unit_ledger.py) and runs fleet_ratchets.test_value_ratchet on it with
+# `--rules new-test-value`; the spawn and flake rules only report. tests/e2e stays out: it is
+# diff-routed, so its modules would drop from the baseline. scripts/run-weekly-burst.bat
+# builds the coverage map in a fresh clone. Ledger, map and results sit in
+# runtime_data_dir("folder-explorer")/test-value. Every test module needs a baseline entry
+# (tests/unit/repo/test_test_value_adoption.py fails until it has one).
+# Mechanism: project-scaffolding docs/ratchets/testing/test-value-ratchet.md.
+[test_value_ratchet]
+enabled     = true
+unit_runner = ["-m", "pytest", "-q", "-p", "scripts.unit_ledger_pytest"]
+
+[test_value_burst]
+enabled = true
+gate    = ["-m", "pytest", "-q", "-p", "scripts.unit_ledger_pytest", "tests", "--ignore=tests/e2e"]
 
 # fleet-ratchets update bot (project-scaffolding docs/ratchets/general/ratchets-package.md, "Update bot"):
 # a daily local job opens a bump pull request when a newer ratchets-v release is tagged.

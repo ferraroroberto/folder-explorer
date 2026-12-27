@@ -6,6 +6,9 @@ repo root. It boots a disposable app (``scripts/dev/disposable_webapp.py``) over
 tree on a free loopback port with a temp runtime-data folder, prints ``URL=<base>`` once
 ``/healthz`` answers, then waits until stdin closes and tears the app down.
 
+The clean-tree ratchet's start smoke runs it too (``[clean_tree_ratchet]``), with stdin already
+closed, so it boots, prints the URL and stops.
+
 Never points at the live tray on :8453.
 """
 

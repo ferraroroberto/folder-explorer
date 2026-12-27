@@ -101,7 +101,7 @@ toast = { src = "app/webapp/static/_vendored/surfaces/toast", sha = "f6ffc0d8d84
 build-watch = { src = "app/webapp/static/_vendored/shell/build-watch", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/build-watch" }
 action-row = { src = "app/webapp/static/_vendored/controls/action-row", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/action-row" }
 text-size = { src = "app/webapp/static/_vendored/shell/text-size", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/text-size" }
-page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/page-foot" }
+page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "4d0e2252ad764dd3ea8aee649dc12c067a23cac0", dest = "app/webapp/static/_vendored/shell/page-foot" }
 auto-update = { src = "app/webapp/static/_vendored/shell/auto-update", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/auto-update" }
 usage-log = { src = "app/webapp/static/_vendored/data/usage-log", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/data/usage-log" }
 sign-in = { src = "app/webapp/static/_vendored/access/sign-in", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/access/sign-in" }
@@ -111,7 +111,7 @@ security-settings = { src = "app/webapp/static/_vendored/access/security-setting
 fullscreen = { src = "app/webapp/static/_vendored/shell/fullscreen", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/fullscreen" }
 row-menu = { src = "app/webapp/static/_vendored/controls/row-menu", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/row-menu" }
 code-listing = { src = "app/webapp/static/_vendored/surfaces/code-listing", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/code-listing" }
-webapp_serve = { src = "app/webapp/serve.py", sha = "b2aee10ff3db033495dc535e6993ec6a331b98b6", dest = "app/webapp/serve.py" }
+webapp_serve = { src = "app/webapp/serve.py", sha = "0b042f2c679a234c62b96f005e62dae5d3075a73", dest = "app/webapp/serve.py" }
 single_instance = { src = "app/tray/single_instance.py", sha = "f911e1c5adc679fee1522e748d9f4fc4c140561d", dest = "app/tray/single_instance.py" }
 tray_watchdog = { src = "app/tray/watchdog.py", sha = "072d7355da45001255c3d53db00f80c3a3393900", dest = "app/tray/watchdog.py" }
 surface_capture = { src = "tests/e2e/_surface.py", sha = "c52594aa8229d12e99c71e7553bb392eae65ec15", dest = "tests/e2e/_surface.py" }
@@ -134,6 +134,7 @@ setup_bat = { src = "scripts/templates/setup.bat", sha = "3edf826135cbc9e5fbf37c
 fleet_glossary = { src = "docs/fleet-glossary.md", sha = "c1db5cbeafae0131e5fd1b8cc5288eaaf8f7af4a", dest = "docs/fleet-glossary.md" }
 data-structure = { src = "app/webapp/static/_vendored/data/data-structure", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/data/data-structure" }
 tray_lifecycle = { src = "scripts/tray_lifecycle.ps1", sha = "af465ff6e291e033f2f1343fe58c8828e9b17cda", dest = "scripts/tray_lifecycle.ps1" }
+clean_tree_ratchet_doc = { src = "docs/ratchets/machine/clean-tree-ratchet.md", sha = "de45032", dest = "docs/ratchets/machine/clean-tree-ratchet.md" }
 comment_ratchet_doc = { src = "docs/ratchets/code/comment-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/comment-ratchet.md" }
 conventions_ratchet_doc = { src = "docs/ratchets/code/conventions-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/conventions-ratchet.md" }
 dead_code_ratchet_doc = { src = "docs/ratchets/code/dead-code-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/dead-code-ratchet.md" }
@@ -143,6 +144,7 @@ glossary_ratchet_doc = { src = "docs/ratchets/writing/glossary-ratchet.md", sha 
 install_standard_ratchet_doc = { src = "docs/ratchets/machine/install-standard-ratchet.md", sha = "8720322", dest = "docs/ratchets/machine/install-standard-ratchet.md" }
 instruction_ratchet_doc = { src = "docs/ratchets/writing/instruction-ratchet.md", sha = "8720322", dest = "docs/ratchets/writing/instruction-ratchet.md" }
 personal_data_ratchet_doc = { src = "docs/ratchets/safety/personal-data-ratchet.md", sha = "8720322", dest = "docs/ratchets/safety/personal-data-ratchet.md" }
+port_host_ratchet_doc = { src = "docs/ratchets/machine/port-host-ratchet.md", sha = "de45032", dest = "docs/ratchets/machine/port-host-ratchet.md" }
 request_budget_ratchet_doc = { src = "docs/ratchets/web/request-budget-ratchet.md", sha = "8720322", dest = "docs/ratchets/web/request-budget-ratchet.md" }
 runtime_write_ratchet_doc = { src = "docs/ratchets/safety/runtime-write-ratchet.md", sha = "8720322", dest = "docs/ratchets/safety/runtime-write-ratchet.md" }
 static_ratchet_doc = { src = "docs/ratchets/code/static-ratchet.md", sha = "8720322", dest = "docs/ratchets/code/static-ratchet.md" }
@@ -437,6 +439,25 @@ exclude  = ["LICENSE"]
 
 [design_lint_ratchet]
 enabled = true
+
+# [port_host_ratchet] -- fleet_ratchets.port_host_ratchet fails when a script or code file gains a port or host
+# literal beyond .ratchets/port-host.json. The config resolver owns the defaults, so it is never read.
+# Exit 3 (not confirmed) fails the gate. Mechanism: project-scaffolding docs/ratchets/machine/port-host-ratchet.md.
+[port_host_ratchet]
+enabled   = true
+baseline  = ".ratchets/port-host.json"
+resolvers = ["src/settings/config.py"]
+
+# [clean_tree_ratchet] -- fleet_ratchets.clean_tree_ratchet fails when the start smoke leaves `git status` changed
+# beyond .ratchets/clean-tree.json. The smoke is the design review's throwaway app: it scans invented trees,
+# boots on a free loopback port with a temp data folder and config, and stops when stdin closes (the stage
+# gives it none). It never touches the live tray, Outlook or File Explorer. timeout_s covers its own
+# 60 s scan and 60 s start limits. Exit 3 fails the gate. Mechanism: project-scaffolding docs/ratchets/machine/clean-tree-ratchet.md.
+[clean_tree_ratchet]
+enabled   = true
+baseline  = ".ratchets/clean-tree.json"
+smoke     = ["{python}", "scripts/dev/design_review_synthetic.py"]
+timeout_s = 150
 
 # ---------------------------------------------------------------------------
 # Security ratchet. fleet_ratchets.security_ratchet runs maintained scanners (ruff's

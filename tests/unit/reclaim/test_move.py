@@ -95,6 +95,9 @@ def test_a_moved_folder_and_file_leave_every_total_and_view(on_drive: Drive) -> 
     row = index.node(index.folder(webshop), None)
     assert (row["has_children"], row["size"], row["files"]) == (False, 300, 1)
     types = {t["ext"]: t for t in index.types(0, "size")["types"]}
+    stored = index._types_uncached(0, "size")
+    index._stores_types = False
+    assert index._types_uncached(0, "size") == stored
     assert "msi" not in types and "js" not in types
     assert "tool-setup.msi" not in [f["name"] for f in index.largest(0, 100, "disk", None)]
     found = folder_search.search([(DRIVE, index)], "node_modules", False, 0)

@@ -40,6 +40,7 @@ One SQLite file per finished scan, `index/<root>-<scan id>.sqlite3` in the runti
 | `folders` | id, parent, name, depth, `lo`/`hi`, subtree totals (size, alloc, files, folders, online-only files and bytes, listing errors), `hidden`, and `file_id` (0 when the listing gave none) |
 | `files` | folder id, name, extension, size, alloc, attributes, modified time, and `hidden` |
 | `folder_ext` | per folder and extension, the folder's *own* files: size, alloc, count, online-only count and bytes; a subtree's type totals sum a range of it |
+| `type_totals` | per extension, the whole root's size, alloc and count, written when the walk ends and rewritten by a move to the Recycle Bin: the root folder's type list reads these; any other folder's, or an index from before the table, sums `folder_ext` |
 | `folder_paths` | each folder's full path, case-folded, accents dropped, with `/` separators: what folder search checks a word it can't look up by name against |
 | `folder_words` | each word of the folder names (folded the same way) with the ids of the folders whose own name holds it, packed: where folder search finds each word's folders, its near words' and the closest names |
 | `folder_people` | folders holding subfolders named like email addresses, with how many: folder search's "folder of people" |

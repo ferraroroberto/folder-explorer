@@ -81,6 +81,7 @@ class Index:
         self.conn = conn
         self._types: dict[tuple[int, str], dict[str, Any]] = {}
         self._knows_hidden: Optional[bool] = None
+        self._stores_types: Optional[bool] = None
         self._folds_accents: Optional[bool] = None
         self._root_path: Optional[str] = None
         self._vocabulary: Optional[dict[int, list[str]]] = None
@@ -582,14 +583,24 @@ class Index:
             self._types[key] = self._types_uncached(fid, basis)
         return self._types[key]
 
+    def stores_types(self) -> bool:
+        """Whether this index holds the root's type totals (one written before ``type_totals`` does not)."""
+        if self._stores_types is None:
+            self._stores_types = self.conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'type_totals'").fetchone() is not None
+        return self._stores_types
+
     def _types_uncached(self, fid: int, basis: str) -> dict[str, Any]:
         f = self.folder(fid)
         col = column(basis)
-        rows = self.conn.execute(
-            "SELECT ext, SUM(size) size, SUM(alloc) alloc, SUM(files) files FROM folder_ext "
-            "WHERE folder_id BETWEEN ? AND ? GROUP BY ext ORDER BY SUM(" + col + ") DESC",
-            (f["lo"], f["hi"]),
-        ).fetchall()
+        if fid == 0 and self.stores_types():
+            # security-exempt: col is from column()
+            rows = self.conn.execute("SELECT * FROM type_totals ORDER BY " + col + " DESC, ext").fetchall()
+        else:
+            rows = self.conn.execute(
+                "SELECT ext, SUM(size) size, SUM(alloc) alloc, SUM(files) files FROM folder_ext "
+                "WHERE folder_id BETWEEN ? AND ? GROUP BY ext ORDER BY SUM(" + col + ") DESC, ext",
+                (f["lo"], f["hi"]),
+            ).fetchall()
         whole = sum(int(r[col]) for r in rows)
         out = [{"ext": r["ext"], "size": r["size"], "disk": r["alloc"], "files": r["files"],
                 "share": share(int(r[col]), whole)} for r in rows[:MAX_TYPES]]

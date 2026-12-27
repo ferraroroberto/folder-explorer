@@ -89,6 +89,7 @@ def test_matches_by_rule_and_a_confirmed_move(page: Page, app_url: str, tmp_path
     held = caches.locator("li.is-held")
     expect(held).to_contain_text(rules.IN_ONEDRIVE)
     expect(held.locator("[data-move]")).to_have_count(0)
+    expect(held.locator("[data-anyway]")).to_have_count(1)
     expect(caches.locator("[data-move]")).to_have_count(2)
     # Report-only rules offer nothing to move.
     for key in (rules.RECYCLE_BIN, rules.MODEL_COPIES):
@@ -100,6 +101,7 @@ def test_matches_by_rule_and_a_confirmed_move(page: Page, app_url: str, tmp_path
     confirm = page.locator("#reclaimConfirm")
     expect(confirm.locator("#reclaimConfirmText")).to_contain_text("2 items, 4.00 MB on disk")
     expect(confirm).to_contain_text("only when you empty the Recycle Bin")
+    expect(confirm).not_to_contain_text("OneDrive")
     surface(page, "largest.reclaim-confirm")
     _assert_over_column(page, "#reclaimConfirm")
     assert asked == []  # nothing is sent before the confirm
@@ -110,6 +112,75 @@ def test_matches_by_rule_and_a_confirmed_move(page: Page, app_url: str, tmp_path
     assert [sorted(i) for i in sent["items"]] == [["id", "kind", "root", "rule", "scan_id"]] * 2
     assert {i["rule"] for i in sent["items"]} == {rules.PYTHON_CACHES}
     assert errors == []
+
+
+def test_a_one_by_one_rule_moves_all_after_every_folder_is_listed(page: Page, app_url: str, tmp_path: Path) -> None:
+    listing, asked = _clean_all_page(page, app_url, tmp_path, lambda body: (200, _moved_all(body)))
+    sheet = page.locator("#reclaimDialog")
+    rule = next(r for r in listing["rules"] if r["key"] == rules.OLD_PLAYWRIGHT)
+    assert rule["count"] == 1  # a single match still has Move all
+    for key in (rules.OLD_PLAYWRIGHT, rules.BUILD_OUTPUT):
+        sheet.locator('details[data-rule="%s"] summary' % key).click()
+        expect(sheet.locator('details[data-rule="%s"] [data-move-all]' % key)).to_be_visible()
+    sheet.locator('details[data-rule="%s"] [data-move-all]' % rules.BUILD_OUTPUT).click()
+    build = next(r for r in listing["rules"] if r["key"] == rules.BUILD_OUTPUT)
+    confirm = page.locator("#reclaimConfirm")
+    expect(confirm.locator("#reclaimConfirmList li")).to_have_count(len(build["matches"]))
+    expect(confirm.locator("#reclaimConfirmNote")).to_contain_text("can also hold source files")
+    confirm.locator("#reclaimConfirmMove").click()
+    expect(page.locator("#reclaimMeta")).to_contain_text("can be moved")
+    assert [i["rule"] for i in asked[0]["items"]] == [rules.BUILD_OUTPUT] * len(build["matches"])
+
+
+def test_onedrive_moves_only_after_move_anyway(page: Page, app_url: str, tmp_path: Path) -> None:
+    def answer(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+        if len(asked) == 1:  # the plain move: one refused for being in OneDrive
+            refused = {"name": "a", "status": "refused", "reason": rules.IN_ONEDRIVE, "onedrive": True, "retry": False}
+            return 200, {"results": [refused] + _moved_all({"items": body["items"][1:]})["results"], "stale_roots": []}
+        return 200, _moved_all(body)
+
+    _, asked = _clean_all_page(page, app_url, tmp_path, answer)
+    caches = page.locator('#reclaimDialog details[data-rule="%s"]' % rules.PYTHON_CACHES)
+    caches.locator("summary").click()
+    confirm = page.locator("#reclaimConfirm")
+
+    caches.locator("li.is-held [data-anyway]").click()
+    expect(confirm.locator("#reclaimConfirmNote")).to_contain_text("removes the cloud copy too")
+    expect(confirm.locator("#reclaimConfirmMove")).to_have_text("Move anyway")
+    confirm.locator("[data-close]").click()
+    assert asked == []  # backing out moves nothing
+
+    caches.locator("[data-move-all]").click()
+    expect(confirm.locator("#reclaimConfirmMove")).to_have_text("Move to Recycle Bin")
+    confirm.locator("#reclaimConfirmMove").click()
+    results = page.locator("#reclaimResults")
+    expect(results).to_contain_text("a not moved: " + rules.IN_ONEDRIVE)
+    assert all("onedrive" not in i for i in asked[0]["items"])
+
+    results.get_by_role("button", name="Move anyway").click()
+    expect(confirm.locator("#reclaimConfirmNote")).to_contain_text("removes the cloud copy too")
+    confirm.locator("#reclaimConfirmMove").click()
+    expect(results).to_be_hidden()
+    assert [(i["id"], i.get("onedrive")) for i in asked[1]["items"]] == [(asked[0]["items"][0]["id"], True)]
+
+
+def test_try_again_sends_the_failed_item_after_a_confirm(page: Page, app_url: str, tmp_path: Path) -> None:
+    def answer(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+        if len(asked) == 1:
+            failed = {"name": "b", "status": "failed", "reason": BLOCKED_REASON, "onedrive": False, "retry": True}
+            return 200, {"results": [failed] + _moved_all({"items": body["items"][1:]})["results"], "stale_roots": []}
+        return 200, _moved_all(body)
+
+    _, asked = _clean_all_page(page, app_url, tmp_path, answer)
+    caches = page.locator('#reclaimDialog details[data-rule="%s"]' % rules.PYTHON_CACHES)
+    caches.locator("summary").click()
+    caches.locator("[data-move-all]").click()
+    page.locator("#reclaimConfirmMove").click()
+    page.locator("#reclaimResults").get_by_role("button", name="Try again").click()
+    assert len(asked) == 1  # nothing is sent before the confirm
+    page.locator("#reclaimConfirmMove").click()
+    expect(page.locator("#reclaimResults")).to_be_hidden()
+    assert asked[1]["items"] == asked[0]["items"][:1]
 
 
 def test_a_device_that_cannot_move_is_told_why_and_offered_nothing(page: Page, app_url: str, tmp_path: Path) -> None:

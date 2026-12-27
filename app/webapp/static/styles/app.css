@@ -468,7 +468,12 @@ button.list-row .lr-name { font-weight: 600; }
 .reclaim-count { grid-area: count; font-size: var(--font-body-sm); color: var(--muted); }
 .reclaim-size { grid-area: size; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .reclaim-rule > .row-note { margin-bottom: var(--space-sm); }
-.reclaim-all { margin-bottom: var(--space-sm); }
+.reclaim-all { margin: 0 var(--space-sm) var(--space-sm) 0; }
+.reclaim-act { margin-left: var(--space-sm); }
+.reclaim-results.is-busy .reclaim-act { visibility: hidden; }
+.reclaim-rows .is-held { flex-wrap: wrap; }
+.reclaim-rows .is-held > .list-row { flex-basis: 100%; }
+.reclaim-rows .reclaim-act { margin: 0 0 var(--space-sm) calc(var(--icon-inline) + var(--space-sm)); }
 .reclaim-clean-all { width: 100%; margin-bottom: var(--space-sm); }
 .reclaim-clean-all[hidden] { display: none; }
 .reclaim-results > li.is-ok .icon { color: var(--success-text); }

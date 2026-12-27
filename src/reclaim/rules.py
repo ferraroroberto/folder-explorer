@@ -14,9 +14,10 @@ from typing import Collection, Optional
 from src.files import winfs
 from src.runtime_data import WINDOWS_DEFAULT_ROOT, fleet_data_root, runtime_data_dir
 
-# What a rule's matches allow: all at once or one at a time, one at a time only, or nothing.
+# What a rule's matches allow: moved together (Clean all takes them), together only from their own group after a
+# confirm that lists every folder, or nothing.
 MOVE_ALL = "all"
-MOVE_ONE = "one"
+MOVE_LISTED = "listed"
 REPORT = "report"
 
 PYTHON_CACHES = "python-caches"
@@ -36,6 +37,7 @@ class Rule:
     title: str
     why: str
     action: str
+    risk: str = ""  # what the confirm of a MOVE_LISTED rule says
 
 
 RULES = (
@@ -43,14 +45,16 @@ RULES = (
     Rule(NODE_MODULES, "node_modules", "Packages installed beside a package.json; installing them again brings them back.", MOVE_ALL),
     Rule(PACKAGE_CACHES, "pip and npm caches", "Downloaded packages, fetched again when needed.", MOVE_ALL),
     Rule(BUILD_OUTPUT, "build and dist",
-         "Usually build output of the project beside it. A build folder can also hold source files, so each is moved on its own.", MOVE_ONE),
+         "Usually build output of the project beside it.", MOVE_LISTED,
+         "A build folder can also hold source files: check every folder listed."),
     Rule(TEMP_AND_DUMPS, "Temp files and crash dumps",
          "Temp items nothing has written to for 7 days or more, and .dmp files, which only help to debug the crash that wrote them.",
          MOVE_ALL),
     Rule(OLD_DOWNLOADS, "Old installers and archives in Downloads",
          "Installers and archives in a Downloads folder, not changed for 90 days or more.", MOVE_ALL),
     Rule(OLD_PLAYWRIGHT, "Older Playwright browsers",
-         "A newer build of the same browser sits beside it. A project may still pin an older one, so each is moved on its own.", MOVE_ONE),
+         "A newer build of the same browser sits beside it.", MOVE_LISTED,
+         "A project may still pin an older browser: check every folder listed."),
     Rule(RECYCLE_BIN, "Recycle Bin", "Size only. Emptying it is what frees the space; do that in Windows.", REPORT),
     Rule(MODEL_COPIES, "Model files held twice",
          "The same name and size in more than one model cache. Size only: whether the contents are equal is not checked.", REPORT),

@@ -32,7 +32,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from src.email.batch.common import header, now_iso
-from src.email.batch.draft import html_to_text
+from src.email.batch.draft import html_to_text, why_not_text
 from src.outlook.drafts import (
     ATTACHMENT_EMBEDDED,
     SENDING_ACCOUNT_MISMATCH,
@@ -48,6 +48,8 @@ READ_VERB = "read"
 SEND_VERB = "send"
 
 PARTS = ("to", "cc", "bcc", "subject", "body", "attachments")
+
+NO_REGION_REASON = "no marked body region"
 
 APPROVAL_MISMATCH = "approval_mismatch"
 RECIPIENT_UNREADABLE = "recipient_unreadable"
@@ -102,9 +104,23 @@ def fingerprint(snapshot: DraftSnapshot) -> dict[str, Any]:
     return {"hash": _digest(parts), "parts": parts}
 
 
+def _region_text(region: str | None) -> tuple[str | None, str | None]:
+    """The caller's text in ``region``, or ``None`` with why it cannot be read."""
+    if region is None:
+        return None, NO_REGION_REASON
+    # Word pads the paragraphs of a reply it re-serialized; that is not the
+    # caller's text, so it is not held against it.
+    stored = strip_word_padding(region)
+    text = html_to_text(stored)
+    return text, why_not_text(stored) if text is None else None
+
+
 def read_document(snapshot: DraftSnapshot) -> dict[str, Any]:
     """The ``read`` document: the draft as stored, and its fingerprint."""
     region = snapshot.body_region_html
+    region_text, reason = _region_text(region)
+    if reason is not None:
+        logger.info("ℹ️ Draft %s: region_text is null: %s", snapshot.entry_id, reason)
     return {
         **header(READ_VERB),
         "entry_id": snapshot.entry_id,
@@ -118,9 +134,9 @@ def read_document(snapshot: DraftSnapshot) -> dict[str, Any]:
         "body": {
             "html": snapshot.html_body,
             "region_html": region,
-            # Word pads the paragraphs of a reply it re-serialized; that is not
-            # the caller's text, so it is not held against it.
-            "region_text": None if region is None else html_to_text(strip_word_padding(region)),
+            "region_text": region_text,
+            # ``None`` whenever there is a ``region_text``; names no content.
+            "region_text_reason": reason,
             # The signature and, on a reply, the quoted original: what the
             # caller's text sits above. Outlook drops the region's closing
             # comment, so a caller cannot find the end of the region in

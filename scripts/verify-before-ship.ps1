@@ -9,7 +9,12 @@
       2. pytest            - the unit suite (invented fixtures only), bracketed by the runtime
                              write probe (fleet_ratchets.runtime_write_ratchet --snapshot
                              before, --probe after): any untracked or ignored file the
-                             tests left under a code folder fails
+                             tests left under a code folder fails; the run is recorded in
+                             the machine-local unit ledger (scripts/unit_ledger.py)
+     2b. test value        - fleet_ratchets.test_value_ratchet reads that run and fails when
+                             a test module new in the diff shows no value (the
+                             new-test-value rule alone); exit 3 ("not confirmed") is a
+                             failure
          e2e               - tests/e2e in Chromium (desktop) and WebKit (iPhone) on four
                              pytest-xdist workers, each against its own disposable app
                              booted on a free port over an invented tree; a boot failure
@@ -147,7 +152,18 @@ Invoke-Stage "byte-compile"      { & $py -m compileall -q app src tests }
 # the code folders, so the probe after the tests names only what they wrote.
 $runtimeSnapshot = Join-Path ([IO.Path]::GetTempPath()) "runtime-write-snapshot-$PID.json"
 Invoke-Stage "runtime write probe (snapshot)" { & $py -m fleet_ratchets.runtime_write_ratchet --snapshot $runtimeSnapshot }
-Invoke-Stage "pytest"            { & $py -m pytest -q tests --ignore=tests/e2e }
+# The unit run is recorded in the run ledger, which the test value ratchet reads right after. The
+# ledger is this machine's history, shared by every worktree, so it sits outside the tree.
+$tvState = & $py -c "from src.runtime_data import runtime_data_dir; print(runtime_data_dir('folder-explorer') / 'test-value')"
+if ($LASTEXITCODE -ne 0 -or -not $tvState) {
+    Write-Host "[FAIL] the test value state folder could not be resolved (src.runtime_data)" -ForegroundColor Red
+    Complete-Gate 1
+}
+$tvLedger = Join-Path $tvState "gate-unit-ledger.jsonl"
+$tvMap = Join-Path $tvState "test-value-coverage-map.json"
+$tvRun = [guid]::NewGuid().ToString("N")
+Invoke-Stage "pytest"            { & $py "scripts/unit_ledger.py" run --ledger $tvLedger --label gate --run-id $tvRun -- $py -m pytest -q -p scripts.unit_ledger_pytest tests --ignore=tests/e2e }
+Invoke-Stage "test value ratchet" { & $py -m fleet_ratchets.test_value_ratchet --rules new-test-value --ledger $tvLedger --run-id $tvRun --coverage-map $tvMap --probe-dir "scripts/spawn_probe" }
 $env:FOLDER_EXPLORER_E2E_AUTOBOOT = "1"
 # Four workers, a fixed count so the load is the same on any box: each boots its own app and
 # browser context, and more workers add loopback sockets (tests/e2e/_port_pool.py).

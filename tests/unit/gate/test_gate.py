@@ -30,9 +30,12 @@ def _enabled_ratchets() -> list[str]:
 def test_gate_runs_every_enabled_ratchet() -> None:
     gate = (ROOT / "scripts" / "verify-before-ship.ps1").read_text(encoding="utf-8")
     names = _enabled_ratchets()
-    assert len(names) == 19
+    assert len(names) == 20
+    # The test value ratchet reads the unit run's ledger, so its stage takes arguments; only one rule gates.
+    args = {"test_value_ratchet": r"\s+--rules new-test-value\s[^}]*"}
     for name in names:
-        stage = re.compile(r'^Invoke-Stage\s+"[^"]+"\s+\{\s*&\s*\$py\s+(?:-P\s+)?-m\s+fleet_ratchets\.%s\s*\}\s*$' % name, re.M)
+        stage = re.compile(r'^Invoke-Stage\s+"[^"]+"\s+\{\s*&\s*\$py\s+(?:-P\s+)?-m\s+fleet_ratchets\.%s%s\s*\}\s*$'
+                           % (name, args.get(name, "")), re.M)
         assert stage.search(gate), "%s has no gate stage" % name
 
 

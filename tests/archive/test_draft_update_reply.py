@@ -1,13 +1,11 @@
-"""``draft --update`` (re-filling an unsent draft in place) and ``draft`` with
-``reply_to`` (a threaded reply built from the original mail). The two share their
-fake namespace, signature and quote fixtures.
+"""``draft`` with ``reply_to``: a threaded reply built from the original mail, and
+updating such a reply.
 
 Every address, path and subject here is synthetic.
 """
 from __future__ import annotations
 
 import re
-import types
 from pathlib import Path
 
 import pytest
@@ -20,326 +18,30 @@ from src.outlook.drafts import (
     REPLY_BY_MESSAGE_ID,
     REPLY_BY_MSG_PATH,
     CreatedDraft,
-    DraftUpdateError,
     ReplySourceError,
     ReplyTarget,
 )
 from src.outlook.mapi import (
     DASL_X_ARCHIVE_REF,
     mark_body_html,
-    replace_marked_body_html,
 )
 from tests.archive.draft_support import (
+    QUOTE,
     SELF,
+    SIG,
+    WORD_REPLY,
     FakeDraftClient,
     _FakeApplication,
     _FakeComMail,
+    _FakeExistingMail,
     _FakePropertyAccessor,
     _spec,
+    _update,
     batch_process,  # noqa: F401 - fixtures are used by name
 )
 
-# ------------------------------------------------------------ update (#80) ---
-
-SIG = '<div id="_MailAutoSig">-- sig</div>'
-
-
-def _marked(body: str) -> str:
-    return f"<html><body lang=EN>{mark_body_html(body)}{SIG}</body></html>"
-
-
-def test_the_marked_body_is_replaced_and_the_signature_kept():
-    assert replace_marked_body_html(_marked("<p>old</p>"), "<p>new</p>") == _marked("<p>new</p>")
-
-
-def test_a_body_with_its_own_nested_divs_is_replaced_whole():
-    existing = _marked("<div><div>deep</div></div><p>tail of old</p>")
-
-    assert replace_marked_body_html(existing, "<p>new</p>") == _marked("<p>new</p>")
-
-
-def test_the_marker_is_found_after_outlook_requotes_it():
-    existing = "<body><DIV ID=archive-draft-body><p>old</p></DIV>\n<!-- /archive-draft-body -->sig</body>"
-
-    assert replace_marked_body_html(existing, "<p>new</p>") == f"<body>{mark_body_html('<p>new</p>')}sig</body>"
-
-
-# What Outlook's editor stores for a reply drafted with the compose window open
-# (issue #105, read back live): the opening div survives, unquoted, the closing
-# comment does not, and each paragraph is padded with an empty <o:p>.
-WORD_REPLY = (
-    "<html><body lang=EN><div class=WordSection1>"
-    "<div id=archive-draft-body><p>New<o:p></o:p></p></div>"
-    '<p class=MsoNormal><o:p>&nbsp;</o:p></p><div id="_MailAutoSig">-- sig</div>'
-    '<div id="quote">On a day, they wrote:<blockquote>original text</blockquote></div>'
-    "</div></body></html>"
-)
-
-
-def test_a_region_whose_closing_comment_outlook_dropped_is_still_found():
-    assert mapi.marked_body_region(WORD_REPLY) == "<p>New<o:p></o:p></p>"
-    after = mapi.html_after_marked_region(WORD_REPLY)
-    assert after is not None
-    assert after.startswith('<p class=MsoNormal>') and "original text" in after and "archive-draft-body" not in after
-
-
-def test_a_commentless_region_with_its_own_nested_divs_ends_at_its_own_div():
-    existing = (
-        "<body><div id=archive-draft-body><div><div>deep</div></div><p>tail</p></div>"
-        f"{SIG}{QUOTE}</body>"
-    )
-
-    assert mapi.marked_body_region(existing) == "<div><div>deep</div></div><p>tail</p>"
-    assert mapi.html_after_marked_region(existing) == f"{SIG}{QUOTE}</body>"
-
-
-def test_the_body_of_a_commentless_reply_is_replaced_and_the_quote_kept():
-    updated = replace_marked_body_html(WORD_REPLY, "<p>Newer</p>")
-
-    assert updated is not None
-    assert mapi.marked_body_region(updated) == "<p>Newer</p>"
-    assert updated.endswith(WORD_REPLY[WORD_REPLY.index('<p class=MsoNormal>'):])
-    assert updated.count("original text") == 1
-
-
-def test_the_text_after_a_region_with_its_comment_is_the_same_text():
-    existing = f"<body>{mark_body_html('<p>x</p>')}{SIG}{QUOTE}</body>"
-
-    assert mapi.html_after_marked_region(existing) == f"{SIG}{QUOTE}</body>"
-    assert mapi.html_after_marked_region("<body>no markers</body>") is None
-
-
-@pytest.mark.parametrize("existing", [
-    "", None, f"<html><body><p>no marker</p>{SIG}</body></html>",
-    '<html><body><div id="archive-draft-body"><p>opened, never closed</p></body></html>',
-])
-def test_an_unmarked_body_has_no_replacement(existing):
-    assert replace_marked_body_html(existing, "<p>new</p>") is None
-
-
-class _FakeFolder:
-    def __init__(self, entry_id: str) -> None:
-        self.EntryID = entry_id
-
-
-class _FakeExistingMail(_FakeComMail):
-    def __init__(self, html: str, sent: bool = False, parent: str = "drafts") -> None:
-        super().__init__()
-        self._html = html
-        self.Sent = sent
-        self.Parent = _FakeFolder(parent)
-        self.Attachments.paths = ["C:/synthetic/old-1.pdf", "C:/synthetic/old-2.pdf"]
-        self.To, self.Subject = "old@example.invalid", "Old subject"
-
-    def Display(self, modal: bool) -> None:  # noqa: N802 - COM's spelling
-        # Reopening a saved draft shows it as it is; the signature is inserted
-        # only when a new item is first displayed.
-        self.calls.append(("Display", modal))
-
-
-class _FakeNamespace:
-    def __init__(self, mail: _FakeExistingMail | None) -> None:
-        self.mail = mail
-
-    def GetItemFromID(self, entry_id: str):  # noqa: N802 - COM's spelling
-        if self.mail is None or entry_id != self.mail.EntryID:
-            raise RuntimeError("The operation failed. An object could not be found.")
-        return self.mail
-
-    @property
-    def DefaultStore(self):  # noqa: N802 - COM's spelling
-        # The default store's folders are this namespace's (issue #108).
-        return self
-
-    def GetDefaultFolder(self, kind: int) -> _FakeFolder:  # noqa: N802 - COM's spelling
-        assert kind == mapi.OL_FOLDER_DRAFTS
-        return _FakeFolder("drafts")
-
-
-class _FakeInspector:
-    def __init__(self, item, on_close=None) -> None:
-        self.CurrentItem = item
-        self.closed_with: list[int] = []
-        self._on_close = on_close
-
-    def Close(self, mode: int) -> None:  # noqa: N802 - COM's spelling
-        self.closed_with.append(mode)
-        if self._on_close:
-            self._on_close()
-
-
-class _FakeInspectors:
-    def __init__(self, inspectors: list[_FakeInspector]) -> None:
-        self._inspectors = inspectors
-
-    @property
-    def Count(self) -> int:  # noqa: N802 - COM's spelling
-        return len(self._inspectors)
-
-    def Item(self, i: int) -> _FakeInspector:  # noqa: N802 - COM's spelling
-        return self._inspectors[i - 1]
-
-
-def _update(
-    monkeypatch, mail: _FakeExistingMail | None, inspectors: list[_FakeInspector] | None = None, **overrides,
-) -> CreatedDraft:
-    client = OutlookClient()
-    monkeypatch.setattr(client, "_namespace", lambda: _FakeNamespace(mail))
-    # Never the real Outlook: the only one on this machine is the user's own.
-    app = types.SimpleNamespace(Inspectors=_FakeInspectors(inspectors or []))
-    monkeypatch.setattr(process, "get_active_application", lambda: app)
-    kwargs = dict(
-        entry_id="draft-entry-1", to=["a@example.invalid"], cc=[], bcc=[SELF],
-        subject="New subject", body_html="<p>New</p>", attachments=["C:/synthetic/new.pdf"],
-        ref="tok", display=False,
-    )
-    kwargs.update(overrides)
-    return client.update_draft(**kwargs)
-
-
-def test_update_refills_the_same_item_keeps_the_signature_and_never_sends(monkeypatch):
-    mail = _FakeExistingMail(_marked("<p>Old</p>"))
-
-    updated = _update(monkeypatch, mail)
-
-    assert (mail.To, mail.BCC, mail.Subject) == ("a@example.invalid", SELF, "New subject")
-    assert mail.HTMLBody == _marked("<p>New</p>")
-    assert mail.Attachments.paths == ["C:/synthetic/new.pdf"]
-    assert mail.calls == [
-        ("Attachments.Remove", 2), ("Attachments.Remove", 1),
-        ("Attachments.Add", "C:/synthetic/new.pdf"),
-        ("SetProperty", DASL_X_ARCHIVE_REF, "tok"),
-        ("HTMLBody=",), ("Save",),
-    ]
-    assert ("Send",) not in mail.calls
-    assert updated == CreatedDraft(entry_id="draft-entry-1", ref_stamped=True, displayed=False)
-
-
-def test_update_keeps_the_inline_images_the_quote_and_signature_reference(monkeypatch):
-    html = _marked('<img src="cid:body.png@synthetic">').replace("</body>", (
-        '<img src="cid:Quoted.png@synthetic">'
-        '<v:imagedata src="cid:sig%20logo.png@synthetic"/></body>'
-    ))
-    mail = _FakeExistingMail(html)
-    inline = {
-        "quoted.png": "quoted.png@SYNTHETIC",         # referenced after the region
-        "sig.png": "<sig logo.png@synthetic>",        # bracketed id, encoded reference
-        "body.png": "body.png@synthetic",             # referenced only by the replaced body
-        "orphan.png": "orphan.png@synthetic",         # referenced by nothing
-    }
-    mail.Attachments.content_ids = inline
-    mail.Attachments.paths += list(inline)
-
-    _update(monkeypatch, mail)
-
-    assert mail.Attachments.paths == ["quoted.png", "sig.png", "C:/synthetic/new.pdf"]
-
-
-def test_an_updated_draft_can_be_shown_again(monkeypatch):
-    mail = _FakeExistingMail(_marked("<p>Old</p>"))
-
-    updated = _update(monkeypatch, mail, display=True)
-
-    assert mail.calls[-2:] == [("Save",), ("Display", False)]
-    assert mail.HTMLBody == _marked("<p>New</p>"), "Display after Save must not re-insert anything"
-    assert updated.displayed is True
-
-
-@pytest.mark.parametrize(("state", "entry_id", "code"), [
-    ("missing", "draft-entry-1", "draft_not_found"),
-    ("marked", "some-other-id", "draft_not_found"),
-    ("sent", "draft-entry-1", "draft_not_editable"),
-    ("inbox", "draft-entry-1", "draft_not_editable"),
-    ("unmarked", "draft-entry-1", "draft_body_unmarked"),
-])
-def test_a_refused_update_names_why_and_leaves_the_item_untouched(monkeypatch, state, entry_id, code):
-    mail = {
-        "missing": None,
-        "marked": _FakeExistingMail(_marked("<p>Old</p>")),
-        "sent": _FakeExistingMail(_marked("<p>Old</p>"), sent=True),
-        "inbox": _FakeExistingMail(_marked("<p>Old</p>"), parent="inbox"),
-        "unmarked": _FakeExistingMail(f"<html><body><p>Old</p>{SIG}</body></html>"),
-    }[state]
-    before = None if mail is None else (mail.To, mail.Subject, mail.HTMLBody, list(mail.Attachments.paths))
-
-    with pytest.raises(DraftUpdateError) as caught:
-        _update(monkeypatch, mail, entry_id=entry_id)
-
-    assert caught.value.code == code
-    if mail is not None:
-        assert mail.calls == []
-        assert (mail.To, mail.Subject, mail.HTMLBody, list(mail.Attachments.paths)) == before
-
-
-def test_the_update_document_says_it_updated():
-    client = FakeDraftClient()
-    spec = draft.parse_spec(_spec(ref="tok", bcc=["x@example.invalid"]))
-
-    doc = draft.update(client, "draft-entry-1", spec, SELF)
-
-    assert doc["verb"] == "draft" and doc["updated"] is True
-    assert doc["entry_id"] == "draft-entry-1"
-    assert doc["updated_at"] and "created_at" not in doc
-    assert doc["bcc"] == ["x@example.invalid", SELF]
-    assert client.drafts == [] and client.updates[0]["entry_id"] == "draft-entry-1"
-
-
-def test_update_on_the_command_line_edits_rather_than_creates(batch_process):
-    code, doc, clients = batch_process(_spec(ref="tok"), extra=("--update", " draft-entry-1 "))
-
-    assert code == main_batch.EXIT_OK
-    assert doc["updated"] is True
-    assert clients[0].drafts == [] and clients[0].updates[0]["entry_id"] == "draft-entry-1"
-
-
-def test_a_blank_update_id_is_bad_input_before_outlook(batch_process):
-    code, doc, clients = batch_process(_spec(), extra=("--update", "  "))
-
-    assert code == main_batch.EXIT_CANNOT_START
-    assert doc["error"]["code"] == "bad_input"
-    assert clients == []
-
-
-def test_a_refused_update_exits_2_with_its_own_code(batch_process):
-    refusal = DraftUpdateError("draft_body_unmarked", "no marked body region")
-
-    code, doc, _ = batch_process(_spec(), extra=("--update", "draft-entry-1"), refuse_update=refusal)
-
-    assert code == main_batch.EXIT_CANNOT_START
-    assert doc["error"] == {"code": "draft_body_unmarked", "message": "no marked body region"}
-
-
-def test_an_open_window_on_the_draft_is_saved_and_closed_before_the_update(monkeypatch):
-    # The window's copy is saved first (here: the user typed a line), and the
-    # update replaces the body of what it saved, not of the stale reference.
-    mail = _FakeExistingMail(_marked("<p>Old</p>"))
-    other = _FakeInspector(types.SimpleNamespace(EntryID="another-draft"))
-
-    def _user_edit_saved() -> None:
-        mail._html = _marked("<p>Old</p><p>typed by hand</p>")
-
-    own = _FakeInspector(mail, on_close=_user_edit_saved)
-
-    _update(monkeypatch, mail, inspectors=[other, own])
-
-    assert own.closed_with == [mapi.OL_SAVE]
-    assert other.closed_with == []
-    assert mail.HTMLBody == _marked("<p>New</p>")
-
-
-def test_an_unmarked_draft_is_refused_without_closing_its_open_window(monkeypatch):
-    mail = _FakeExistingMail(f"<html><body><p>Old</p>{SIG}</body></html>")
-    window = _FakeInspector(mail)
-
-    with pytest.raises(DraftUpdateError, match="no marked body region"):
-        _update(monkeypatch, mail, inspectors=[window])
-
-    assert window.closed_with == []
-
-
 # --------------------------------------------------- threaded reply (#101) ---
 
-QUOTE = '<div id="quote">On a day, they wrote:<blockquote>original text</blockquote></div>'
 ORIGINAL_ID = "orig-1@example.invalid"
 
 

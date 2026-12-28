@@ -12,11 +12,14 @@ from pathlib import Path
 import pytest
 
 from app.cli import email_batch as main_batch
+from src.outlook import mapi, process
+from src.outlook.client import OutlookClient
 from src.outlook.drafts import (
     CreatedDraft,
     DraftUpdateError,
     ReplySourceError,
 )
+from src.outlook.mapi import mark_body_html
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SELF = "me@example.invalid"
@@ -52,6 +55,17 @@ class _FakeComAttachments:
     def __init__(self, calls: list) -> None:
         self._calls = calls
         self.paths: list[str] = []
+        self.content_ids: dict[str, str] = {}  # path -> Content-ID, for inline images
+
+    def Item(self, index: int) -> types.SimpleNamespace:  # noqa: N802 - COM's spelling
+        path = self.paths[index - 1]
+
+        def get_property(name: str) -> str:
+            if name != mapi.DASL_ATTACH_CONTENT_ID or path not in self.content_ids:
+                raise RuntimeError("the property is unknown or cannot be found")
+            return self.content_ids[path]
+
+        return types.SimpleNamespace(PropertyAccessor=types.SimpleNamespace(GetProperty=get_property))
 
     @property
     def Count(self) -> int:  # noqa: N802 - COM's spelling
@@ -188,3 +202,107 @@ def batch_process(tmp_path, monkeypatch, capsys):
         return code, json.loads(capsys.readouterr().out), clients
 
     return run
+
+
+# ------------------------------------------------------- an existing draft ---
+
+SIG = '<div id="_MailAutoSig">-- sig</div>'
+
+
+def _marked(body: str) -> str:
+    return f"<html><body lang=EN>{mark_body_html(body)}{SIG}</body></html>"
+
+
+QUOTE = '<div id="quote">On a day, they wrote:<blockquote>original text</blockquote></div>'
+
+
+# What Outlook's editor stores for a reply drafted with the compose window open
+# (issue #105, read back live): the opening div survives, unquoted, the closing
+# comment does not, and each paragraph is padded with an empty <o:p>.
+WORD_REPLY = (
+    "<html><body lang=EN><div class=WordSection1>"
+    "<div id=archive-draft-body><p>New<o:p></o:p></p></div>"
+    '<p class=MsoNormal><o:p>&nbsp;</o:p></p><div id="_MailAutoSig">-- sig</div>'
+    '<div id="quote">On a day, they wrote:<blockquote>original text</blockquote></div>'
+    "</div></body></html>"
+)
+
+
+class _FakeFolder:
+    def __init__(self, entry_id: str) -> None:
+        self.EntryID = entry_id
+
+
+class _FakeExistingMail(_FakeComMail):
+    def __init__(self, html: str, sent: bool = False, parent: str = "drafts") -> None:
+        super().__init__()
+        self._html = html
+        self.Sent = sent
+        self.Parent = _FakeFolder(parent)
+        self.Attachments.paths = ["C:/synthetic/old-1.pdf", "C:/synthetic/old-2.pdf"]
+        self.To, self.Subject = "old@example.invalid", "Old subject"
+
+    def Display(self, modal: bool) -> None:  # noqa: N802 - COM's spelling
+        # Reopening a saved draft shows it as it is; the signature is inserted
+        # only when a new item is first displayed.
+        self.calls.append(("Display", modal))
+
+
+class _FakeNamespace:
+    def __init__(self, mail: _FakeExistingMail | None) -> None:
+        self.mail = mail
+
+    def GetItemFromID(self, entry_id: str):  # noqa: N802 - COM's spelling
+        if self.mail is None or entry_id != self.mail.EntryID:
+            raise RuntimeError("The operation failed. An object could not be found.")
+        return self.mail
+
+    @property
+    def DefaultStore(self):  # noqa: N802 - COM's spelling
+        # The default store's folders are this namespace's (issue #108).
+        return self
+
+    def GetDefaultFolder(self, kind: int) -> _FakeFolder:  # noqa: N802 - COM's spelling
+        assert kind == mapi.OL_FOLDER_DRAFTS
+        return _FakeFolder("drafts")
+
+
+class _FakeInspector:
+    def __init__(self, item, on_close=None) -> None:
+        self.CurrentItem = item
+        self.closed_with: list[int] = []
+        self._on_close = on_close
+
+    def Close(self, mode: int) -> None:  # noqa: N802 - COM's spelling
+        self.closed_with.append(mode)
+        if self._on_close:
+            self._on_close()
+
+
+class _FakeInspectors:
+    def __init__(self, inspectors: list[_FakeInspector]) -> None:
+        self._inspectors = inspectors
+
+    @property
+    def Count(self) -> int:  # noqa: N802 - COM's spelling
+        return len(self._inspectors)
+
+    def Item(self, i: int) -> _FakeInspector:  # noqa: N802 - COM's spelling
+        return self._inspectors[i - 1]
+
+
+def _update(
+    monkeypatch, mail: _FakeExistingMail | None, inspectors: list[_FakeInspector] | None = None, **overrides,
+) -> CreatedDraft:
+    client = OutlookClient()
+    monkeypatch.setattr(client, "_namespace", lambda: _FakeNamespace(mail))
+    # Never the real Outlook: the only one on this machine is the user's own.
+    app = types.SimpleNamespace(Inspectors=_FakeInspectors(inspectors or []))
+    monkeypatch.setattr(process, "get_active_application", lambda: app)
+    kwargs = dict(
+        entry_id="draft-entry-1", to=["a@example.invalid"], cc=[], bcc=[SELF],
+        subject="New subject", body_html="<p>New</p>", attachments=["C:/synthetic/new.pdf"],
+        ref="tok", display=False,
+    )
+    kwargs.update(overrides)
+    return client.update_draft(**kwargs)

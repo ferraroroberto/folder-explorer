@@ -38,6 +38,7 @@
     "tests/archive/test_bridge.py": 0,
     "tests/archive/test_consumer_contract.py": 0,
     "tests/archive/test_draft.py": 0,
+    "tests/archive/test_draft_update.py": 0,
     "tests/archive/test_draft_update_reply.py": 0,
     "tests/archive/test_ensure_running_teardown.py": 0,
     "tests/archive/test_find.py": 0,

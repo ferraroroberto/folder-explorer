@@ -49,6 +49,7 @@ function head(exceptions, fallback) {
 function renderChrome() {
   const mode = effectiveMode();
   const st = S.status;
+  if (!st) return;
   $('modeSeg').hidden = readyModes().length < 2;
   $('modeSeg').querySelectorAll('.segmented-item').forEach((b) => {
     b.hidden = !st[b.dataset.value].ready;
@@ -167,7 +168,8 @@ async function fetchResults(offset) {
 export async function runSearch() {
   const mode = effectiveMode();
   renderChrome();
-  if (!mode) return;
+  // Before the status answers the box only holds the text: loadSearch runs it then.
+  if (!S.status || !mode) return;
   S.q[mode] = box().value;
   writeHash();
   renderChips();
@@ -409,7 +411,8 @@ export async function loadSearch() {
     S.saved = saved.searches;
     // A mode that went off (Documents switched off in Settings) hands the box to the one that runs instead.
     const after = effectiveMode();
-    if (before && after && before !== after) { S.q[before] = box().value; box().value = S.q[after] || ''; }
+    // Text no search has taken yet was typed while loading: it stays in the box.
+    if (before && after && before !== after && box().value === S.q[before]) { S.q[before] = box().value; box().value = S.q[after] || ''; }
   } catch (e) {
     showToast(e.message, 'error');
     return;

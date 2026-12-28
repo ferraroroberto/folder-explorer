@@ -278,6 +278,29 @@ def test_the_card_keys_do_nothing_when_no_search_mode_is_ready(page: Page, app_u
     assert errors == []
 
 
+@pytest.mark.parametrize("emails_on", [True, False], ids=["chosen-mode-on", "chosen-mode-off"])
+def test_a_search_typed_before_the_status_answers_runs_once_it_does(page: Page, app_url: str, emails_on: bool) -> None:
+    errors = _errors(page)
+    word = "budget" if emails_on else "harbour"  # one the mode that ends up running holds
+    held: list[Route] = []
+    page.route("**/api/search/status", lambda route: held.append(route))
+    page.goto(app_url + "/#search")
+    page.locator("#q").fill(word)
+    page.wait_for_timeout(500)  # past the typing pause; nothing shows while the status is held
+    assert errors == []
+
+    for route in held:
+        response = route.fetch()
+        body = response.json()
+        if not emails_on:
+            body["emails"] = {**body["emails"], "ready": False, "reason": "not built yet"}
+        route.fulfill(response=response, json=body)
+    expect(page.locator("#results .result-row").first).to_contain_text(re.compile(word, re.IGNORECASE))
+    expect(page.locator("#searchOn")).to_have_attribute("data-mode", "emails" if emails_on else "folders")
+    expect(page.locator("#q")).to_have_value(word)
+    assert errors == []
+
+
 def test_recent_searches_fold_remove_one_and_clear(page: Page, app_url: str) -> None:
     page.goto(app_url + "/#search")
     page.evaluate("localStorage.setItem('folder-explorer.search.recent.emails', JSON.stringify(['harbour 2024', 'alpha', 'beta']))")

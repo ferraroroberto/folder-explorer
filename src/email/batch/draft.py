@@ -144,6 +144,41 @@ def html_to_text(body_html: str) -> str | None:
     return text if text_to_html(text) == body_html else None
 
 
+_OPENING_TAG = re.compile(r"<(!--|[A-Za-z][A-Za-z0-9:-]*)([^<>]*)")
+# Only these are named in a reason: anything else between angle brackets could
+# be something the mail says, such as an unescaped address.
+_NAMEABLE_TAGS = frozenset(
+    "a b big blockquote br center code div em font h1 h2 h3 h4 h5 h6 hr i img li o:p ol p pre "
+    "s small span strike strong sub sup table tbody td tfoot th thead tr u ul wbr".split()
+)
+
+
+def why_not_text(body_html: str) -> str:
+    """Why :func:`html_to_text` answers ``None`` for ``body_html``, naming no content.
+
+    The failing check, then the tags ``text_to_html`` would not have written:
+    every tag but a bare ``<p>`` / ``<br>``, ``+attrs`` marking one that carries
+    anything after its name.
+    """
+    if "".join(f"<p>{p}</p>" for p in _PARAGRAPH.findall(body_html)) == body_html:
+        check = "a paragraph is not encoded as written"
+    elif not _PARAGRAPH.sub("", body_html).strip():
+        check = "whitespace outside the paragraphs"
+    else:
+        check = "content outside plain paragraphs"
+    tags: set[str] = set()
+    for name, rest in _OPENING_TAG.findall(body_html):
+        name = name.lower()
+        if name in ("p", "br") and not rest:
+            continue
+        if name == "!--":
+            tags.add("comment")
+        else:
+            label = name if name in _NAMEABLE_TAGS else "other"
+            tags.add(f"{label}+attrs" if rest.strip(" /\r\n\t") else label)
+    return f"{check}; tags: {', '.join(sorted(tags)) or 'none'}"
+
+
 def _reply_msg_path(value: str, cfg: dict[str, Any]) -> str:
     """The resolved ``.msg`` Outlook may open for a reply, inside ``email.roots``."""
     if not Path(value).is_absolute():

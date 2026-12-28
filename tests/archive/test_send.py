@@ -198,6 +198,7 @@ def test_read_reports_the_item_as_stored_and_changes_nothing(monkeypatch):
     assert (doc["to"], doc["cc"], doc["bcc"], doc["unreadable_recipients"]) == ([OTHER], [], [SELF], 0)
     assert doc["body"] == {
         "html": HTML, "region_html": REGION, "region_text": "Hello,\n\nSecond paragraph & more.",
+        "region_text_reason": None,
         "after_region_html": '<div id="_MailAutoSig">-- sig</div></body></html>',
     }
     assert doc["attachments"] == [{
@@ -235,6 +236,7 @@ def test_a_body_without_the_region_reports_nothing_after_it(monkeypatch):
     body = send.read_document(_client(monkeypatch, mail).read_draft("draft-1"))["body"]
 
     assert (body["region_html"], body["region_text"], body["after_region_html"]) == (None, None, None)
+    assert body["region_text_reason"] == send.NO_REGION_REASON
 
 
 def test_the_fingerprint_is_stable_while_nothing_changes(monkeypatch):
@@ -317,6 +319,25 @@ def test_the_region_text_is_only_given_for_a_body_text_to_html_wrote():
     assert draft.html_to_text("<p>Outlook <b>rewrote</b> this</p>") is None
     assert draft.html_to_text("<div>not ours</div>") is None
     assert marked_body_region("<body>no markers</body>") is None
+
+
+@pytest.mark.parametrize("region, reason", [
+    ('<p class="x">Private words<br/><b>more</b></p>',
+     "content outside plain paragraphs; tags: b, br, p+attrs"),
+    ("<p>Private</p>\r\n<p>words</p>", "whitespace outside the paragraphs; tags: none"),
+    ("<p>Private&nbsp;words <secretname@example.invalid></p>",
+     "a paragraph is not encoded as written; tags: other+attrs"),
+])
+def test_a_null_region_text_says_why_without_the_words(monkeypatch, caplog, region, reason):
+    mail = _FakeDraft()
+    mail.HTMLBody = f"<html><body>{mark_body_html(region)}</body></html>"
+
+    with caplog.at_level("INFO", logger=send.logger.name):
+        body = send.read_document(_client(monkeypatch, mail).read_draft("draft-1"))["body"]
+
+    assert (body["region_text"], body["region_text_reason"]) == (None, reason)
+    assert f"region_text is null: {reason}" in caplog.text
+    assert "rivate" not in caplog.text and "secretname" not in caplog.text
 
 
 def test_quotes_are_written_literally_so_outlook_has_nothing_to_rewrite():

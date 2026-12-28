@@ -206,13 +206,33 @@ def test_update_refills_the_same_item_keeps_the_signature_and_never_sends(monkey
     assert mail.HTMLBody == _marked("<p>New</p>")
     assert mail.Attachments.paths == ["C:/synthetic/new.pdf"]
     assert mail.calls == [
-        ("Attachments.Remove", 1), ("Attachments.Remove", 1),
+        ("Attachments.Remove", 2), ("Attachments.Remove", 1),
         ("Attachments.Add", "C:/synthetic/new.pdf"),
         ("SetProperty", DASL_X_ARCHIVE_REF, "tok"),
         ("HTMLBody=",), ("Save",),
     ]
     assert ("Send",) not in mail.calls
     assert updated == CreatedDraft(entry_id="draft-entry-1", ref_stamped=True, displayed=False)
+
+
+def test_update_keeps_the_inline_images_the_quote_and_signature_reference(monkeypatch):
+    html = _marked('<img src="cid:body.png@synthetic">').replace("</body>", (
+        '<img src="cid:Quoted.png@synthetic">'
+        '<v:imagedata src="cid:sig%20logo.png@synthetic"/></body>'
+    ))
+    mail = _FakeExistingMail(html)
+    inline = {
+        "quoted.png": "quoted.png@SYNTHETIC",         # referenced after the region
+        "sig.png": "<sig logo.png@synthetic>",        # bracketed id, encoded reference
+        "body.png": "body.png@synthetic",             # referenced only by the replaced body
+        "orphan.png": "orphan.png@synthetic",         # referenced by nothing
+    }
+    mail.Attachments.content_ids = inline
+    mail.Attachments.paths += list(inline)
+
+    _update(monkeypatch, mail)
+
+    assert mail.Attachments.paths == ["quoted.png", "sig.png", "C:/synthetic/new.pdf"]
 
 
 def test_an_updated_draft_can_be_shown_again(monkeypatch):

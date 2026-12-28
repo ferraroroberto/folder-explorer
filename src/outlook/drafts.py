@@ -22,6 +22,7 @@ from typing import Any
 from src.email.archiver.naming import normalize_message_id
 from src.outlook import process
 from src.outlook.mapi import (
+    DASL_ATTACH_CONTENT_ID,
     DASL_IN_REPLY_TO_ID,
     DASL_INTERNET_MESSAGE_ID,
     DASL_X_ARCHIVE_REF,
@@ -36,10 +37,13 @@ from src.outlook.mapi import (
     OL_TO,
     AccountNotInOutlookError,
     OutlookUnavailableError,
+    content_id_key,
+    html_after_marked_region,
     insert_body_html,
     mark_body_html,
     marked_body_region,
     recipient_address,
+    referenced_content_ids,
     replace_marked_body_html,
     safe_com,
 )
@@ -499,8 +503,9 @@ class DraftSurface:
         Every check runs before the first write, so a refusal
         (:class:`DraftUpdateError`) leaves the item exactly as it was. Only the
         marked body region is replaced; the signature below it stays. The
-        attachments are all removed and the spec's re-added, so the draft ends
-        up carrying exactly what the caller asked for. ``to`` / ``cc`` /
+        attachments are removed and the spec's re-added, except the inline
+        ones the HTML after the region still shows by ``cid:`` (the signature's
+        and the quoted original's images). ``to`` / ``cc`` /
         ``subject`` of ``None`` stay as the draft has them (a reply's own), and
         a reply's quoted original, which sits after the marked region, is never
         touched.
@@ -518,9 +523,8 @@ class DraftSurface:
         if new_html is None:
             raise DraftUpdateError(DRAFT_BODY_UNMARKED, _UNMARKED_MESSAGE)
 
-        updated = _fill_draft(
-            mail, to, cc, bcc, subject, attachments, ref, replace_attachments=True,
-        )
+        _remove_replaced_attachments(mail, html_after_marked_region(new_html) or "")
+        updated = _fill_draft(mail, to, cc, bcc, subject, attachments, ref)
 
         mail.HTMLBody = new_html
         mail.Save()
@@ -705,14 +709,11 @@ def _fill_draft(
     subject: str | None,
     attachments: list[str],
     ref: str | None,
-    *,
-    replace_attachments: bool = False,
 ) -> CreatedDraft:
     """Write the caller's fields onto ``mail``: the one fill both
     ``create_draft`` and ``update_draft`` run.
 
-    ``to`` / ``cc`` / ``subject`` of ``None`` keep what the item has. With
-    ``replace_attachments`` the item's existing attachments are removed first.
+    ``to`` / ``cc`` / ``subject`` of ``None`` keep what the item has.
     A refused ``X-Archive-Ref`` stamp is recorded on the returned
     :class:`CreatedDraft` (``ref_reason``), never raised.
     """
@@ -723,9 +724,6 @@ def _fill_draft(
     mail.BCC = "; ".join(bcc)
     if subject is not None:
         mail.Subject = subject
-    if replace_attachments:
-        while int(mail.Attachments.Count):
-            mail.Attachments.Remove(1)
     for path in attachments:
         mail.Attachments.Add(path)
 
@@ -738,6 +736,30 @@ def _fill_draft(
             result.ref_reason = f"SetProperty refused: {type(exc).__name__}: {exc}"
             logger.warning("Could not stamp X-Archive-Ref: %s", exc)
     return result
+
+
+def _remove_replaced_attachments(mail: Any, kept_html: str) -> None:
+    """Remove the attachments of ``mail`` that ``kept_html`` shows no image of.
+
+    ``kept_html`` is what an update leaves in the body; an attachment it names
+    by ``cid:`` belongs to it, and removing it would leave a broken image.
+    """
+    referenced = referenced_content_ids(kept_html)
+    kept = removed = 0
+    # Backwards: Remove renumbers the attachments after the one it takes.
+    for index, item in reversed(_attachments_of(mail)):
+        content_id = str(safe_com(
+            lambda item=item: item.PropertyAccessor.GetProperty(DASL_ATTACH_CONTENT_ID), "",
+        ) or "")
+        if content_id and content_id_key(content_id) in referenced:
+            kept += 1
+            continue
+        mail.Attachments.Remove(index)
+        removed += 1
+    logger.info(
+        "Draft update: removed %d attachment(s), kept %d inline one(s) the rest of the body shows.",
+        removed, kept,
+    )
 
 
 def _addressed_to(mail: Any, address: str) -> bool:

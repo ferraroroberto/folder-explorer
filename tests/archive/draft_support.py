@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from app.cli import email_batch as main_batch
+from src.outlook import mapi
 from src.outlook.drafts import (
     CreatedDraft,
     DraftUpdateError,
@@ -52,6 +53,17 @@ class _FakeComAttachments:
     def __init__(self, calls: list) -> None:
         self._calls = calls
         self.paths: list[str] = []
+        self.content_ids: dict[str, str] = {}  # path -> Content-ID, for inline images
+
+    def Item(self, index: int) -> types.SimpleNamespace:  # noqa: N802 - COM's spelling
+        path = self.paths[index - 1]
+
+        def get_property(name: str) -> str:
+            if name != mapi.DASL_ATTACH_CONTENT_ID or path not in self.content_ids:
+                raise RuntimeError("the property is unknown or cannot be found")
+            return self.content_ids[path]
+
+        return types.SimpleNamespace(PropertyAccessor=types.SimpleNamespace(GetProperty=get_property))
 
     @property
     def Count(self) -> int:  # noqa: N802 - COM's spelling

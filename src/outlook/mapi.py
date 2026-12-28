@@ -10,9 +10,11 @@ region. Nothing here imports win32com, so all of it tests without Outlook.
 """
 from __future__ import annotations
 
+import html
 import re
 from datetime import datetime, timezone
 from typing import Any
+from urllib.parse import unquote
 
 
 class OutlookUnavailableError(RuntimeError):
@@ -106,6 +108,8 @@ ARCHIVE_REF_HEADER = "X-Archive-Ref"
 DASL_TRANSPORT_HEADERS = "http://schemas.microsoft.com/mapi/proptag/0x007D001F"
 # DASL name for MAPI PR_IN_REPLY_TO_ID (0x1042001F): the Message-ID a reply
 # answers, which Outlook sends as the In-Reply-To header.
+# PR_ATTACH_CONTENT_ID: the name an HTML body refers to an attachment by (``cid:``).
+DASL_ATTACH_CONTENT_ID = "http://schemas.microsoft.com/mapi/proptag/0x3712001F"
 DASL_IN_REPLY_TO_ID = "http://schemas.microsoft.com/mapi/proptag/0x1042001F"
 # DASL name for the received time, used by the `plan --since` Restrict filter.
 DASL_DATE_RECEIVED = "urn:schemas:httpmail:datereceived"
@@ -334,6 +338,21 @@ def html_after_marked_region(existing_html: str | None) -> str | None:
     existing = existing_html or ""
     span = _marked_region_span(existing)
     return None if span is None else existing[span[1].end():]
+
+
+_CID_REFERENCE = re.compile(r"""cid:([^"'\s<>()]+)""", re.IGNORECASE)
+
+
+def content_id_key(content_id: str) -> str:
+    """A Content-ID or ``cid:`` reference in the one form the two compare in."""
+    return content_id.strip().strip("<>").casefold()
+
+
+def referenced_content_ids(html_fragment: str) -> set[str]:
+    """The :func:`content_id_key` of every ``cid:`` reference in ``html_fragment``,
+    as written and percent-decoded."""
+    references = _CID_REFERENCE.findall(html.unescape(html_fragment))
+    return {content_id_key(form) for ref in references for form in (ref, unquote(ref))}
 
 
 def recipient_address(recipient: Any) -> str:

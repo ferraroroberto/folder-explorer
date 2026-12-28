@@ -10,10 +10,10 @@
   }
 
   /* A full-bleed scroll area has no corner to clear, so its thumb sits flush with the right and top.
-     A pane with rounded borders takes one gap on the thumb's side and at its ends: --space-xs keeps a
-     6px thumb inside the curve of the roundest one (--radius, 16px). Set on every element, so a
-     scroll area nested in a rounded pane does not inherit the pane's gap. */
-  * { --scrollbar-inset: 0px; }
+     A pane with rounded borders takes a --space-xs gap around the thumb, and its track stops short of
+     both ends by the pane's corner radius, so the thumb is no closer to the curve than to the side.
+     Set on every element, so a scroll area nested in a rounded pane does not inherit the pane's gap. */
+  * { --scrollbar-inset: 0px; --scrollbar-track-margin: 0px; }
   .explore-split > .card,
   .results-card,
   .preview-card,
@@ -22,7 +22,12 @@
   .doc-src,
   .doc-diff,
   .pv-body,
-  .code-listing pre { --scrollbar-inset: var(--space-xs); }
+  .code-listing pre { --scrollbar-inset: var(--space-xs); --scrollbar-track-margin: var(--radius); }
+  .doc-outline-pop,
+  .doc-src,
+  .pv-body,
+  .code-listing pre { --scrollbar-track-margin: var(--radius-md); }
+  .doc-diff { --scrollbar-track-margin: var(--radius-sm); }
   /* A sheet's dialog is transparent, which would leave its thumb over the backdrop beside the card. */
   .detail-dialog { background: var(--card); }
 
@@ -32,6 +37,8 @@
   }
   ::-webkit-scrollbar-track,
   ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-track:vertical { margin-block: var(--scrollbar-track-margin); }
+  ::-webkit-scrollbar-track:horizontal { margin-inline: var(--scrollbar-track-margin); }
   ::-webkit-scrollbar-button { display: none; }
   /* The transparent border is the gap, and keeps the whole gutter grabbable. */
   ::-webkit-scrollbar-thumb {

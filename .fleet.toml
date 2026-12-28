@@ -489,8 +489,12 @@ require_contract = true
 # runtime_data_dir("folder-explorer")/test-value. Every test module needs a baseline entry
 # (tests/unit/repo/test_test_value_adoption.py fails until it has one).
 # Mechanism: project-scaffolding docs/ratchets/testing/test-value-ratchet.md.
+# unit_roots also names the spawn probe: covered lines under these roots never count as a new
+# module's value. The weekly map runs the probe from outside its clone and the gate from inside
+# the tree, so without this every new module "covers" the probe's own lines and passes.
 [test_value_ratchet]
 enabled     = true
+unit_roots  = ["tests", "scripts/spawn_probe"]
 unit_runner = ["-m", "pytest", "-q", "-p", "scripts.unit_ledger_pytest"]
 
 [test_value_burst]

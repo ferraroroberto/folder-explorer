@@ -252,6 +252,63 @@ class EmailIndex:
                 "SELECT COUNT(*) FROM emails WHERE has_attachments = 1 AND id IN (" + ids + ")", args).fetchone()[0])
         return out
 
+    # ------------------------------------------------------------- full body
+
+    def with_bodies(self, found: dict[str, Any], text: str, sort: str, limit: int,
+                    today: Optional[date] = None) -> dict[str, Any]:
+        """``found``, the first page of ``search``, with the mails that hold every word only once their body is read.
+
+        They are exact hits, listed after those the indexed fields show and before any lower tier; a mail the
+        lower tiers listed moves up, and ``closest`` look-alikes are dropped. A ``-`` word excludes a mail that
+        holds it anywhere. Raises on an index without the body words (``src/email/index/bodies.py``).
+        """
+        q = compile_query(text, self.columns, today or date.today())
+        if not q.free and not q.excluded:
+            return found
+        deep, deep_total = self._body_only(q, sort, limit)
+        drop: set[int] = set()
+        for term in q.excluded:
+            drop.update(r[0] for r in self.conn.execute("SELECT rowid FROM body_fts WHERE body_fts MATCH ?", (term,)))
+        ids = {h["id"] for h in deep}
+        exact = [h for h in found["hits"] if h["tier"] == tiers.EXACT and h["id"] not in drop]
+        lower = [h for h in found["hits"] if h["tier"] != tiers.EXACT and h["id"] not in drop]
+        excluded = len(found["hits"]) - len(exact) - len(lower)
+        if deep:
+            lower = [h for h in lower if h["tier"] != tiers.CLOSEST]
+        overlap = sum(1 for h in lower if h["id"] in ids)
+        lower = [h for h in lower if h["id"] not in ids]
+        kept_total = found["total"] - excluded - overlap
+        if deep and not exact and not lower and any(h["tier"] == tiers.CLOSEST for h in found["hits"]):
+            kept_total = 0
+        exact += deep
+        if sort == "newest":
+            # Before the cut, so a newer mail found by its body is not left out behind older ones.
+            exact.sort(key=lambda h: h["date"], reverse=True)
+        return {**found, "hits": (exact + lower)[:limit], "total": kept_total + deep_total}
+
+    def _body_only(self, q: Compiled, sort: str, limit: int) -> tuple[list[dict[str, Any]], int]:
+        """The mails matching the whole query through their body, not through the indexed fields alone."""
+        if not q.free:
+            return [], 0
+        where, args = list(q.where), list(q.args)
+        for expr in q.free:
+            where.append("e.id IN (SELECT rowid FROM emails_fts WHERE emails_fts MATCH ? "
+                         "UNION SELECT rowid FROM body_fts WHERE body_fts MATCH ?)")
+            args += [expr, expr]
+        for expr in q.columns:
+            where.append("e.id IN (SELECT rowid FROM emails_fts WHERE emails_fts MATCH ?)")
+            args.append(expr)
+        for term in q.excluded:
+            where.append("e.id NOT IN (SELECT rowid FROM body_fts WHERE body_fts MATCH ?)")
+            args.append(term)
+        where.append("e.id NOT IN (SELECT rowid FROM emails_fts WHERE emails_fts MATCH ?)")
+        args.append(q.match)
+        body = " FROM emails e WHERE " + " AND ".join(where)
+        # security-exempt: body holds only the clauses this package writes; everything typed is in args
+        total = int(self.conn.execute("SELECT COUNT(*)" + body, args).fetchone()[0])
+        order = "e.date_sent DESC, e.id DESC"
+        return [self._hit(r, False) for r in self._rows(None, body, args, order, limit, 0)], total
+
     # ------------------------------------------------------------- one mail
 
     def _marked(self, row_id: int, match: str) -> Optional[sqlite3.Row]:

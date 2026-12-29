@@ -74,7 +74,7 @@ folder-explorer/
 │   │                           #   listing before a read or a move), hasher (the only reader), stage (the run, its lock and history), repository
 │   │                           #   (hashes and runs in state.sqlite3), groups (the view's list), move (keep one, through reclaim/move.py)
 │   ├── email/                  # the email part: settings, query parser, search, relaxed (the tiers below an exact
-│   │   │                       #   match, docs/email-search.md), sanitize, body, schema (emails.sqlite3), manifest, stage, indexer (lock + history),
+│   │   │                       #   match, docs/email-search.md), sanitize, body, schema (emails.sqlite3), bodies (the opt-in full-body word index), manifest, stage, indexer (lock + history),
 │   │   │                       #   and the archive: naming, archive (the .msg writer), archive_paths
 │   │   │                       #   (the email-folder guard), archive_settings, mailboxes, repository,
 │   │   │                       #   suggester, renumber, archive_sheet (the Archive sheet's suggest and file),

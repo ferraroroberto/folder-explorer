@@ -15,6 +15,7 @@ from typing import Any
 
 from src.email.archiver.naming import clean_subject, normalize_message_id
 from src.email.content.preview import clean_preview
+from src.email.index.bodies import BODY_CHARS
 from src.email.index.mailboxes import Mailbox
 from src.outlook.client import sent_datetime
 from src.outlook.mapi import (
@@ -151,11 +152,12 @@ class LiveSource:
         count, names = _attachments(item)
         sent = sent_datetime(item)
         flag = _prop(item, DASL_FLAG_STATUS)
+        body = clean_preview(str(item.Body or ""))
         return {
             "subject": clean_subject(str(item.Subject or "")), "sender": _sender(item),
             "recipients": to, "to_addrs": to, "cc_addrs": cc,
             "date_sent": sent.astimezone().isoformat(timespec="seconds") if sent else "",
-            "body_preview": clean_preview(str(item.Body or ""))[:preview_chars],
+            "body_preview": body[:preview_chars], "body_text": body[:BODY_CHARS],
             "flag_status": int(flag) if isinstance(flag, int) else 0,
             "message_id": normalize_message_id(_prop(item, DASL_INTERNET_MESSAGE_ID)),
             "attachment_names": "\n".join(names), "has_attachments": 1 if count else 0,

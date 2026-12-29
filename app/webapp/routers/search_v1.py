@@ -22,7 +22,7 @@ from app.webapp.state import EMAILS, LIVE_EMAILS, POOL
 from src.api import mail_lookup, search_api
 from src.api.search_api import DEFAULT_LIMIT, MAX_LIMIT, OK, doc
 from src.email.archiver import filed_log
-from src.email.index import indexer
+from src.email.index import bodies, indexer
 from src.email.live import live_index, live_pass
 from src.email.search.search import SORTS, EmailIndex
 from src.email.settings import EmailPart, email_part
@@ -207,10 +207,15 @@ def live_emails(q: str = "", sort: str = Query("relevance", pattern=_SORT_PATTER
                               "total": found["total"], "truncated": found["truncated"], "notes": found["notes"]}))
 
 
-def _found(source: mail_lookup.Source, index: EmailIndex, query: str, sort: str, limit: int) -> mail_lookup.Source:
-    """``source`` with what its index holds for the query."""
+def _found(cfg: dict[str, Any], source: mail_lookup.Source, index: EmailIndex, query: str, sort: str,
+           limit: int) -> mail_lookup.Source:
+    """``source`` with what its index holds for the query, whole bodies included where ``email.full_body`` is on."""
     with index.lock:
         found = index.search(query, sort, 0, limit, facets=False, strict=True)
+        if cfg["email"]["full_body"]:
+            source.body_missing = bodies.missing(index.conn)
+            if bodies.present(index.conn):
+                found = index.with_bodies(found, query, sort, limit)
         previews = index.previews([h["id"] for h in found["hits"]])
     return mail_lookup.with_found(source, found, previews)
 
@@ -223,7 +228,7 @@ def _archive_lookup(cfg: dict[str, Any], query: str, sort: str, limit: int) -> m
         source = mail_lookup.archive_source(state, reason, off, last_full, time.time())
         if source.state != OK or part.index_path is None:
             return source
-        return _found(source, EMAILS.get(part.index_path), query, sort, limit)
+        return _found(cfg, source, EMAILS.get(part.index_path), query, sort, limit)
     except (OSError, ValueError, sqlite3.Error) as exc:
         # The type alone: SQLite's message can quote the query.
         logger.warning("⚠️ v1 mail lookup: the archive index could not be read (%s)", type(exc).__name__)
@@ -238,7 +243,7 @@ def _live_lookup(cfg: dict[str, Any], query: str, sort: str, limit: int) -> mail
         seen = live_index.freshness(live_index.live_path())
         state, reason = search_api.live_state(None, seen)
         source = mail_lookup.live_source(state, reason, seen)
-        return source if state != OK else _found(source, LIVE_EMAILS.get(live_index.live_path()), query, sort, limit)
+        return source if state != OK else _found(cfg, source, LIVE_EMAILS.get(live_index.live_path()), query, sort, limit)
     except (OSError, ValueError, sqlite3.Error) as exc:
         logger.warning("⚠️ v1 mail lookup: the live mail index could not be read (%s)", type(exc).__name__)
         return mail_lookup.Source(mail_lookup.LIVE, search_api.ERROR, "the live mail index could not be read: " + str(exc))

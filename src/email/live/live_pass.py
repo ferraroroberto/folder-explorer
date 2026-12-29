@@ -117,7 +117,9 @@ class LivePass:
         self.index.drop(gone)
         self.counts.dropped += len(gone)
         self.counts.listed += len(refs)
-        return [_Todo(r.received, folder_path, k, r, source) for k, r in refs.items() if known.get(k) != r.modified]
+        bodied = self.index.bodied(folder_path) if self.index.full_body else None
+        return [_Todo(r.received, folder_path, k, r, source) for k, r in refs.items()
+                if known.get(k) != r.modified or (bodied is not None and k not in bodied)]
 
     def _read(self, todo: list[_Todo]) -> dict[str, int]:
         """Read the newest mails first until the budget ends; returns how many each folder still lacks."""
@@ -169,12 +171,12 @@ def _outlook_off(index: LiveIndex, mailboxes: list[Mailbox]) -> None:
     index.settle(0)
 
 
-def run(path: Optional[Path] = None) -> Optional[PassCounts]:
+def run(path: Optional[Path] = None, full_body: bool = False) -> Optional[PassCounts]:
     """One pass over every mailbox; ``None`` when Outlook isn't running. Raises ``ScanBusy`` while another pass runs."""
     started = time.monotonic()
     with lock():
         mailboxes = list(load_mailbox_registry().mailboxes.values())
-        index = LiveIndex(path or live_index.live_path())
+        index = LiveIndex(path or live_index.live_path(), full_body)
         try:
             with com_apartment():
                 app = process.get_active_application()

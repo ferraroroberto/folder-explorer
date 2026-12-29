@@ -11,7 +11,8 @@
     "roots": [],
     "exclude": [],
     "download_budget_mb": null,
-    "live": true
+    "live": true,
+    "full_body": false
   },
   "folder_search": {
     "skip_levels": 0,

@@ -89,12 +89,13 @@ def cmd_email_index(scope: Optional[str], wait_s: float, trigger: str, fresh: bo
 
 
 def cmd_email_live() -> int:
-    off = live_pass.off_reason(config.load())
+    cfg = config.load()
+    off = live_pass.off_reason(cfg)
     if off is not None:
         logger.info("ℹ️ live mail index not run: %s", off)
         return EXIT_NOT_SET_UP
     try:
-        counts = live_pass.run()
+        counts = live_pass.run(full_body=cfg["email"]["full_body"])
     except ScanBusy:
         logger.warning("⚠️ another live mail pass is running; nothing read")
         return EXIT_BUSY

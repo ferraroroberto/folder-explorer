@@ -187,7 +187,7 @@ The one way to find a mail from another app or an agent skill: it asks the archi
 | `from` | none | words of the sender's name or address, in any order; every one must match |
 | `subject` | none | words of the subject; every one must match |
 | `after`, `before` | none | first and last day, both included: `2025`, `2025-06` or `2025-06-30` |
-| `q` | none | free text over subject, sender, recipients and the first 500 characters; the operators of `/api/v1/search/emails` work too |
+| `q` | none | free text over subject, sender, recipients and the first 500 characters (the whole mail with [`email.full_body`](scanning.md#the-full-body-index)); the operators of `/api/v1/search/emails` work too |
 | `sort` | `newest` | or `relevance` |
 | `limit` | 30 | 1 to 200; there is no paging, narrow the question instead |
 
@@ -202,10 +202,12 @@ The fields combine: a mail must match them all. None given lists the newest mail
            "flagged": false, "attachments": 2, "size": 412000, "tier": "exact", "score": 1.0, "open": "/api/emails/17/body"}],
  "truncated": false, "notes": [],
  "sources": {"archive": {"state": "ok", "reason": null, "fresh": true, "as_of": "2025-10-14T03:00:00+02:00", "age_s": 22445,
-                         "pending": 0, "total": 1},
+                         "pending": 0, "total": 1, "body_missing": null},
              "live": {"state": "ok", "reason": null, "fresh": true, "as_of": "2025-10-14T09:14:05+02:00", "age_s": 20,
-                      "pending": 0, "total": 1}}}
+                      "pending": 0, "total": 1, "body_missing": null}}}
 ```
+
+`body_missing` is `null` unless `email.full_body` is on; then it counts the mails of that index searched by their first 500 characters only, and `notes` says so when the question has free words. A mail found only by words deep in it is an `exact` hit like any other; its `snippet` is still the first 500 characters.
 
 **Read `state` before an empty list.** Only `ok` makes it a "no such mail":
 

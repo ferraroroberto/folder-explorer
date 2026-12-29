@@ -151,6 +151,10 @@ class Compiled:
     args: list[Any] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     words: list[str] = field(default_factory=list)
+    # For a full-body search: each free word or phrase, the from: and subject: expressions, and the excluded words.
+    free: list[str] = field(default_factory=list)
+    columns: list[str] = field(default_factory=list)
+    excluded: list[str] = field(default_factory=list)
 
     def add(self, clause: str, *args: Any, neg: bool = False) -> None:
         self.where.append(("NOT " if neg else "") + "(" + clause + ")")
@@ -188,13 +192,15 @@ def compile_query(text: str, columns: set[str], today: date) -> Compiled:
         alts = [fts_term(t.value, prefix=not t.phrase) for t in group]
         expr = any_of(alts)
         positive.append(expr)
+        out.free.append(expr)
         if any(t.phrase for t in group):
             out.strict.append(expr)
         else:
             out.loose.append([t.value for t in group])
     for t in tokens:
         if not t.key and t.neg and searchable(t.value):
-            out.add(_IN_FTS, fts_term(t.value, prefix=not t.phrase), neg=True)
+            out.excluded.append(fts_term(t.value, prefix=not t.phrase))
+            out.add(_IN_FTS, out.excluded[-1], neg=True)
         elif t.key:
             _operator(t, columns, today, out, positive)
     out.match = " AND ".join(positive) if positive else None
@@ -210,6 +216,7 @@ def _fts_column(t: Token, column: str, out: Compiled, positive: list[str]) -> No
     else:
         positive.append(expr)
         out.strict.append(expr)
+        out.columns.append(expr)
 
 
 def _people(t: Token, columns: set[str], out: Compiled, positive: list[str]) -> None:

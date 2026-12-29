@@ -23,7 +23,6 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import os
 import queue
 import subprocess
 import sys
@@ -42,6 +41,7 @@ from src.email.archiver.archive import DATE_PREFIX_CHOICES
 from src.email.archiver.archive_sheet import ERR_FAILED, ERR_TIMEOUT, error_document
 from src.email.archiver.suggester import EmailData
 from src.outlook.bridge import pywin32_installed
+from src.outlook.process import OFF_REASON, outlook_off
 from src.request_timing import LongPoll
 from src.settings import config, features
 from src.settings.config import PROJECT_ROOT
@@ -82,14 +82,11 @@ PREPARED_TTL_S = 30 * 60.0
 PREPARED_MAX = 20
 # A hand-off no page picked up within this long is dropped; the macro opened its own window.
 HANDOFF_TTL_S = 60.0
-# ``off`` keeps this process from ever starting the Outlook bridge: the e2e suite's
-# disposable instance sets it, so no test can reach this PC's Outlook.
-OUTLOOK_ENV = "FOLDER_EXPLORER_OUTLOOK"
-OFF_REASON = "Outlook actions are off for this instance"
 
 
 def bridge_off() -> bool:
-    return os.environ.get(OUTLOOK_ENV, "").strip().lower() == "off"
+    """Whether this process may not start the Outlook bridge: the e2e suite's disposable instance sets the switch."""
+    return outlook_off()
 
 
 class _Prepared:

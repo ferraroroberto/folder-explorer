@@ -43,10 +43,11 @@ from app.webapp.routers import (
     shortlist,
 )
 from app.webapp.security_headers import SecurityHeadersMiddleware
-from app.webapp.state import EMAILS, POOL, REQUEST_STATS, refresh_pool
+from app.webapp.state import EMAILS, LIVE_EMAILS, POOL, REQUEST_STATS, refresh_pool
 from src.api.secrets_env import PASSWORD_VAR, get_secret
 from src.compression import StreamSafeGZipMiddleware
 from src.email.archiver import filed_log
+from src.email.live.live_schedule import LiveSchedule
 from src.js_bundle import BUNDLE_DIR, JsBundleHost
 from src.remote_bind import STATE_NO_PASSWORD
 from src.request_timing import RequestTimingMiddleware
@@ -99,14 +100,18 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     refresh_pool(resolve_roots(config.load()["roots"]))
     scheduler = scan_runner.Scheduler()
     scheduler.start()
+    live_mail = LiveSchedule(archive_v1.outlook_busy)
+    live_mail.start()
     # Bundles on its own thread: a cold build downloads esbuild, so start-up never waits on it
     # and the page loads module by module until it lands.
     app.state.js_bundle.start()
     logger.info("ℹ️ folder-explorer %s up; in-app schedule: %s", BUILD_INFO.git_sha, config.load()["schedule"])
     yield
     scheduler.stop()
+    live_mail.stop()
     POOL.close_all()
     EMAILS.close()
+    LIVE_EMAILS.close()
 
 
 def create_app() -> FastAPI:

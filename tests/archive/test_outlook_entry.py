@@ -34,6 +34,7 @@ from src.email.archiver.archive_sheet import (
     ERR_TIMEOUT,
     MESSAGES,
 )
+from src.outlook import process
 from src.outlook.mapi import OutlookUnavailableError
 from src.settings import config
 from src.windows import child
@@ -511,7 +512,7 @@ def test_the_bridge_child_reports_a_hang_and_a_silent_exit(monkeypatch: pytest.M
 
 
 def test_the_bridge_is_off_where_the_instance_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv(archive_routes.OUTLOOK_ENV, "off")
+    monkeypatch.setenv(process.OUTLOOK_ENV, "off")
     monkeypatch.setattr(child, "run_child", lambda *a: pytest.fail("the bridge must not start"))
     assert archive_routes.archive_status({"email": {"roots": ["x"]}}, True) == {"ready": False, "reason": archive_routes.OFF_REASON}
     assert archive_routes.bridge(["prepare", "--current"], 1)["ok"] is False

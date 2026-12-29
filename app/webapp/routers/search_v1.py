@@ -1,4 +1,4 @@
-"""The versioned read API for other apps: ``/api/v1/search/{status,folders,emails}``, ``/api/v1/folders/resolve`` and ``/api/v1/mail/{flagged,filed}``, shapes in ``docs/service-api.md``.
+"""The versioned read API for other apps: ``/api/v1/search/{status,folders,emails,live-emails}``, ``/api/v1/folders/resolve`` and ``/api/v1/mail/{flagged,filed}``, shapes in ``docs/service-api.md``.
 
 Thin over the same searches the Search tab runs; ``src.api.search_api`` owns the
 states and the hit shapes. A caller on this PC needs no sign-in (the
@@ -16,11 +16,12 @@ from typing import Any, Optional
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import JSONResponse
 
-from app.webapp.state import EMAILS, POOL
+from app.webapp.state import EMAILS, LIVE_EMAILS, POOL
 from src.api import search_api
 from src.api.search_api import DEFAULT_LIMIT, MAX_LIMIT, OK, doc
 from src.email.archiver import filed_log
 from src.email.index import indexer
+from src.email.live import live_index, live_pass
 from src.email.search.search import SORTS
 from src.email.settings import EmailPart, email_part
 from src.scan import folder_resolve, scan_runner, store
@@ -63,6 +64,24 @@ def _roots(cfg: dict[str, Any]) -> tuple[list[Root], list[tuple[Root, dict[str, 
     return roots, [(r, scan) for r in roots if (scan := store.current_index(r.key)) is not None]
 
 
+def _live_status(cfg: dict[str, Any]) -> dict[str, Any]:
+    """The live mail index's part of the status answer."""
+    try:
+        seen = live_index.freshness(live_index.live_path())
+        state, reason = search_api.live_state(live_pass.off_reason(cfg), seen)
+        count = 0
+        if state == OK:
+            index = LIVE_EMAILS.get(live_index.live_path())
+            with index.lock:
+                count = index.count()
+    except (OSError, ValueError, sqlite3.Error) as exc:
+        logger.warning("⚠️ v1 search status: the live mail index could not be read: %s", exc)
+        return {"state": search_api.ERROR, "reason": "the live mail index could not be read: " + str(exc), "count": 0,
+                "fresh": False, "as_of": None, "pending": 0}
+    return {"state": state, "reason": reason, "count": count, "fresh": state == OK and seen.fresh, "as_of": seen.as_of,
+            "pending": seen.pending}
+
+
 @router.get("/status")
 def status() -> dict[str, Any]:
     """Each part's state, so a caller can tell "not set up" and "building" from "no match"."""
@@ -83,7 +102,8 @@ def status() -> dict[str, Any]:
             e_state, e_reason = search_api.ERROR, "the email index could not be read: " + str(exc)
     return doc(OK, folders={"state": f_state, "reason": f_reason, "roots": len(roots), "scanned": len(scanned),
                             "scanning": scan.running, "run": scan.state.value},
-               emails={"state": e_state, "reason": e_reason, "count": count, "run": run.state.value})
+               emails={"state": e_state, "reason": e_reason, "count": count, "run": run.state.value},
+               live_emails=_live_status(cfg))
 
 
 @router.get("/folders")
@@ -161,6 +181,28 @@ def emails(q: str = "", sort: str = Query("relevance", pattern=_SORT_PATTERN), o
     return _answer(doc(OK, **{**empty, "hits": [search_api.email_hit(h) for h in found["hits"]],
                               "total": found["total"], "truncated": found["truncated"], "notes": found["notes"],
                               "facets": found["facets"]}))
+
+
+@router.get("/live-emails")
+def live_emails(q: str = "", sort: str = Query("relevance", pattern=_SORT_PATTERN), offset: int = Query(0, ge=0),
+                limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT)) -> JSONResponse:
+    """One page of the mails in Outlook's Inbox and Sent Items now, with how fresh that is; answered from the index alone."""
+    body: dict[str, Any] = {"query": q, "hits": [], "total": 0, "truncated": False, "notes": [], "marks": search_api.MARKS,
+                            "fresh": False, "as_of": None, "pending": 0, "folders": []}
+    try:
+        seen = live_index.freshness(live_index.live_path())
+        state, reason = search_api.live_state(live_pass.off_reason(config.load()), seen)
+        body.update(as_of=seen.as_of, pending=seen.pending, folders=seen.folders)
+        if state != OK:
+            return _answer(doc(state, reason, **body))
+        index = LIVE_EMAILS.get(live_index.live_path())
+        with index.lock:
+            found = index.search(q, sort, offset, limit, facets=False)
+    except (OSError, ValueError, sqlite3.Error) as exc:
+        logger.warning("⚠️ v1 live mail search failed: %s", exc)
+        return _answer(doc(search_api.ERROR, "the live mail index could not be read: " + str(exc), **body))
+    return _answer(doc(OK, **{**body, "fresh": seen.fresh, "hits": [search_api.live_hit(h) for h in found["hits"]],
+                              "total": found["total"], "truncated": found["truncated"], "notes": found["notes"]}))
 
 
 @mail_router.get("/flagged")

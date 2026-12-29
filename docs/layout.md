@@ -81,8 +81,11 @@ folder-explorer/
 │   │   ├── archiver/subject_audit.py # `email subjects`: the read-only dry run for names cut by the old reply-prefix rule (`fix-cut-names` renames from it)
 │   │   ├── batch/              # the archive verbs: verbs (plan, apply, mailboxes, renumber), fix_cut_names, revert,
 │   │   │                       #   dismiss, inbox_read (the Inbox's list, one mail, one attachment), draft, send, find, sync, move, common (the envelope)
+│   │   ├── live/               # the live mail index (Inbox and Sent Items now): live_index (its own file, live_mail.sqlite3, and how fresh it is), live_pass
+│   │   │                       #   (one pass: drop what left, read what arrived), live_schedule (the web app's minute timer, one child per pass)
 │   │   └── reader.py           # the only module that opens a file (a .msg; its callers: scanning.md, "What opens a file")
 │   ├── outlook/                # every COM call: client, drafts, sending (the one Send), syncing, stores, process,
+│   │                           #   live (the live folders' listing and one mail's facts, for the live mail index),
 │   │                           #   attachments (one mail's text and attachment bytes),
 │   │                           #   bridge (attach, the mail at hand, a mail by its ids, Display)
 │   ├── installer.py            # vendored: what `setup.bat` runs (docs/install.md); the app's own inputs are the `[install]` table of .fleet.toml

@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from src.email.index.schema import own_index_path
+from src.email.live.live_index import live_path
 from src.scan import store
 from src.schema_routes import SchemaDatabase
 from src.settings import features
@@ -46,5 +47,6 @@ def databases(cfg: dict[str, Any]) -> list[SchemaDatabase]:
     ]
     if features.enabled(cfg, "email"):
         found.append(SchemaDatabase("email-index", "Email index", own_index_path()))
+        found.append(SchemaDatabase("live-mail", "Live mail index", live_path()))
     found.append(SchemaDatabase("usage", "Usage log", store.data_dir() / store.USAGE_DB))
     return found

@@ -77,6 +77,20 @@ With `email.roots` set (the email folders, each inside a scan root) and `email.i
 
 Downloaded mail stays on the disk until OneDrive frees it. The app never sets a file back to online-only, because that is a write.
 
+## The live mail index
+
+While the email part is on, `email.roots` is set and Outlook (classic) runs, the web app also keeps an index of the mail in the Inbox and Sent Items of every mailbox now: `live_mail.sqlite3` in the runtime-data folder, read by `GET /api/v1/search/live-emails` ([service-api.md](service-api.md)). It is a file of its own because every reader of `emails.sqlite3` takes a row for a `.msg` on disk.
+
+Once a minute the web app starts one short child, `python -m app.cli email live` (exit 0 done or Outlook not running, 1 a folder would not list, 2 another pass is going, 4 not set up here). It attaches to the running Outlook and never starts one, waits while an archive or Inbox call runs, and is stopped after 60 seconds without an end. A pass:
+
+1. lists each folder through one Outlook table (id, class, last change), which opens no mail;
+2. removes at once every mail no longer listed;
+3. reads new and changed mail, newest first across all folders, for at most 10 seconds, so the first fill of a large Sent Items spreads over several minutes behind anything that has just arrived.
+
+A row holds the subject, sender, recipients, date, flag, attachment names, size, Message-ID and the first 500 characters of the readable text. Removed text is overwritten in the file (`secure_delete`, in the word index too), not only unlinked. A folder Outlook would not list in full keeps its rows, since only a full listing proves a mail left, and is reported as not fresh; so is everything while Outlook is closed. Logs carry counts, folder names and error types, never mail text.
+
+`email.live` set to `false` in `config.json` stops it and empties the index.
+
 ## What opens a file
 
 The disk walk never opens a file. Mail is one exception: a `.msg` inside the email folders (`email.roots`), opened by five callers, all through `src/email/reader.py`:

@@ -10,7 +10,8 @@
     "index_path": null,
     "roots": [],
     "exclude": [],
-    "download_budget_mb": null
+    "download_budget_mb": null,
+    "live": true
   },
   "folder_search": {
     "skip_levels": 0,

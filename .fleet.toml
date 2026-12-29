@@ -525,3 +525,7 @@ forge      = "github"
 remote     = "origin"
 base       = "main"
 gate       = ["{python}", "-m", "pytest", "-q", "tests", "--ignore=tests/e2e"]
+
+# The gate stays on the PC: fleet-config's gate routing reads the reason and prints it.
+[ci.remote_gate]
+skip_reason = "it is a Windows app: its server needs drive letters and Explorer, so elsewhere the whole browser suite is lost"

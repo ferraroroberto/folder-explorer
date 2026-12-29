@@ -21,6 +21,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
 
+from src.email.index import bodies
 from src.email.index.schema import open_writer
 from src.files import runtime_files
 from src.scan import store
@@ -63,12 +64,14 @@ def mail_key(folder_path: str, entry_id: str) -> str:
 class LiveIndex:
     """The one writer's view of the live mail index."""
 
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, full_body: bool = False) -> None:
         self.conn = open_writer(path)
         self.conn.execute("PRAGMA secure_delete = ON")
         self.conn.execute("INSERT INTO emails_fts(emails_fts, rank) VALUES ('secure-delete', 1)")
         self.conn.executescript(_DDL)
-        self.conn.commit()
+        self.full_body = bodies.prepare(self.conn, full_body)
+        # Set when a mail's indexed words were replaced, so they are cleared out of the file too.
+        self._replaced = False
 
     def close(self) -> None:
         self.conn.close()
@@ -78,6 +81,11 @@ class LiveIndex:
         return {r["file_path"]: float(r["file_mtime"]) for r in self.conn.execute(
             "SELECT file_path, file_mtime FROM emails WHERE folder_path = ?", (folder_path,))}
 
+    def bodied(self, folder_path: str) -> set[str]:
+        """The stored mails of a folder whose whole body is indexed."""
+        return {r[0] for r in self.conn.execute(
+            "SELECT file_path FROM emails WHERE folder_path = ? AND id IN (SELECT id FROM body_rows)", (folder_path,))}
+
     def write(self, folder_path: str, key: str, modified: float, facts: dict[str, Any]) -> None:
         row = {**facts, "file_path": key, "folder_path": folder_path, "filename": "", "file_mtime": modified}
         self.conn.execute(
@@ -85,6 +93,10 @@ class LiveIndex:
                 ", ".join(_COLUMNS), ", ".join("?" * len(_COLUMNS)),
                 ", ".join("%s = excluded.%s" % (c, c) for c in _COLUMNS[1:])),
             [row.get(c) for c in _COLUMNS])
+        if self.full_body:
+            row_id = self.conn.execute("SELECT id FROM emails WHERE file_path = ?", (key,)).fetchone()[0]
+            bodies.put(self.conn, row_id, facts.get("body_text") or "")
+            self._replaced = True
 
     def drop(self, keys: list[str]) -> None:
         self.conn.executemany("DELETE FROM emails WHERE file_path = ?", [(k,) for k in keys])
@@ -111,8 +123,11 @@ class LiveIndex:
 
     def settle(self, dropped: int) -> None:
         """Commit, and after a removal empty the write-ahead log, which still holds the pages as they were."""
+        if self.full_body and (dropped or self._replaced):
+            bodies.scrub(self.conn)
         self.conn.commit()
-        if dropped:
+        if dropped or self._replaced:
+            self._replaced = False
             self.conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 
 

@@ -19,13 +19,13 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any, Optional
 
 from src.api import inbox_api
 from src.api.search_api import NOT_CONFIGURED, OK
 from src.email.live.live_index import Freshness
-from src.email.search.query import date_bounds, searchable, tokenize
+from src.email.search.query import compile_query, date_bounds, searchable, tokenize
 from src.email.search.search import MARK_END, MARK_START
 from src.search import search_tiers
 
@@ -37,6 +37,7 @@ SENT = "sent"
 SNIPPET_CHARS = 500
 # The archive is indexed by a nightly run: a day, and half a day of slack for a late or long one.
 ARCHIVE_FRESH_S = 36 * 3600.0
+BODY_MISSING_NOTE = "some mails are searched in their first 500 characters only (sources.<name>.body_missing)"
 
 # The hit fields of the contract, in the order docs/service-api.md lists them.
 FIELDS = ("id", "message_id", "places", "mailbox", "subject", "from_name", "from_addr", "recipients", "date", "snippet",
@@ -64,6 +65,8 @@ class Source:
     # Mails seen but not read into the index yet.
     pending: int = 0
     total: int = 0
+    # With the full-body index on, the mails searched by their first characters only; None when it is off.
+    body_missing: Optional[int] = None
     hits: list[dict[str, Any]] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -71,7 +74,7 @@ class Source:
         as_of = None if self.as_of is None else datetime.fromtimestamp(self.as_of).astimezone().isoformat(timespec="seconds")
         return {"state": self.state, "reason": self.reason, "fresh": self.fresh, "as_of": as_of,
                 "age_s": None if self.as_of is None else max(0, round(now - self.as_of)), "pending": self.pending,
-                "total": self.total}
+                "total": self.total, "body_missing": self.body_missing}
 
 
 def _day(name: str, value: str) -> Optional[str]:
@@ -212,8 +215,11 @@ def answer(query: str, sources: list[Source], sort: str, limit: int, now: Option
     """The whole document."""
     hits, truncated = merge(sources, sort, limit)
     state, reason = verdict(sources, bool(hits))
+    notes = [n for s in sources for n in s.notes]
+    if any(s.body_missing for s in sources) and compile_query(query, set(), date.today()).free:
+        notes.append(BODY_MISSING_NOTE)
     return {**empty(state, reason), "query": query, "hits": hits, "truncated": truncated,
-            "notes": list(dict.fromkeys(n for s in sources for n in s.notes)),
+            "notes": list(dict.fromkeys(notes)),
             "sources": {s.name: s.as_dict(time.time() if now is None else now) for s in sources}}
 
 

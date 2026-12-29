@@ -225,7 +225,8 @@ def run(scope: Optional[str] = None, trigger: str = "cli", wait_s: float = 0.0, 
             conn = open_writer(part.index_path)
             try:
                 counts = Stage(conn, part.budget_bytes, read or read_facts,
-                               lambda c: _publish(run_id, c)).run(lists).as_dict()
+                               lambda c: _publish(run_id, c),
+                               full_body=cfg["email"]["full_body"]).run(lists).as_dict()
             finally:
                 conn.close()
         except Exception as exc:  # noqa: BLE001 -- a failed run is recorded and reported, never left "running"

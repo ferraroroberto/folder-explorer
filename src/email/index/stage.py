@@ -6,6 +6,8 @@ For each ``.msg`` the manifest lists, by path:
   filled: skip it, the file is never touched;
 - the index has it but older fields only (indexed before To/Cc, attachments
   and size were read): read it once more, the one forced re-read;
+- with the full-body index on (``email.full_body``), the index has it, it is on
+  this PC and its body isn't indexed: read it once more;
 - new or changed and on this PC: read it;
 - new or changed and online-only: read it (which downloads it) while this
   run's download budget lasts (no budget: always), else count it "waiting for
@@ -36,6 +38,7 @@ from typing import Any, Callable, Optional
 
 from src.email.archiver.archive_settings import BODY_PREVIEW_LENGTH
 from src.email.content.preview import clean_preview
+from src.email.index import bodies
 from src.email.index.manifest import Manifest, MsgFile
 from src.email.reader import ReadError, read_facts
 from src.settings.roots import is_under
@@ -91,8 +94,11 @@ class Stage:
     """One run over an open writer connection."""
 
     def __init__(self, conn: sqlite3.Connection, budget_bytes: Optional[int], read: Reader = read_facts,
-                 on_progress: Optional[Progress] = None) -> None:
+                 on_progress: Optional[Progress] = None, full_body: bool = False) -> None:
         self.conn = conn
+        self.full_body = full_body
+        # The rows whose whole body is already indexed, by path.
+        self._bodied: set[str] = set()
         # None: no limit on what one run downloads.
         self.budget = budget_bytes
         self.read = read
@@ -115,7 +121,7 @@ class Stage:
         """Why ``f`` needs a read (``new``, ``changed``, ``reread``), or None to leave it."""
         k = known.get(f.path)
         if k is not None and _same(k[0], f.mtime) and (k[1] is None or k[1] == f.size):
-            if k[2]:
+            if k[2] and not self._lacks_body(f):
                 return None
             why = "reread"
         else:
@@ -125,6 +131,10 @@ class Stage:
             self.counts.skipped_failed += 1
             return None
         return why
+
+    def _lacks_body(self, f: MsgFile) -> bool:
+        """Whether an unchanged mail is read once more for the full-body index; never one that would be downloaded."""
+        return self.full_body and not f.online and f.path not in self._bodied
 
     def _write(self, f: MsgFile, facts: dict[str, Any]) -> None:
         row = {k: facts.get(k) for k in _FIELDS}
@@ -137,6 +147,9 @@ class Stage:
             vals,
         )
         self.conn.execute("DELETE FROM email_failures WHERE file_path = ?", (f.path,))
+        if self.full_body:
+            row_id = self.conn.execute("SELECT id FROM emails WHERE file_path = ?", (f.path,)).fetchone()[0]
+            bodies.put(self.conn, row_id, facts.get("body_text") or "")
 
     def _fail(self, f: MsgFile, reason: str) -> None:
         self.counts.failed += 1
@@ -195,6 +208,10 @@ class Stage:
 
     def run(self, manifests: list[Manifest]) -> Counts:
         self._tidy_stored()
+        self.full_body = bodies.prepare(self.conn, self.full_body)
+        if self.full_body:
+            self._bodied = {r[0] for r in self.conn.execute(
+                "SELECT file_path FROM emails WHERE id IN (SELECT id FROM body_rows)")}
         known, failures = self._known(), self._failures()
         listed: set[str] = set()
         todo: list[tuple[MsgFile, str]] = []

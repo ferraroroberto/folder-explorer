@@ -30,6 +30,8 @@ SHEET_FOLDER_ROWS = 8
 
 POOL = IndexPool()
 EMAILS = EmailIndexHolder()
+# The live Inbox and Sent Items index, a file of its own.
+LIVE_EMAILS = EmailIndexHolder()
 # What the request-timing middleware has seen since boot; GET /api/request-stats reads it without starting work.
 REQUEST_STATS = RequestStats()
 

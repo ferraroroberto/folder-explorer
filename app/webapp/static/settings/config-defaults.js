@@ -12,7 +12,7 @@ export const DEFAULTS = {
   schedule: 'off',
   schedule_time: '03:00',
   exclude: [],
-  email: { index_path: null, roots: [], exclude: [], download_budget_mb: null },
+  email: { index_path: null, roots: [], exclude: [], download_budget_mb: null, live: true },
   folder_search: { skip_levels: 0, prune_people: true, onedrive_prevails: true },
   explore: { show_hidden: false },
   duplicates: { min_mb: 50 },

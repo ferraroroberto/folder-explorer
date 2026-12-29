@@ -51,7 +51,9 @@ DEFAULTS: dict[str, Any] = {
     # downloads everything it needs), a whole number is a cap in MB, 0 never downloads.
     # exclude names folders inside the email folders that only the email
     # index leaves out; the global exclude above still applies to it too.
-    "email": {"index_path": None, "roots": [], "exclude": [], "download_budget_mb": None},
+    # live keeps a second index of the mail in Outlook's Inbox and Sent Items now, while roots are set and
+    # Outlook runs; off also empties it. Set by editing config.json.
+    "email": {"index_path": None, "roots": [], "exclude": [], "download_budget_mb": None, "live": True},
     # Folder search: how many leading path components a result hides (display
     # only), whether a folder of per-person subfolders shows as one result, and
     # whether a folder in a scanned OneDrive root is listed once, not also under its drive.
@@ -119,7 +121,7 @@ MAX_OUTLOOK_FOLDER_NAME = 255
 MAX_SKIP_LEVELS = 8
 # The largest per-run download budget Settings accepts, in MB.
 MAX_BUDGET_MB = 1024 * 1024
-_EMAIL_KEYS = {"index_path", "roots", "exclude", "download_budget_mb"}
+_EMAIL_KEYS = {"index_path", "roots", "exclude", "download_budget_mb", "live"}
 # The longest path the archiver may be told to write; Windows' own limit is 260.
 MAX_PATH_LENGTH = 260
 # Settings only config.json sets: no Settings control writes them.
@@ -245,6 +247,8 @@ def _clean_email(raw: Any) -> dict[str, Any]:
     budget = raw.get("download_budget_mb")
     if _budget_ok(budget):
         out["download_budget_mb"] = budget
+    if isinstance(raw.get("live"), bool):
+        out["live"] = raw["live"]
     return out
 
 
@@ -350,7 +354,7 @@ def _validate_outlook(value: Any) -> dict[str, Any]:
 
 def _validate_email(value: Any) -> dict[str, Any]:
     if not isinstance(value, dict) or set(value) - _EMAIL_KEYS:
-        raise ValueError("email takes index_path, roots, exclude and download_budget_mb")
+        raise ValueError("email takes index_path, roots, exclude, download_budget_mb and live")
     path = value.get("index_path")
     if path is not None and not isinstance(path, str):
         raise ValueError("email.index_path must be a file path or null")
@@ -363,6 +367,8 @@ def _validate_email(value: Any) -> dict[str, Any]:
     budget = value.get("download_budget_mb", DEFAULTS["email"]["download_budget_mb"])
     if not _budget_ok(budget):
         raise ValueError("email.download_budget_mb must be null (no limit) or a whole number of MB, 0 or more")
+    if not isinstance(value.get("live", True), bool):
+        raise ValueError("email.live must be true or false")
     return _clean_email(value)
 
 

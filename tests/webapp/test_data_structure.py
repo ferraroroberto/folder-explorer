@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from app.webapp.server import app
 from src.email.index.schema import own_index_path
+from src.email.live.live_index import live_path
 from src.files import runtime_files
 from src.scan import store
 from src.settings import config, data_structure
@@ -53,6 +54,7 @@ def test_the_scan_index_row_is_the_newest_finished_index(isolated: Path) -> None
 def test_the_email_index_goes_with_the_email_switch(isolated: Path) -> None:
     write_config(isolated, roots=[])
     assert _paths()["email-index"] == own_index_path()
+    assert _paths()["live-mail"] == live_path()
     write_config(isolated, roots=[], features={"email": False})
     assert list(_paths()) == ["history", "scan-index", "usage"]
 

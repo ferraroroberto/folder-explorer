@@ -44,6 +44,11 @@ MAX_WAIT_S = 600.0
 _OUTLOOK = threading.Lock()
 
 
+def outlook_busy() -> bool:
+    """Whether an archive or Inbox call is running now."""
+    return _OUTLOOK.locked()
+
+
 class _Body(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

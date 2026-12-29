@@ -9,6 +9,9 @@
     python -m app.cli email index [--root FOLDER] [--wait S] [--fresh]
                                         index the email folders (or one folder below one);
                                         --fresh lists them now instead of using the last scan
+    python -m app.cli email live        one pass over Outlook's live Inbox and Sent Items into the live mail
+                                        index: 0 done (or Outlook isn't running), 1 a folder would not
+                                        list, 2 another pass is going, 4 not set up here
     python -m app.cli email import --from FILE
                                         copy another app's email index in, once
     python -m app.cli email subjects [--root FOLDER] [--wait S] [--limit N]
@@ -47,6 +50,7 @@ from src.duplicates import stage as duplicates
 from src.email.archiver import subject_audit
 from src.email.index import indexer
 from src.email.index.schema import import_index, own_index_path
+from src.email.live import live_pass
 from src.email.settings import email_part
 from src.scan import scan_runner, store
 from src.scan.scan_lock import ScanBusy
@@ -79,6 +83,19 @@ def cmd_email_index(scope: Optional[str], wait_s: float, trigger: str, fresh: bo
         logger.error("❌ email index failed: %s", result["message"])
         return EXIT_FAILED
     return EXIT_OK
+
+
+def cmd_email_live() -> int:
+    off = live_pass.off_reason(config.load())
+    if off is not None:
+        logger.info("ℹ️ live mail index not run: %s", off)
+        return EXIT_NOT_SET_UP
+    try:
+        counts = live_pass.run()
+    except ScanBusy:
+        logger.warning("⚠️ another live mail pass is running; nothing read")
+        return EXIT_BUSY
+    return EXIT_FAILED if counts is not None and counts.folders_failed else EXIT_OK
 
 
 def cmd_email_import(source: str) -> int:
@@ -203,6 +220,7 @@ def main(argv: list[str] | None = None) -> int:
     subj.add_argument("--root", default=None, help="one folder inside an email folder (default: every email folder)")
     subj.add_argument("--wait", type=float, default=0.0, help="seconds to wait for a running email run")
     subj.add_argument("--limit", type=int, default=10, help="how many names to print (default 10)")
+    email.add_parser("live", help="index Outlook's live Inbox and Sent Items now")
     imp = email.add_parser("import", help="copy another app's email index in, once")
     imp.add_argument("--from", dest="source", required=True, help="the email index file to copy")
     email.add_parser("status", help="the email index and its last runs")
@@ -220,6 +238,8 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_email_index(args.root, args.wait, args.trigger, args.fresh)
         if args.verb == "subjects":
             return cmd_email_subjects(args.root, args.wait, args.limit)
+        if args.verb == "live":
+            return cmd_email_live()
         if args.verb == "config":
             return cmd_email_config()
         return cmd_email_import(args.source) if args.verb == "import" else cmd_email_status()

@@ -35,7 +35,8 @@ Each part's state, for a settings card or a health line. Always `state: "ok"` (t
 ```json
 {"schema_version": 1, "state": "ok", "reason": null,
  "folders": {"state": "ok", "reason": null, "roots": 3, "scanned": 3, "scanning": false, "run": "ok"},
- "emails": {"state": "ok", "reason": null, "count": 1234, "run": "ok"}}
+ "emails": {"state": "ok", "reason": null, "count": 1234, "run": "ok"},
+ "live_emails": {"state": "ok", "reason": null, "count": 210, "fresh": true, "as_of": "2025-10-14T09:14:05+02:00", "pending": 0}}
 ```
 
 `roots` is the roots set up, `scanned` those with a finished scan, `scanning` whether a scan runs now (a scan in progress still answers from the last finished index). `count` is the mails in the email index. `run` is the part's run state (`idle`, `running`, `ok`, `failed`, `interrupted` or `unknown`, [run-state.md](run-state.md)): a caller reads it instead of matching the `reason` text.
@@ -146,6 +147,35 @@ Relevance is `bm25(emails_fts, 10, 3, 3, 1)` (subject, sender, recipients, previ
 
 `total` counts every exact match, or, once lower tiers are listed, every mail listed; `truncated` says their cap (200) cut it. `notes` lists operators the index has no field for (left out, never faked) and a query the index refused. A caller wanting a mail's full text or an Outlook action uses this app's page, through `page`.
 
+
+## `GET /api/v1/search/live-emails`
+
+The mail in Outlook's Inbox and Sent Items now, answered from the live mail index alone, so a lookup takes milliseconds and no Outlook call. It is separate from the archive search: a mail that is filed leaves this answer and shows in `/api/v1/search/emails`. How it is kept: [scanning.md](scanning.md#the-live-mail-index).
+
+`q`, `sort`, `offset` and `limit` are those of `/api/v1/search/emails`, with the same matching and tiers. `in:inbox`, `in:sent` and `in:<mailbox alias>` narrow it. There are no facets.
+
+```json
+{"schema_version": 1, "state": "ok", "reason": null, "query": "budget",
+ "hits": [{"id": 5, "message_id": "a1@example.com", "mailbox": "default", "in": "inbox", "subject": "Q4 \ue000budget\ue001 draft",
+           "from_name": "Ana Lopez", "from_addr": "ana@example.com", "recipients": "Leo <leo@example.org>",
+           "date": "2025-10-14T09:12:00+02:00", "snippet": "Here is the revised \ue000budget\ue001 for…", "flagged": false,
+           "attachments": 1, "size": 412000, "tier": "exact", "score": 1.0}],
+ "total": 1, "truncated": false, "notes": [], "marks": {"start": "\ue000", "end": "\ue001"},
+ "fresh": true, "as_of": "2025-10-14T09:14:05+02:00", "pending": 0,
+ "folders": [{"mailbox": "default", "folder": "inbox", "state": "ok", "reason": null, "as_of": "2025-10-14T09:14:05+02:00",
+              "fresh": true, "pending": 0}]}
+```
+
+| Field | |
+| --- | --- |
+| `message_id` | the Internet Message-ID without brackets, which the archive verbs take; the row `id` lasts only while the mail stays in the folder |
+| `mailbox`, `in` | the mailbox's alias (`default` without a registry) and `inbox` or `sent` |
+| `fresh` | every folder was listed in full within the last two minutes; `false` means mail may have arrived or left since `as_of` |
+| `as_of` | the oldest folder's last full listing, `null` while a folder was never listed |
+| `pending` | mails seen in Outlook and not read into the index yet, so a miss is not proof while it is above 0 |
+| `folders` | the same per folder; `state` is `ok`, `failed` or `outlook-off` (Outlook isn't running), with the `reason` |
+
+An index that is out of date still answers `ok`, with `fresh: false`. Before any folder has been listed the answer is `indexing`, or `not-configured` with the reason (switched off, no email folders set, Outlook not running). `GET /api/v1/search/status` carries the same under `live_emails`.
 
 ## `GET /api/v1/mail/flagged`
 

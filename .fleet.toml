@@ -408,6 +408,12 @@ interval_s = 0.5
 why        = "bounded wait for another email run's lock, inside a run someone started; raises EmailBusy at the caller's deadline"
 
 [[request_budget.loops]]
+path       = "src/email/live/live_schedule.py"
+function   = "LiveSchedule._loop"
+interval_s = 5
+why        = "starts one live mail pass a minute (about 0.3 s when nothing changed), 5 s only while another Outlook call runs; other apps read the index with no page open, so no viewer can pace it"
+
+[[request_budget.loops]]
 path       = "src/outlook/process.py"
 function   = "ensure_running"
 interval_s = 1

@@ -24,6 +24,7 @@ from datetime import datetime
 from typing import Any, Optional
 from urllib.parse import quote
 
+from src.email.live.live_index import Freshness
 from src.email.search.search import MARK_END, MARK_START
 from src.email.settings import EmailPart
 from src.scan.folder_resolve import Resolved
@@ -42,6 +43,10 @@ MAX_LIMIT = 200
 FOLDER_FIELDS = ("root", "root_name", "kind", "id", "name", "path", "depth", "tier", "score", "size", "files", "people")
 EMAIL_FIELDS = ("id", "subject", "from_name", "from_addr", "recipients", "date", "folder", "path", "filename",
                 "snippet", "flagged", "attachments", "size", "tier", "score")
+
+# A live hit has no file: it names the mailbox, the folder and the Message-ID instead.
+LIVE_FIELDS = ("id", "message_id", "mailbox", "in", "subject", "from_name", "from_addr", "recipients", "date", "snippet",
+               "flagged", "attachments", "size", "tier", "score")
 
 
 def doc(state: str, reason: Optional[str] = None, **fields: Any) -> dict[str, Any]:
@@ -112,6 +117,22 @@ def resolved_folder(query: str, found: Optional[Resolved] = None) -> dict[str, A
 def email_hit(hit: dict[str, Any]) -> dict[str, Any]:
     """One email hit in the contract's shape; ``attachments`` and ``size`` are null on an index without them."""
     return {k: hit.get(k) for k in EMAIL_FIELDS}
+
+
+def live_state(off: Optional[str], seen: Freshness) -> tuple[str, Optional[str]]:
+    """Whether live mail search can answer: an index no folder was ever listed into is never an empty result."""
+    if off is not None:
+        return NOT_CONFIGURED, off
+    if seen.listed:
+        return OK, None
+    why = next((f["reason"] for f in seen.folders if f["reason"]), None)
+    return (NOT_CONFIGURED, why) if why else (INDEXING, "the live mail has not been read yet")
+
+
+def live_hit(hit: dict[str, Any]) -> dict[str, Any]:
+    """One live mail in the contract's shape; ``in`` is ``inbox`` or ``sent``."""
+    mailbox, _, folder = hit["folder"].rpartition("/")
+    return {k: {**hit, "mailbox": mailbox, "in": folder}.get(k) for k in LIVE_FIELDS}
 
 
 MARKS = {"start": MARK_START, "end": MARK_END}

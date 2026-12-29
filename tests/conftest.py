@@ -55,6 +55,14 @@ def no_startup_fetch(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
+@pytest.fixture(autouse=True)
+def no_live_mail(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No test reads this PC's Outlook: the app's lifespan never starts the live mail timer here."""
+    from src.email.live.live_schedule import LiveSchedule
+
+    monkeypatch.setattr(LiveSchedule, "start", lambda self: None)
+
+
 @pytest.fixture()
 def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A fresh data folder and config file for one test; returns the temp folder."""

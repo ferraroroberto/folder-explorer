@@ -11,6 +11,7 @@ never by image name, so an Outlook it merely attached to is out of reach.
 from __future__ import annotations
 
 import logging
+import os
 import time
 from typing import Any
 
@@ -26,6 +27,16 @@ _POLL_INTERVAL_SECONDS = 1.0
 # How long the teardown waits for a terminated Outlook to actually go away
 # before giving up and saying so in the error it raises.
 _TERMINATE_WAIT_SECONDS = 10.0
+
+
+# Set to ``off`` for an instance that must never call Outlook (the browser tests').
+OUTLOOK_ENV = "FOLDER_EXPLORER_OUTLOOK"
+OFF_REASON = "Outlook actions are off for this instance"
+
+
+def outlook_off() -> bool:
+    """Whether this instance was started with Outlook switched off."""
+    return os.environ.get(OUTLOOK_ENV, "").strip().lower() == "off"
 
 
 def get_active_application() -> Any | None:

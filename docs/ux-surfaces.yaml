@@ -1410,7 +1410,7 @@ surfaces:
     reach:
       - Settings, Data structure
     holds:
-      - "one row per database (Scan history, Scan index, Email index while Email is on, Usage log): how many tables it has, or Unknown"
+      - "one row per database (Scan history, Scan index, Email index and Live mail index while Email is on, Usage log): how many tables it has, or Unknown"
     does:
       - a tap opens that database's sheet
       - the files are read each time Settings opens, never on a poll

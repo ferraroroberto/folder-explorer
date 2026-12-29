@@ -214,6 +214,7 @@ class EmailIndex:
             "filename": r["filename"] or "",
             "snippet": (r["snip"] if matched and r["snip"] else preview[:200]) or "",
             "flagged": r["flag_status"] == FLAG_FLAGGED,
+            "message_id": r["message_id"] or "",
             "tier": tier,
             "score": score,
         }

@@ -1,11 +1,12 @@
 # Service API (v1)
 
-folder-explorer is the fleet's one folder and email search and its one archive. Another app on this PC calls it over HTTP instead of keeping its own index or spawning its CLI. Search comes first, then finding a moved folder, the flagged-mail and filed-mail lists and the front File Explorer folder; the archive verbs follow, under [Archive](#archive). The contract below is version 1: a field is only ever added to it, never renamed or removed, while `schema_version` stays 1. `src/api/search_api.py` owns the states and hit shapes; `tests/api/search/test_search_api_v1.py` pins them, flagged and filed mail included.
+folder-explorer is the fleet's one folder and email search and its one archive. Another app on this PC calls it over HTTP instead of keeping its own index or spawning its CLI. Search comes first, then finding a moved folder, the mail lookup, the flagged-mail and filed-mail lists and the front File Explorer folder; the archive verbs follow, under [Archive](#archive). The contract below is version 1: a field is only ever added to it, never renamed or removed, while `schema_version` stays 1. `src/api/search_api.py` owns the states and hit shapes; `tests/api/search/test_search_api_v1.py` pins them, flagged and filed mail included.
 
 ## Calling it
 
 - Base: `http(s)://127.0.0.1:8453` (HTTPS when remote access is on; the certificate names the tailnet host, so a loopback caller skips verification or calls the tailnet name).
 - A caller on this PC (loopback, or this PC's own tailnet or LAN address) needs no sign-in, as long as its request names this PC: an address, `localhost`, the computer's name or the certificate's name. A request over loopback that names any other host, or that carries a header a proxy or tunnel sets (`X-Forwarded-For`, `Forwarded`, `X-Real-IP` and the like), signs in like another device. Any other device sends `Authorization: Bearer <token>` from `/api/login`, like the page.
+- The mail lookup answers a caller on this PC only.
 - The search and mail routes are reads: none writes the index, the email database or a user file. The archive routes write, and answer a caller on this PC only.
 - folder-explorer down shows as a failed request (connection refused, timeout). A search answer always says which case it is through `state`; an empty list with `state: "ok"` really is "no match".
 
@@ -176,6 +177,75 @@ The mail in Outlook's Inbox and Sent Items now, answered from the live mail inde
 | `folders` | the same per folder; `state` is `ok`, `failed` or `outlook-off` (Outlook isn't running), with the `reason` |
 
 An index that is out of date still answers `ok`, with `fresh: false`. Before any folder has been listed the answer is `indexing`, or `not-configured` with the reason (switched off, no email folders set, Outlook not running). `GET /api/v1/search/status` carries the same under `live_emails`.
+
+## `GET /api/v1/mail/lookup`
+
+The one way to find a mail from another app or an agent skill: it asks the archive and Outlook's Inbox and Sent Items together, from the two indexes alone (no Outlook call, no file opened), and answers in well under a second. Use it instead of scanning mail. `/api/v1/search/emails` and `/api/v1/search/live-emails` stay for paging through one of them. It answers a caller on this PC only (403 elsewhere). `src/api/mail_lookup.py` owns the contract; `tests/api/search/test_mail_lookup_v1.py` pins it.
+
+| Parameter | Default | |
+| --- | --- | --- |
+| `from` | none | words of the sender's name or address, in any order; every one must match |
+| `subject` | none | words of the subject; every one must match |
+| `after`, `before` | none | first and last day, both included: `2025`, `2025-06` or `2025-06-30` |
+| `q` | none | free text over subject, sender, recipients and the first 500 characters; the operators of `/api/v1/search/emails` work too |
+| `sort` | `newest` | or `relevance` |
+| `limit` | 30 | 1 to 200; there is no paging, narrow the question instead |
+
+The fields combine: a mail must match them all. None given lists the newest mail. A date that is no date, `after` later than `before`, or a field with no letter or digit answers 422 with the reason in `detail`, never a list with that filter left out.
+
+```json
+{"schema_version": 1, "state": "ok", "reason": null, "query": "from:\"ana\" subject:\"budget\"",
+ "hits": [{"id": "YTFAZXhhbXBsZS5jb20", "message_id": "a1@example.com", "places": ["archive", "inbox"], "mailbox": null,
+           "subject": "Q4 budget draft", "from_name": "Ana Lopez", "from_addr": "ana@example.com",
+           "recipients": "leo@example.org", "date": "2025-10-14T09:12:00+02:00", "snippet": "Here is the revised budget for…",
+           "folder": "D:\\Mail\\Clients\\Northwind", "path": "D:\\Mail\\Clients\\Northwind\\001 - Q4 budget draft.msg",
+           "flagged": false, "attachments": 2, "size": 412000, "tier": "exact", "score": 1.0, "open": "/api/emails/17/body"}],
+ "truncated": false, "notes": [],
+ "sources": {"archive": {"state": "ok", "reason": null, "fresh": true, "as_of": "2025-10-14T03:00:00+02:00", "age_s": 22445,
+                         "pending": 0, "total": 1},
+             "live": {"state": "ok", "reason": null, "fresh": true, "as_of": "2025-10-14T09:14:05+02:00", "age_s": 20,
+                      "pending": 0, "total": 1}}}
+```
+
+**Read `state` before an empty list.** Only `ok` makes it a "no such mail":
+
+| `state` | HTTP | Means |
+| --- | --- | --- |
+| `ok` | 200 | every index in use was read and is up to date |
+| `stale` | 200 | every index was read, but one is behind (`fresh` false) or still has mails to read (`pending`): the hits are good, a miss is no proof |
+| `partial` | 200 | mails were found, but one index could not be read, so there may be more |
+| `unknown` | 503 | an index could not be read and nothing was found |
+| `not-configured` | 503 | this PC keeps no mail index |
+
+`reason` says which index and why. An index the owner switched off does not hold the verdict back; `sources` still shows it as `not-configured`.
+
+| Hit field | |
+| --- | --- |
+| `id` | the mail's stable id: its Message-ID in the form the [Inbox routes](#the-id) take. It survives filing and re-indexing; `null` for a mail that carries no Message-ID |
+| `message_id` | the plain form, which the archive verbs take |
+| `places` | where this answer found it: `archive`, `inbox`, `sent`. A mail filed and still in Outlook is one hit; one filed in two folders is two, with the same `id` |
+| `mailbox` | the mailbox's alias for a mail found only in Outlook, else `null` |
+| `subject`, `snippet` | plain text with no match marks; `snippet` is the first 500 characters of the mail |
+| `folder`, `path` | the `.msg` on disk, `null` for a mail found only in Outlook |
+| `open` | the route that returns the full text, relative to this app's address: follow it as it is, never build it. `null` for a mail only in Sent Items, or one in the Inbox with no Message-ID, which no route reads |
+| `tier`, `score` | as in the search: `partial` and `similar` hits hold only some of the words of `q`. The `closest` look-alikes a search offers when nothing matched are never listed here |
+
+| Source field | |
+| --- | --- |
+| `as_of`, `age_s` | when that index was last complete and how many seconds ago; `null` when that isn't known (an index another app owns), which counts as not fresh |
+| `fresh` | the archive's last full run is under 36 hours old; the live folders were listed within two minutes |
+| `pending` | mails seen but not read into the index yet |
+| `total` | that index's matches, before `limit` |
+
+### From the command line
+
+From this app's folder, for an agent skill:
+
+```
+.\.venv\Scripts\python.exe -m app.cli email lookup --from "ana lopez" --subject budget --after 2025-06 --json
+```
+
+`--from`, `--subject`, `--after`, `--before`, `--text` (the `q` above), `--sort` and `--limit` are the parameters above. It asks the running app and prints the same document, so with the app down it says `unknown`. Exit codes: 0 answered, 1 the question can't be searched for (`error.message` says why), 2 bad flags, 3 nothing found but the index is behind (`stale`), 4 no mail index here, 5 `unknown`.
 
 ## `GET /api/v1/mail/flagged`
 

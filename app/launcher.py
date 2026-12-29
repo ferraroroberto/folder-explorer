@@ -20,8 +20,9 @@ from urllib.parse import urlencode
 import requests
 
 from app.webapp.bind import page_base, resolve_bind
+from src.api.local_session import local_session
 from src.docs.launch import NotPlaced, Place, place_of
-from src.pooled_http import build_session, pooled_request
+from src.pooled_http import pooled_request
 from src.scan import store
 from src.settings import config
 from src.settings.roots import resolve_roots
@@ -39,20 +40,9 @@ Send = Callable[[Place], Any]
 
 def _send(place: Place) -> Any:
     """``POST /api/doc/find`` on the app's loopback address; the local certificate names the tailnet, so it is not verified."""
-    session = build_session(pool_size=1)
-    # security-exempt: this app's own server on 127.0.0.1, whose certificate names the tailnet host
-    session.verify = False
-    # Off the environment: a CA bundle there overrides verify=False, and a proxy cannot reach loopback.
-    session.trust_env = False
-    try:
-        import urllib3
-
-        urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-    except ImportError:
-        pass
     # security-exempt: the URL is this app's own loopback bind address plus a literal path; no request, mail or page supplies any part of it
     return pooled_request("POST", resolve_bind(config.load()).local_url + "/api/doc/find", timeout=TIMEOUT_S,
-                          session=session, json=place.as_request())
+                          session=local_session(), json=place.as_request())
 
 
 def _tell(text: str) -> None:

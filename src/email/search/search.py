@@ -136,12 +136,13 @@ class EmailIndex:
         return [listed[i] for i in page if i in listed]
 
     def search(self, text: str, sort: str = "relevance", offset: int = 0, limit: int = PAGE,
-               today: Optional[date] = None, facets: bool = True) -> dict[str, Any]:
+               today: Optional[date] = None, facets: bool = True, strict: bool = False) -> dict[str, Any]:
         """One page of hits for ``text``, the total, the facets (first page only) and any notes on skipped operators.
 
         With fewer exact matches than ``limit`` the lower tiers follow them, and the total and the facets count
         what is listed; ``truncated`` says their cap cut it. Facets cost most of a broad query's time, so a
-        caller that shows none passes ``facets=False``.
+        caller that shows none passes ``facets=False``. ``strict`` raises when the search could not run, for a
+        caller that must not take that for an empty result.
         """
         if sort not in SORTS:
             raise ValueError("sort must be relevance or newest")
@@ -170,6 +171,8 @@ class EmailIndex:
                 hits = [self._hit(r, bool(q.match)) for r in self._rows(q.match, body, args, order, limit, offset)]
             chips = self._facets(body, args) if facets and offset == 0 else None
         except sqlite3.OperationalError as exc:
+            if strict:
+                raise
             # A query FTS5 refuses (rare: the terms are always quoted) answers empty with the reason.
             return {"hits": [], "total": 0, "facets": None, "notes": ["the search could not run: " + str(exc)],
                     "words": q.words, "truncated": False}
@@ -293,6 +296,12 @@ class EmailIndex:
             "words": words,
         }
         return out
+
+    def previews(self, row_ids: list[int]) -> dict[int, str]:
+        """The whole indexed preview of each mail, which a hit's snippet is only a part of."""
+        rows = self.conn.execute("SELECT id, body_preview FROM emails WHERE id IN (SELECT value FROM json_each(?))",
+                                 (json.dumps(row_ids),))
+        return {r["id"]: r["body_preview"] or "" for r in rows}
 
     def path_of(self, row_id: int) -> str:
         r = self.conn.execute("SELECT file_path FROM emails WHERE id = ?", (row_id,)).fetchone()

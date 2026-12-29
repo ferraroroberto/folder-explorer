@@ -17,7 +17,8 @@ from typing import Any, Callable, Optional
 
 import requests
 
-from src.pooled_http import build_session, pooled_request
+from src.api.local_session import local_session
+from src.pooled_http import pooled_request
 
 logger = logging.getLogger(__name__)
 
@@ -26,17 +27,7 @@ TIMEOUT_S = 8.0
 UNREACHABLE = "The folder-explorer web app isn't answering, so nothing can be searched. Start it from the tray (Restart web app)."
 
 # The local API is on 127.0.0.1, which the tailnet certificate does not name, so it is not verified (as the tray's probe).
-_SESSION = build_session(pool_size=2)
-# security-exempt: this app's own server on 127.0.0.1, whose certificate names the tailnet host
-_SESSION.verify = False
-# Off the environment: a CA bundle there overrides verify=False, and a proxy cannot reach loopback.
-_SESSION.trust_env = False
-try:
-    import urllib3
-
-    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-except ImportError:
-    pass
+_SESSION = local_session(pool_size=2)
 
 Send = Callable[..., Any]
 

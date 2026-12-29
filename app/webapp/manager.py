@@ -20,8 +20,9 @@ import requests
 from app.tray.single_instance import cross_process_lock
 from app.webapp.bind import resolve_bind
 from scripts import standalone_restart
+from src.api.local_session import local_session
 from src.no_window import NO_WINDOW
-from src.pooled_http import build_session, pooled_request
+from src.pooled_http import pooled_request
 from src.scan import store
 from src.settings import config
 from src.settings.config import PROJECT_ROOT
@@ -36,17 +37,7 @@ _LOG_MAX_BYTES = 5_000_000
 
 # The probe goes to 127.0.0.1, which the tailnet certificate does not name,
 # so it checks liveness without verifying the certificate.
-_SESSION = build_session(pool_size=2)
-# security-exempt: this app's own server on 127.0.0.1, whose certificate names the tailnet host
-_SESSION.verify = False
-# Off the environment: a CA bundle there overrides verify=False, and a proxy cannot reach loopback.
-_SESSION.trust_env = False
-try:
-    import urllib3
-
-    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-except ImportError:
-    pass
+_SESSION = local_session(pool_size=2)
 
 
 class WebappManager:

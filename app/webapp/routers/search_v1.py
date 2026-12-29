@@ -1,4 +1,4 @@
-"""The versioned read API for other apps: ``/api/v1/search/{status,folders,emails,live-emails}``, ``/api/v1/folders/resolve`` and ``/api/v1/mail/{flagged,filed}``, shapes in ``docs/service-api.md``.
+"""The versioned read API for other apps: ``/api/v1/search/{status,folders,emails,live-emails}``, ``/api/v1/folders/resolve`` and ``/api/v1/mail/{lookup,flagged,filed}``, shapes in ``docs/service-api.md``.
 
 Thin over the same searches the Search tab runs; ``src.api.search_api`` owns the
 states and the hit shapes. A caller on this PC needs no sign-in (the
@@ -9,25 +9,27 @@ from __future__ import annotations
 
 import logging
 import sqlite3
+import time
 from contextlib import ExitStack
 from datetime import date
 from typing import Any, Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse
 
+from app.webapp.auth import require_this_pc
 from app.webapp.state import EMAILS, LIVE_EMAILS, POOL
-from src.api import search_api
+from src.api import mail_lookup, search_api
 from src.api.search_api import DEFAULT_LIMIT, MAX_LIMIT, OK, doc
 from src.email.archiver import filed_log
 from src.email.index import indexer
 from src.email.live import live_index, live_pass
-from src.email.search.search import SORTS
+from src.email.search.search import SORTS, EmailIndex
 from src.email.settings import EmailPart, email_part
 from src.scan import folder_resolve, scan_runner, store
 from src.scan.run_state import Derived
 from src.search import folder_search
-from src.settings import config
+from src.settings import config, features
 from src.settings.roots import Root, resolve_roots
 
 logger = logging.getLogger(__name__)
@@ -203,6 +205,61 @@ def live_emails(q: str = "", sort: str = Query("relevance", pattern=_SORT_PATTER
         return _answer(doc(search_api.ERROR, "the live mail index could not be read: " + str(exc), **body))
     return _answer(doc(OK, **{**body, "fresh": seen.fresh, "hits": [search_api.live_hit(h) for h in found["hits"]],
                               "total": found["total"], "truncated": found["truncated"], "notes": found["notes"]}))
+
+
+def _found(source: mail_lookup.Source, index: EmailIndex, query: str, sort: str, limit: int) -> mail_lookup.Source:
+    """``source`` with what its index holds for the query."""
+    with index.lock:
+        found = index.search(query, sort, 0, limit, facets=False, strict=True)
+        previews = index.previews([h["id"] for h in found["hits"]])
+    return mail_lookup.with_found(source, found, previews)
+
+
+def _archive_lookup(cfg: dict[str, Any], query: str, sort: str, limit: int) -> mail_lookup.Source:
+    try:
+        part, (state, reason) = _emails(cfg, resolve_roots(cfg["roots"]))
+        off = part.problem == features.OFF_SENTENCE or (not part.ready and part.own and not cfg["email"]["roots"])
+        last_full = store.last_full_email_run() if state == OK and part.own else None
+        source = mail_lookup.archive_source(state, reason, off, last_full, time.time())
+        if source.state != OK or part.index_path is None:
+            return source
+        return _found(source, EMAILS.get(part.index_path), query, sort, limit)
+    except (OSError, ValueError, sqlite3.Error) as exc:
+        # The type alone: SQLite's message can quote the query.
+        logger.warning("⚠️ v1 mail lookup: the archive index could not be read (%s)", type(exc).__name__)
+        return mail_lookup.Source(mail_lookup.ARCHIVE, search_api.ERROR, "the email index could not be read: " + str(exc))
+
+
+def _live_lookup(cfg: dict[str, Any], query: str, sort: str, limit: int) -> mail_lookup.Source:
+    try:
+        off = live_pass.off_reason(cfg)
+        if off is not None:
+            return mail_lookup.Source(mail_lookup.LIVE, search_api.NOT_CONFIGURED, off, off=True)
+        seen = live_index.freshness(live_index.live_path())
+        state, reason = search_api.live_state(None, seen)
+        source = mail_lookup.live_source(state, reason, seen)
+        return source if state != OK else _found(source, LIVE_EMAILS.get(live_index.live_path()), query, sort, limit)
+    except (OSError, ValueError, sqlite3.Error) as exc:
+        logger.warning("⚠️ v1 mail lookup: the live mail index could not be read (%s)", type(exc).__name__)
+        return mail_lookup.Source(mail_lookup.LIVE, search_api.ERROR, "the live mail index could not be read: " + str(exc))
+
+
+@mail_router.get("/lookup", dependencies=[Depends(require_this_pc)])
+def lookup(sender: str = Query("", alias="from"), subject: str = "", after: str = "", before: str = "", q: str = "",
+           sort: str = Query("newest", pattern=_SORT_PATTERN),
+           limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT)) -> JSONResponse:
+    """The mails matching every field given, from the archive, the Inbox and Sent Items; ``ok`` alone makes an empty list a "no"."""
+    try:
+        query = mail_lookup.query_text(sender, subject, after, before, q)
+    except mail_lookup.BadQuery as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    cfg = config.load()
+    began = time.perf_counter()
+    body = mail_lookup.answer(query, [_archive_lookup(cfg, query, sort, limit), _live_lookup(cfg, query, sort, limit)],
+                              sort, limit)
+    logger.info("ℹ️ v1 mail lookup: %s, %d hit(s) in %.0f ms", body["state"], len(body["hits"]),
+                (time.perf_counter() - began) * 1000)
+    return JSONResponse(body, status_code=mail_lookup.HTTP_STATUS[body["state"]])
 
 
 @mail_router.get("/flagged")

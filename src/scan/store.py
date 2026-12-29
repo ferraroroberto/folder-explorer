@@ -474,6 +474,14 @@ def email_history() -> tuple[int, int]:
     return int(row["n"]), int(row["ok"])
 
 
+def last_full_email_run() -> Optional[dict[str, Any]]:
+    """The newest email run over every email folder that finished ``ok``: how far the index is known to be complete."""
+    with connect() as conn:
+        row = conn.execute("SELECT * FROM email_runs WHERE scope = 'all' AND status = ? ORDER BY id DESC LIMIT 1",
+                           (STATUS_OK,)).fetchone()
+    return None if row is None else {**dict(row), "counts": json.loads(row["counts"]) if row["counts"] else {}}
+
+
 def email_runs(limit: int = 10) -> list[dict[str, Any]]:
     """The newest email runs first, each with its counts decoded."""
     with connect() as conn:

@@ -7,6 +7,7 @@
     "tests/api/search/test_drive_roots.py": 0,
     "tests/api/search/test_folder_resolve_v1.py": 0,
     "tests/api/search/test_live_emails_v1.py": 0,
+    "tests/api/search/test_mail_lookup_v1.py": 0,
     "tests/api/search/test_search_api_v1.py": 0,
     "tests/api/security/test_security_contract.py": 0,
     "tests/api/security/test_security_headers.py": 0,

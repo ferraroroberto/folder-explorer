@@ -24,6 +24,9 @@
                                         the Outlook archive verbs (plan, apply, revert, dismiss, renumber,
                                         draft, read, send, mailboxes, find, sync): one JSON document on
                                         stdout; verbs, flags and exit codes in app/cli/email_batch.py
+    python -m app.cli email lookup [--from WHO] [--subject WORDS] [--after DAY] [--before DAY] [--text QUERY] --json
+                                        find a mail in the archive, the Inbox and Sent Items through the
+                                        running app; one JSON document, exit codes in app/cli/mail_lookup.py
     python -m app.cli folders search --query WORDS [--limit N] --json
                                         folder search over every root's index, one JSON document
                                         on stdout; its keys and exit codes in app/cli/folders.py
@@ -193,6 +196,11 @@ def main(argv: list[str] | None = None) -> int:
         from app.cli import email_batch
 
         return email_batch.main(argv[2:])
+    if argv[:2] == ["email", "lookup"]:
+        # Likewise: the lookup's stdout carries only its JSON document.
+        from app.cli import mail_lookup
+
+        return mail_lookup.main(argv[2:])
     if argv[:1] == ["folders"]:
         # Likewise: the folder search's stdout carries only its JSON document.
         from app.cli import folders
@@ -227,6 +235,7 @@ def main(argv: list[str] | None = None) -> int:
     conf = email.add_parser("config", help="the email folders and index, as JSON")
     conf.add_argument("--json", action="store_true", required=True, help="print one JSON document")
     email.add_parser("batch", help="the Outlook archive verbs, one JSON document on stdout (email batch --help)")
+    email.add_parser("lookup", help="find a mail, as one JSON document (email lookup --help)")
     sub.add_parser("folders", help="folder search as one JSON document (folders search --help)")
     args = parser.parse_args(argv)
     if args.command == "scan":

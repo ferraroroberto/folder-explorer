@@ -9,6 +9,7 @@ folder-explorer/
 │   ├── cli/email_batch.py      # `email batch <verb>`: the archive verbs' flags, JSON document and exit codes
 │   ├── cli/archive_gate.py     # `email batch` with the Outlook archive block off: one JSON refusal, exit 2, before any Outlook code loads
 │   ├── cli/folders.py          # `folders search --json`: folder search for another app, one JSON document
+│   ├── cli/mail_lookup.py      # `email lookup --json`: the mail lookup for an agent skill, asked of the running app over loopback
 │   ├── launcher.py             # `pythonw -m app.launcher <file>`: the Markdown "Open with" handler (names the file by its
 │   │                           #   scanned folder, asks the app for its id, opens the /doc window)
 │   ├── outlook.py              # `python -m app.outlook`: the Outlook bridge (the macro's entry, the Archive
@@ -30,7 +31,7 @@ folder-explorer/
 │       ├── serve.py            # vendored HTTP/2 launch module (hypercorn, uvicorn fallback)
 │       ├── routers/            # browse (tree, folder, top, percentile, types, summary), docs (the document viewer), search, emails, scans, settings,
 │       │                       #   archive (the Archive sheet and the macro's hand-off), search_v1 (the
-│       │                       #   versioned search, moved-folder, flagged-mail and filed-mail API other apps call, docs/service-api.md), archive_v1 (the archive
+│       │                       #   versioned search, moved-folder, mail lookup, flagged-mail and filed-mail API other apps call, docs/service-api.md), archive_v1 (the archive
 │       │                       #   verbs over HTTP, each run as the CLI's child), inbox_v1 (the Inbox's list, one mail with its attachments, and archiving it, on archive_v1's one-Outlook-call lock), explorer_v1 (the front File Explorer folder, for a caller on this PC), shortlist (the cleanup shortlist: files marked in Largest, in state.sqlite3), reclaim (Reclaimable's list and move, and the passkey routes), duplicates (the identical files' list, the run button and keeping one copy), data_structure (Settings > Data structure's GET /api/schema)
 │       └── static/             # the PWA: index.html, one ES module per view, app.css, tokens.css, icons;
 │                           #   state.js also holds the page's view of the feature blocks (`isOn`, and `data-features-off` on `<html>`, which app.css reads to hide a block's `[data-feature]` parts);
@@ -99,6 +100,8 @@ folder-explorer/
 │   ├── api/
 │   │   ├── archive_api.py          # the v1 archive contract: outcomes, acknowledged vs confirmed, the envelope
 │   │   ├── inbox_api.py            # the v1 Inbox contract: the read states, and the path-safe id of a mail
+│   │   ├── local_session.py        # the HTTP session every process here uses to call this app's own server over loopback
+│   │   ├── mail_lookup.py          # the v1 mail lookup contract: the fields as one query, the merge of both mail indexes, the verdict
 │   │   ├── search_api.py           # the v1 search contract: its states, hit shapes and the page link
 │   │   ├── static_versioning.py    # the fleet hash stamped on every asset URL; splices a page's `<!--include x.html-->` fragments
 │   │   ├── secret_compare.py       # the one constant-time secret comparison

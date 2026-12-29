@@ -21,7 +21,7 @@ _NO_CLIPBOARD_API = """() => {
 def walk_data_structure(page: Page) -> None:
     group = page.locator("#dataStructure")
     rows = group.locator(".data-structure-row")
-    expect(rows.locator(".settings-row-label")).to_have_text(["Scan history", "Scan index", "Email index", "Usage log"])
+    expect(rows.locator(".settings-row-label")).to_have_text(["Scan history", "Scan index", "Email index", "Live mail index", "Usage log"])
     history, index, emails = rows.nth(0), rows.nth(1), rows.nth(2)
     expect(history.locator(".settings-row-value")).to_contain_text("tables")
     expect(index.locator(".settings-row-value")).to_contain_text("table")

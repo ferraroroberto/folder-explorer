@@ -1,6 +1,8 @@
 fastapi>=0.110
 uvicorn>=0.29
-hypercorn>=0.18
+# Below 0.19: it never ends an HTTP/2 connection whose client left without a
+# GOAWAY (project-scaffolding tests/api/serving/test_serve.py).
+hypercorn>=0.18,<0.19
 requests>=2.31
 cryptography>=42
 markdown-it-py>=3.0

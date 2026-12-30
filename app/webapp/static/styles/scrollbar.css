@@ -4,8 +4,8 @@
 @media (hover: hover) and (pointer: fine) {
   :root {
     --scrollbar-thumb-width: 6px;
-    --scrollbar-thumb: color-mix(in srgb, var(--muted) 35%, transparent);
-    --scrollbar-thumb-hover: color-mix(in srgb, var(--muted) 65%, transparent);
+    --scrollbar-thumb: color-mix(in srgb, var(--muted) 35%, transparent); /* tint-mix-exempt: a scrollbar thumb is a mark on a clear track; at 16% it cannot be seen */
+    --scrollbar-thumb-hover: color-mix(in srgb, var(--muted) 65%, transparent); /* tint-mix-exempt: a scrollbar thumb is a mark on a clear track; at 16% it cannot be seen */
     --scrollbar-thumb-active: var(--muted);
   }
 

@@ -28,7 +28,7 @@
 .doc-prose hr { border: 0; border-top: 1px solid var(--line-muted); }
 .doc-prose :not(pre) > code {
   padding: 1px 6px;
-  border-radius: 6px;
+  border-radius: var(--radius-code);
   background: var(--neutral-soft);
   color: var(--ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -63,7 +63,7 @@
   height: 1em;
   margin-right: var(--space-sm);
   border: 1px solid var(--control-border);
-  border-radius: 4px;
+  border-radius: 4px; /* radius-role-exempt: a 1em checkbox, too small for any token */
   vertical-align: -2px;
 }
 .doc-prose .task-mark.is-done { border-color: var(--accent-fill); background: var(--accent-fill); color: var(--accent-fg); }
@@ -347,7 +347,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--card);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow); /* shadow-layer-exempt: the drop message floats over the page while a file is dragged */
   text-align: center;
 }
 .drop-card .icon { width: var(--icon-feature); height: var(--icon-feature); color: var(--accent); }

@@ -86,7 +86,7 @@ type   = "BodyState"
 [vendored]
 security_ratchet_doc = { src = "docs/ratchets/safety/security-ratchet.md", sha = "895aa122f45cb7655427b0e9890beee7d8db6140", dest = "docs/ratchets/safety/security-ratchet.md" }
 design_lint_ratchet_doc = { src = "docs/ratchets/web/design-lint-ratchet.md", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "docs/ratchets/web/design-lint-ratchet.md" }
-base = { src = "app/webapp/static/_vendored/shell/base", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/shell/base" }
+base = { src = "app/webapp/static/_vendored/shell/base", sha = "05d7a7869688a3593970031ac3c4de270c1b3740", dest = "app/webapp/static/_vendored/shell/base" }
 nav = { src = "app/webapp/static/_vendored/shell/nav", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/shell/nav" }
 icons = { src = "app/webapp/static/_vendored/shell/icons", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/icons" }
 card = { src = "app/webapp/static/_vendored/surfaces/card", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/card" }

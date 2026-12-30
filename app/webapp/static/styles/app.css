@@ -240,7 +240,7 @@ button.list-row .lr-name { font-weight: 600; }
 .code-chip {
   display: inline-block;
   padding: 1px 6px;
-  border-radius: 6px;
+  border-radius: var(--radius-code);
   background: var(--neutral-soft);
   color: var(--ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;

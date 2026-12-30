@@ -71,7 +71,7 @@
  * `code` inside a `pre` stays the listing's own text. */
 .code-inline {
   padding: 1px 6px;
-  border-radius: 6px;
+  border-radius: var(--radius-code, 6px);
   background: var(--neutral-soft);
   color: var(--ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;

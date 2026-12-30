@@ -4,7 +4,7 @@
   --bg: #ffffff;
   --card: #ffffff;
   --card-off: #f6f8fa;
-  --card-2: #f6f8fa;
+  --card-2: var(--card-off);
   --ink: #1f2328;
   --muted: #656d76;
   --line: #d1d9e0;
@@ -28,9 +28,9 @@
   --tile-orange: #bc4c00;
   --tile-yellow: #bf8700;
   --input-bg: var(--card-off);
-  --toggle-knob: #ffffff;
+  --toggle-knob: var(--accent-fg);
   /* What an HTML document or mail is drawn on: white as its author made it, in both themes (no dark override). */
-  --frame-paper: #ffffff;
+  --frame-paper: #ffffff; /* palette-role-exempt: the ground of the author's own document or mail, not an app surface */
   --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
   --accent-border-soft: color-mix(in srgb, var(--accent) 24%, transparent);
   --accent-border-strong: color-mix(in srgb, var(--accent) 28%, transparent);
@@ -39,6 +39,7 @@
   --radius-md: 12px;
   --radius: 16px;
   --radius-pill: 9999px;
+  --radius-code: 6px;       /* rounded.code: inline code and key hints */
   --radius-nav: 30px;
   --space-xs: 4px;
   --space-sm: 8px;
@@ -73,7 +74,7 @@
   --bg: #0d1117;
   --card: #161b22;
   --card-off: #010409;
-  --card-2: #21262d;
+  --card-2: var(--line-muted);
   --ink: #e6edf3;
   --muted: #7d8590;
   --line: #30363d;
@@ -87,7 +88,7 @@
   --success: #3fb950;
   --shadow: 0 8px 24px rgba(1, 4, 9, 0.6);
   --tabbar-bg: rgba(42, 45, 52, 0.55); --tabbar-border: rgba(255, 255, 255, 0.14);
-  --tabbar-pill: rgba(255, 255, 255, 0.14); --tabbar-shadow: 0 10px 30px -6px rgba(0, 0, 0, 0.6);
+  --tabbar-pill: rgba(255, 255, 255, 0.14); --tabbar-shadow: 0 10px 30px -6px rgba(1, 4, 9, 0.6);
   --danger-text: #ff7b72;
   --attention: #d29922;
   --attention-text: #e3b341;
@@ -97,5 +98,5 @@
   --tile-orange: #bd561d;
   --tile-yellow: #9e6a03;
   --input-bg: var(--line-muted);
-  --toggle-knob: #ffffff;
+  --toggle-knob: var(--accent-fg);
 }

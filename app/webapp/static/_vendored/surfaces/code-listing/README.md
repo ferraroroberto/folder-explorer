@@ -63,5 +63,6 @@ Wired to the fleet design system (light + dark), never redefined here.
 | `--muted`, `--ink` | header text, listing text |
 | `--accent-text`, `--danger-text` | the copied glyph, the failure line |
 | `--radius-md`, `--font-caption`, `--hit-min` | frame radius, header size, target floor |
+| `--radius-code` (optional, fallback `6px`) | inline code chip corners |
 | `--icon-inline` | glyph size (through `icon-button`) |
 | `--neutral-soft` | the `.code-inline` chip fill |

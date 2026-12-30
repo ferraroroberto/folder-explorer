@@ -3,9 +3,9 @@
 
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
 mark {
-  background: color-mix(in srgb, var(--attention) 22%, transparent);
+  background: color-mix(in srgb, var(--attention) 16%, transparent);
   color: inherit;
-  border-radius: 3px;
+  border-radius: 3px; /* radius-role-exempt: a highlight one line of text high, too small for any token */
   padding: 0 1px;
 }
 kbd {
@@ -17,7 +17,7 @@ kbd {
   padding: 0 6px;
   border: 1px solid var(--line);
   border-bottom-width: 2px;
-  border-radius: 6px;
+  border-radius: var(--radius-code);
   background: var(--neutral-soft);
   color: var(--ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -245,7 +245,7 @@ kbd {
   max-width: 100%;
   padding: 0 5px;
   border: 1px solid var(--accent-border-soft);
-  border-radius: 6px;
+  border-radius: var(--radius-code);
   background: var(--accent-soft);
   color: var(--accent-text);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;

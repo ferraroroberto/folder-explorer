@@ -56,6 +56,7 @@ const frameCsp = (remote) => '<meta http-equiv="Content-Security-Policy" content
 
 // The dark reader look: the mail's own colours inverted in luminance with the hue turned back, and images
 // inverted again so photos and logos keep their colours. The ground #ebeff5 comes out as the page's --bg (#0d1117) once the hue is turned back.
+// js-color-literal-exempt: a sandboxed frame reads no app token, and this ground is written pre-inverted.
 const DARK_LOOK = '<style>html{background:#ebeff5!important;filter:invert(1) hue-rotate(180deg)!important}' +
   'img{filter:invert(1) hue-rotate(180deg)!important}</style>';
 

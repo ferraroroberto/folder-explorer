@@ -6,6 +6,7 @@
 /app/webapp/static/_vendored/access/sign-in
 /app/webapp/static/_vendored/controls/action-row
 /app/webapp/static/_vendored/controls/button
+/app/webapp/static/_vendored/controls/chip
 /app/webapp/static/_vendored/controls/icon-button
 /app/webapp/static/_vendored/controls/row-menu
 /app/webapp/static/_vendored/controls/segmented
@@ -41,6 +42,7 @@
 /docs/ratchets/safety/personal-data-ratchet.md
 /docs/ratchets/safety/runtime-write-ratchet.md
 /docs/ratchets/safety/security-ratchet.md
+/docs/ratchets/testing/test-value-ratchet.md
 /docs/ratchets/web/design-lint-ratchet.md
 /docs/ratchets/web/request-budget-ratchet.md
 /docs/ratchets/web/usage-track-ratchet.md
@@ -50,8 +52,12 @@
 /docs/ratchets/writing/glossary-ratchet.md
 /docs/ratchets/writing/instruction-ratchet.md
 /scripts/box_lock_gate.ps1
+/scripts/spawn_probe
 /scripts/tools/webkit_budget_check.py
 /scripts/tray_lifecycle.ps1
+/scripts/unit_ledger.py
+/scripts/unit_ledger_pytest.py
+/scripts/weekly_burst.py
 /setup.bat
 /src/installer.py
 /src/installer_declaration.py

@@ -96,7 +96,9 @@
 .arch-found-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); padding: var(--space-xs) 0; }
 .arch-found-actions .button-tint { flex: 0 0 auto; }
 .arch-found .row-note { padding: 6px 8px; }
-.detail-card .row .row-value.mono { font-size: 13px; overflow-wrap: anywhere; text-align: right; min-width: 0; }
+.detail-card .settings-row .row-value.mono { margin-left: auto; font-size: 13px; overflow-wrap: anywhere; text-align: right; min-width: 0; }
+.arch-options-group { margin-top: var(--space-md); }
+.arch-body .settings-group-label { margin: var(--space-md) 0 var(--space-xs); }
 .arch-foot { display: flex; align-items: center; gap: var(--space-xs); margin-top: 12px; font-size: var(--font-body-sm); color: var(--muted); }
 .arch-foot > .icon { width: var(--icon-inline); height: var(--icon-inline); flex: none; }
 .arch-foot .icon-button { margin-left: auto; }

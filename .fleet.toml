@@ -47,18 +47,12 @@ timeout_s = 1500
 rule   = "COMP-11"
 reason = "The snake_case text is the owner's own mail snippets and folder names, shown verbatim; the app's own copy carries no raw identifier"
 
-# The Settings sheet has no commit: each folder list saves as soon as a path is added,
-# and the Add button beside its path field is the labelled utility button at that
-# field's height. The review reads any submit button as the view's primary action and
-# the dialog's commit, so it measures Add against button-primary and against the
-# larger "Show macro" button, which does not describe this sheet.
+# The vendored row CSS re-declares dark --muted for a filled row, and the lint reads the first
+# dark declaration as the app token. The app token is on spec.
 [[design.accepted]]
-rule   = "TOUCH-03"
-reason = "Add beside a folder path field is a utility button at the field's height; the Settings sheet has no primary action, and a 48px button would stand taller than its 36px field"
-
-[[design.accepted]]
-rule   = "COMP-16"
-reason = "The Settings sheet has no footer commit: Add saves a folder as it is added, and it stays the same height as the field beside it, so the larger Show macro button is not a rival to a commit"
+check  = "token-values"
+detail = "1 design token(s) off the spec (design.md Colors): --muted (dark) is var(--row-muted-hover), colors.fg-muted is #7d8590"
+reason = "a shared component state override, not the app's --muted"
 
 # The one 28px stray is .saved-row (search.css): a wrapping strip of saved-search chips, not a list row.
 [[design.accepted]]
@@ -85,7 +79,7 @@ type   = "BodyState"
 # scaffold commit each came from. Re-vendor from there, never edit the copy.
 [vendored]
 security_ratchet_doc = { src = "docs/ratchets/safety/security-ratchet.md", sha = "895aa122f45cb7655427b0e9890beee7d8db6140", dest = "docs/ratchets/safety/security-ratchet.md" }
-design_lint_ratchet_doc = { src = "docs/ratchets/web/design-lint-ratchet.md", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "docs/ratchets/web/design-lint-ratchet.md" }
+design_lint_ratchet_doc = { src = "docs/ratchets/web/design-lint-ratchet.md", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "docs/ratchets/web/design-lint-ratchet.md" }
 base = { src = "app/webapp/static/_vendored/shell/base", sha = "05d7a7869688a3593970031ac3c4de270c1b3740", dest = "app/webapp/static/_vendored/shell/base" }
 nav = { src = "app/webapp/static/_vendored/shell/nav", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/shell/nav" }
 icons = { src = "app/webapp/static/_vendored/shell/icons", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/icons" }
@@ -96,19 +90,20 @@ select-native = { src = "app/webapp/static/_vendored/controls/select-native", sh
 icon-button = { src = "app/webapp/static/_vendored/controls/icon-button", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/icon-button" }
 button = { src = "app/webapp/static/_vendored/controls/button", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/button" }
 chip = { src = "app/webapp/static/_vendored/controls/chip", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/controls/chip" }
-modal = { src = "app/webapp/static/_vendored/surfaces/modal", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/surfaces/modal" }
+modal = { src = "app/webapp/static/_vendored/surfaces/modal", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "app/webapp/static/_vendored/surfaces/modal" }
 empty-state = { src = "app/webapp/static/_vendored/surfaces/empty-state", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/surfaces/empty-state" }
 toast = { src = "app/webapp/static/_vendored/surfaces/toast", sha = "787b06d2f76f03fad7849815cba83bfaf839a75b", dest = "app/webapp/static/_vendored/surfaces/toast" }
 build-watch = { src = "app/webapp/static/_vendored/shell/build-watch", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/shell/build-watch" }
 action-row = { src = "app/webapp/static/_vendored/controls/action-row", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/action-row" }
 text-size = { src = "app/webapp/static/_vendored/shell/text-size", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/text-size" }
-page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "787b06d2f76f03fad7849815cba83bfaf839a75b", dest = "app/webapp/static/_vendored/shell/page-foot" }
+page-foot = { src = "app/webapp/static/_vendored/shell/page-foot", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "app/webapp/static/_vendored/shell/page-foot" }
 auto-update = { src = "app/webapp/static/_vendored/shell/auto-update", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/auto-update" }
 usage-log = { src = "app/webapp/static/_vendored/data/usage-log", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/data/usage-log" }
 sign-in = { src = "app/webapp/static/_vendored/access/sign-in", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/access/sign-in" }
 switch = { src = "app/webapp/static/_vendored/controls/switch", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/switch" }
-settings-group = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/surfaces/settings-group" }
-security-settings = { src = "app/webapp/static/_vendored/access/security-settings", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/access/security-settings" }
+row-control = { src = "app/webapp/static/_vendored/controls/row-control", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "app/webapp/static/_vendored/controls/row-control" }
+settings-group = { src = "app/webapp/static/_vendored/surfaces/settings-group", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "app/webapp/static/_vendored/surfaces/settings-group" }
+security-settings = { src = "app/webapp/static/_vendored/access/security-settings", sha = "e29e471081b23991371fe3423bcf3a322a5f322a", dest = "app/webapp/static/_vendored/access/security-settings" }
 fullscreen = { src = "app/webapp/static/_vendored/shell/fullscreen", sha = "f6ffc0d8d840ca89022d25caaac45503a7fd80f5", dest = "app/webapp/static/_vendored/shell/fullscreen" }
 row-menu = { src = "app/webapp/static/_vendored/controls/row-menu", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/controls/row-menu" }
 code-listing = { src = "app/webapp/static/_vendored/surfaces/code-listing", sha = "48b1b06f32df629857132b4ef51f2e48d342c001", dest = "app/webapp/static/_vendored/surfaces/code-listing" }

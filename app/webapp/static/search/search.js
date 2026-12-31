@@ -346,14 +346,16 @@ function wire() {
   $('paneSearch').addEventListener('input', (ev) => {
     if (ev.target.id === 'q') { onTyping(); return; }
     const key = FIELD_OPS[ev.target.id];
-    if (key && ev.target.tagName === 'INPUT' && ev.target.type === 'text') {
+    // A half-typed date stays in its row until it reads as a day or is cleared.
+    const partial = (key === 'after' || key === 'before') && ev.target.value && !/^\d{4}-\d{2}-\d{2}$/.test(ev.target.value);
+    if (key && !partial && ev.target.tagName === 'INPUT' && ev.target.type === 'text') {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => setBox(withOp(box().value, key, ev.target.value.trim())), DEBOUNCE_MS);
     }
   });
   $('paneSearch').addEventListener('change', (ev) => {
     const key = FIELD_OPS[ev.target.id];
-    if (key && (ev.target.tagName === 'SELECT' || ev.target.type === 'date')) setBox(withOp(box().value, key, ev.target.value));
+    if (key && ev.target.tagName === 'SELECT') setBox(withOp(box().value, key, ev.target.value));
   });
   box().addEventListener('keydown', (ev) => {
     if (ev.key === 'ArrowDown' && S.results.length) { ev.preventDefault(); select(Math.max(0, S.selected), false); }

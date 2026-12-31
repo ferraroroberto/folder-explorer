@@ -1,6 +1,8 @@
 /* Fleet design tokens, transcribed from ~/.claude/design.md (light) and design.dark.md (dark).
    Values only; every component reads them by name. /design-sync reports drift. */
 :root {
+  /* row-control: the space between two trailing icon buttons, so their targets only touch. */
+  --icon-btn-gap: calc(var(--hit-min) - var(--icon-btn-box, 28px));
   --bg: #ffffff;
   --card: #ffffff;
   --card-off: #f6f8fa;

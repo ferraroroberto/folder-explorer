@@ -159,7 +159,7 @@ function mailHtml(mail) {
 }
 
 function datePrefixHtml() {
-  return '<div class="row"><span>Date prefix</span><span class="segmented" role="group" aria-label="Date prefix" id="archDate">' +
+  return '<div class="settings-row"><span class="settings-row-label">Date prefix</span><span class="segmented" role="group" aria-label="Date prefix" id="archDate">' +
     DATE_CHOICES.map(([v, label]) => '<button type="button" class="segmented-item" aria-pressed="' + (A.datePrefix === v) + '" data-date="' + v +
       '" data-track="archive-date-' + v + '">' + label + '</button>').join('') + '</span></div>';
 }
@@ -183,8 +183,8 @@ function renderArchive() {
   const filed = d.already_archived;
   $('archiveBody').innerHTML = sourceNote() + mailHtml(d.mail) +
     (filed ? '<p class="arch-filed tone-attention-text">Already archived as ' + esc(underRoot(filed)) + '</p>' +
-      '<div class="row"><span>Archive a copy anyway</span><button type="button" class="toggle' + (A.copy ? ' on' : '') + '" role="switch" aria-checked="' + A.copy +
-      '" id="archCopy" aria-label="Archive a copy anyway" data-track="archive-copy"><span class="knob"></span><span class="toggle-label">' + (A.copy ? 'ON' : 'OFF') + '</span></button></div>' : '') +
+      '<div class="row-control-group"><label class="settings-row"><span class="settings-row-label">Archive a copy anyway</span><span class="switch-slot"><button type="button" class="toggle' + (A.copy ? ' on' : '') + '" role="switch" aria-checked="' + A.copy +
+      '" id="archCopy" aria-label="Archive a copy anyway" data-track="archive-copy"><span class="knob"></span><span class="toggle-label">' + (A.copy ? 'ON' : 'OFF') + '</span></button></span></label></div>' : '') +
     '<div class="arch-head"><h3>Suggested folders</h3><button type="button" class="icon-button" id="rankInfo" aria-label="How folders are suggested" title="How folders are suggested" data-track="rank-info">' + glyph('info') + '</button></div>' +
     '<p class="row-note" id="rankNote" hidden>Each folder scores by its best match: the same subject first, then the sender and the topic. A big folder doesn\'t win by volume.</p>' +
     (opts.length ? '<ul class="arch-options" role="radiogroup" aria-label="Archive folder">' + opts.map(optionHtml).join('') + '</ul>'
@@ -197,11 +197,14 @@ function renderArchive() {
     '<button type="button" class="button-surface" id="archExplorer" title="Use the folder open in the front File Explorer window"' + (A.reading ? ' disabled' : '') +
     ' data-track="archive-explorer">' + glyph('folder-open') + (A.reading ? 'Reading File Explorer…' : 'Current Explorer folder') + '</button>' +
     (A.explorerError ? errorBlock(A.explorerError.title, A.explorerError.message, false) : '') + '</div>' +
-    (d.add_category ? '<div class="row"><span>Outlook category</span><select class="select-native" id="archCat" aria-label="Outlook category" data-track="archive-category">' +
+    '<div class="row-control-group arch-options-group" data-row-surface="edit">' +
+    (d.add_category ? '<label class="settings-row row-control"><span class="settings-row-label">Category</span><select class="settings-row-select" id="archCat" aria-label="Outlook category" data-track="archive-category">' +
       (d.category ? '<option value="' + esc(d.category) + '"' + (A.category === d.category ? ' selected' : '') + '>' + esc(d.category) + '</option>' : '') +
-      '<option value=""' + (A.category ? '' : ' selected') + '>No category</option></select></div>' : '') +
-    datePrefixHtml() +
-    '<div class="row"><span>Saved as</span><span class="row-value mono">' + esc(savedAs(choice)) + '</span></div>' +
+      '<option value=""' + (A.category ? '' : ' selected') + '>No category</option></select>' + glyph('chevron-down', 'settings-row-chevron') + '</label>' : '') +
+    datePrefixHtml() + '</div>' +
+    '<h3 class="settings-group-label">Info</h3>' +
+    '<div class="row-control-group" data-row-surface="read"><div class="settings-row"><span class="settings-row-label">Saved as</span><span class="row-value mono">' +
+    esc(savedAs(choice)) + '</span></div></div>' +
     '<div class="arch-foot">' + glyph('mail') + '<span>Outlook macro: archive straight from Outlook\'s ribbon.</span>' +
     '<button type="button" class="icon-button" id="archMacro" aria-label="About the Outlook macro" title="About the Outlook macro" data-track="macro-info">' + glyph('info') + '</button></div>' +
     (A.error ? errorBlock('Not archived', A.error.message, false) : '');

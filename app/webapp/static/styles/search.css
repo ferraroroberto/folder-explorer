@@ -26,7 +26,7 @@ kbd {
   line-height: 1;
 }
 @media (pointer: coarse), (max-width: 699px) { .kbd-only { display: none !important; } }
-.search-layout[hidden], .search-off[hidden], .recent-list[hidden], .ff-pair[hidden], #modeSeg[hidden], #modeSeg .segmented-item[hidden] { display: none; }
+.search-layout[hidden], .search-off[hidden], .recent-list[hidden], #fRange[hidden], #modeSeg[hidden], #modeSeg .segmented-item[hidden] { display: none; }
 .wide-dialog { width: min(640px, 92vw); }
 .status-chip.tone-attention { background: color-mix(in srgb, var(--attention) 16%, transparent); color: var(--attention-text); }
 .status-chip.tone-danger { background: color-mix(in srgb, var(--deficit) 16%, transparent); color: var(--danger-text); }
@@ -161,13 +161,8 @@ kbd {
 /* Filter fields */
 .ff { display: grid; gap: 6px; min-width: 0; }
 .ff > .ff-label, .facet-title { font-size: var(--font-label); font-weight: 600; color: var(--ink); }
-.ff .input-native, .ff .select-native { width: 100%; min-width: 0; }
-.ff-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
-.ff-pair label { display: grid; gap: 4px; font-size: var(--font-body-sm); color: var(--muted); }
 .ff-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--row-sm); }
 .ff-line > span { font-size: var(--font-label); font-weight: 600; }
-.ff-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-@media (min-width: 600px) and (max-width: 1099px) { .ff-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .facet-group { display: grid; gap: var(--space-sm); }
 /* A long sender or folder name stays inside the sheet. */
 .facet-chips > .chip { max-width: 100%; }
@@ -321,3 +316,5 @@ kbd {
 /* A folder pill in the preview wraps instead of cutting the name; the full path is shown below. */
 .pv-fields .reference-pill { border-radius: var(--radius-sm); text-align: left; }
 .pv-fields .reference-pill span { white-space: normal; overflow-wrap: anywhere; }
+/* A date row is a div, so the shared label rule misses its calendar button: the row fill is its focus cue. */
+.row-control-dated .icon-button:focus-visible { outline: none; }

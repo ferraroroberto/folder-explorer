@@ -35,10 +35,10 @@ export function folderList(host, { name, label, empty, onSave }) {
   host.dataset.list = name;
   host.innerHTML =
     '<ul class="action-rows folder-rows"></ul>' +
-    '<form class="folder-add" novalidate>' +
-    '<input class="input-native" type="text" spellcheck="false" autocomplete="off" placeholder="Add a folder path" aria-label="' +
-    esc(label) + '" data-track="' + name + '-add-input">' +
-    '<button type="submit" class="button-surface" data-track="' + name + '-add">' + glyph('plus') + 'Add</button>' +
+    '<form class="folder-add row-control-group" data-row-surface="edit" novalidate>' +
+    '<label class="settings-row row-control row-control-add">' + glyph('plus', 'settings-row-icon') +
+    '<input class="row-control-input" type="text" spellcheck="false" autocomplete="off" enterkeyhint="done" placeholder="Add a folder path" aria-label="' +
+    esc(label) + '" data-track="' + name + '-add-input"></label>' +
     '</form><p class="row-note folder-error" role="alert"></p>';
   const rows = host.querySelector('.folder-rows');
   const form = host.querySelector('.folder-add');

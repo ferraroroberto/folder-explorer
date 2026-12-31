@@ -1157,7 +1157,7 @@ surfaces:
       - Suggested folders, each with a score, the reasons and an Open in File Explorer button, and an info line on how they are ranked
       - a Find a folder box with its results, a step into subfolders, Archive here and Open in File Explorer
       - Current Explorer folder
-      - the Outlook category, a Date prefix choice and the name it would save as
+      - the Outlook Category picker and a Date prefix choice as borderless rows, then an Info group with the name it would save as
       - a footer line about the Outlook macro
       - the Archive to … button
     does:
@@ -1483,7 +1483,7 @@ surfaces:
       - Settings, Scanning, Folders to scan
     holds:
       - an All drives and OneDrive switch
-      - the folder list, when it is off, with its add field
+      - the folder list, when it is off, with its add row (Enter adds the path)
       - a note
     does:
       - the list adds a path and saves at once; a row's kebab removes it
@@ -1501,7 +1501,7 @@ surfaces:
     reach:
       - Settings, Scanning, Skipped folders
     holds:
-      - the folders the disk scan, the folder search and the email index all leave out, with an add field
+      - the folders the disk scan, the folder search and the email index all leave out, with an add row (Enter adds the path)
     links:
       - to: settings.folder-menu
         via: a row's kebab
@@ -1516,7 +1516,7 @@ surfaces:
     reach:
       - Settings, Email, Email folders
     holds:
-      - the folders whose .msg files the email index reads, with an add field
+      - the folders whose .msg files the email index reads, with an add row (Enter adds the path)
     links:
       - to: settings.folder-menu
         via: a row's kebab
@@ -1531,7 +1531,7 @@ surfaces:
     reach:
       - Settings, Email, Left out of the index
     holds:
-      - the folders inside an email folder that only the email index skips, with an add field
+      - the folders inside an email folder that only the email index skips, with an add row (Enter adds the path)
     links:
       - to: settings.folder-menu
         via: a row's kebab

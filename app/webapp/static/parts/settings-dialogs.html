@@ -13,7 +13,7 @@
         <button type="button" class="button-tint" id="createConfig" data-track="create-config">Create config.json</button>
       </div>
     </section>
-    <div class="settings-groups">
+    <div class="settings-groups" data-row-surface="settings">
       <h3 class="settings-group-label" id="groupDisplay">Display</h3>
       <section class="card settings-group" aria-labelledby="groupDisplay" data-surface="settings.display">
         <div class="settings-row">
@@ -218,11 +218,11 @@
         <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
       </button>
     </div>
-    <div class="settings-sheet-body">
+    <div class="settings-sheet-body" data-row-surface="settings">
 
     <div data-setting="schedule" data-title="Scan schedule" data-surface="settings.schedule" hidden>
       <section class="card settings-group">
-        <label class="settings-row">
+        <label class="settings-row row-control">
           <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-clock"></use></svg>
           <span class="settings-row-label">Schedule</span>
           <select class="settings-row-select" id="scheduleSelect" data-track="schedule-select">
@@ -232,10 +232,11 @@
           </select>
           <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
         </label>
-        <label class="settings-row" id="scheduleTimeRow" hidden>
+        <label class="settings-row row-control" id="scheduleTimeRow" hidden>
           <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-timer"></use></svg>
           <span class="settings-row-label">Nightly scan time</span>
-          <input class="settings-row-input settings-row-time" type="time" id="scheduleTime" data-track="schedule-time">
+          <input class="row-control-input" type="time" id="scheduleTime" data-track="schedule-time">
+          <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-pencil"></use></svg>
         </label>
       </section>
       <p class="settings-footnote" id="scheduleNote"></p>
@@ -270,7 +271,7 @@
 
     <div data-setting="budget" data-title="Mail downloads per run" data-surface="settings.budget" hidden>
       <section class="card settings-group">
-        <label class="settings-row">
+        <label class="settings-row row-control">
           <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-download"></use></svg>
           <span class="settings-row-label">Download limit</span>
           <select class="settings-row-select" id="emailBudget" data-track="email-budget">
@@ -304,10 +305,11 @@
       </section>
       <p class="settings-footnote" id="archiveMoveNote"></p>
       <section class="card settings-group">
-        <label class="settings-row">
+        <label class="settings-row row-control">
           <svg class="icon settings-row-icon" aria-hidden="true"><use href="#i-folder"></use></svg>
           <span class="settings-row-label">Archive folder</span>
-          <input class="input-native setting-text" type="text" id="archiveFolder" maxlength="255" placeholder="Archive" autocomplete="off" spellcheck="false" data-track="archive-folder">
+          <input class="row-control-input" type="text" id="archiveFolder" maxlength="255" placeholder="Archive" autocomplete="off" spellcheck="false" data-track="archive-folder">
+          <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-pencil"></use></svg>
         </label>
       </section>
       <p class="settings-footnote" id="archiveFolderNote"></p>

@@ -29,7 +29,6 @@
 .arch-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-top: 1px solid var(--line-muted); }
 .arch-options li:first-child { border-top: 0; }
 .arch-row .ao-open { margin-left: 4px; }
-.arch-row:has(.arch-opt[aria-checked="true"]), .arch-row:has(.arch-opt[aria-checked="true"]) + .arch-row { border-top-color: transparent; }
 .arch-opt {
   font: inherit;
   line-height: normal;
@@ -48,7 +47,6 @@
   cursor: pointer;
 }
 .arch-opt > .icon { grid-row: 1 / span 3; align-self: start; margin-top: 2px; width: 20px; height: 20px; color: var(--muted); }
-.arch-row:has(.arch-opt[aria-checked="true"]) { background: var(--accent-soft); border-radius: var(--radius-sm); }
 .arch-opt[aria-checked="true"] > .icon { color: var(--accent-text); }
 .ao-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-sm); min-width: 0; }
 .ao-line .rank { min-width: 1ch; }
@@ -86,7 +84,6 @@
   text-align: left;
   cursor: pointer;
 }
-.arch-pick[aria-pressed="true"] { background: var(--accent-soft); }
 .arch-pick .ao-name { font-weight: 600; }
 .arch-pick .status-chip { margin: 0; }
 .arch-pick .ao-path { flex-basis: 100%; font-weight: 400; color: var(--muted); }

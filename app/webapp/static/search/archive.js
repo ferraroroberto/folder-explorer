@@ -141,7 +141,7 @@ function optionHtml(o, i) {
   const on = i === A.choice;
   // A picked folder leads the list unranked; the suggestions keep their own rank after it.
   const rank = A.extra ? i : i + 1;
-  return '<li class="arch-row"><button type="button" class="arch-opt" role="radio" aria-checked="' + on + '" data-choice="' + i + '" data-track="archive-choice">' +
+  return '<li class="arch-row row-hover' + (on ? ' is-selected' : '') + '"><button type="button" class="arch-opt row-main" role="radio" aria-checked="' + on + '" data-choice="' + i + '" data-track="archive-choice">' +
     glyph(on ? 'circle-dot' : 'circle') +
     '<span class="ao-line">' + (typeof o.score === 'number' ? '<span class="rank">' + rank + '</span>' + scoreHtml(o.score) : '') +
     '<span class="ao-path">' + esc(underRoot(o.folder_path)) + '</span></span>' +
@@ -330,7 +330,7 @@ function foundHtml() {
   const note = A.foundNote || (folders.length ? '' : A.trail.length ? 'No subfolders.' : 'No folder matches.');
   if (note) out.push('<li><p class="row-note' + (A.foundNote ? ' tone-danger-text' : '') + '">' + esc(note) + '</p></li>');
   folders.forEach((f, i) => {
-    out.push('<li class="arch-found-row"><button type="button" class="arch-pick' + (f.fileable ? '' : ' is-outside') + '" data-found="' + i + '" aria-pressed="' + (i === A.sel) +
+    out.push('<li class="arch-found-row row-hover' + (i === A.sel ? ' is-selected' : '') + '"><button type="button" class="arch-pick row-main' + (f.fileable ? '' : ' is-outside') + '" data-found="' + i + '" aria-pressed="' + (i === A.sel) +
       '" data-track="archive-found"><span class="ao-name">' + esc(f.name) + '</span>' + (f.fileable ? '' : '<span class="status-chip">Outside the email folders</span>') +
       '<span class="ao-path">' + esc(underRoot(f.path)) + '</span></button>' +
       '<button type="button" class="icon-button" data-step="' + i + '" aria-label="Subfolders of ' + esc(f.name) + '" title="Subfolders"' + (A.stepping ? ' disabled' : '') +

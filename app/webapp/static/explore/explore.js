@@ -94,12 +94,12 @@ function renderSummary(t) {
 }
 
 function treeRow(n, depth, share, open, sel) {
-  return '<div class="tree-row' + (sel ? ' is-selected' : '') + (n.hidden ? ' is-hidden' : '') + '" style="--depth:' + depth + '">' +
+  return '<div class="tree-row row-hover' + (sel ? ' is-selected' : '') + (n.hidden ? ' is-hidden' : '') + '" style="--depth:' + depth + '">' +
     (n.has_children
       ? '<button type="button" class="icon-button tree-twisty" data-act="toggle" data-id="' + n.id + '" aria-expanded="' + open +
         '" aria-label="' + (open ? 'Collapse ' : 'Expand ') + esc(n.name) + '" data-track="tree-expand">' + glyph('chevron-right') + '</button>'
       : '<span class="tree-spacer" aria-hidden="true"></span>') +
-    '<button type="button" class="tree-main" data-act="select" data-open="folder" data-id="' + n.id + '" title="' + esc(n.name) + '"' + (sel ? ' aria-current="true"' : '') + ' data-track="tree-select">' +
+    '<button type="button" class="tree-main row-main" data-act="select" data-open="folder" data-id="' + n.id + '" title="' + esc(n.name) + '"' + (sel ? ' aria-current="true"' : '') + ' data-track="tree-select">' +
     '<span class="tree-name">' + glyph('folder') + '<span class="tree-label" data-user-content>' + esc(n.name) + '</span>' + hiddenMark(n.hidden) + '</span>' +
     '<span class="tree-size">' + fmtBytes(val(n)) + '</span>' +
     '<span class="tree-meta"><span class="tree-files">' + fmtNum(n.files) + '<span class="tree-unit">' + (n.files === 1 ? ' file' : ' files') + '</span></span><span class="sep"> · </span><span class="tree-share">' + fmtPct(share) + '</span></span>' +
@@ -129,11 +129,11 @@ export function renderTree() {
 const segBtn = (v, label, track) => '<button type="button" class="segmented-item" aria-pressed="' + (v === state.mode) +
   '" data-value="' + v + '" data-track="' + track + '">' + label + '</button>';
 
-const rowItem = (it, i, row) => '<li class="row-item' + (it.hidden ? ' is-hidden' : '') + '">' + row + kebab(i, it.name) + '</li>';
+const rowItem = (it, i, row) => '<li class="row-item row-hover' + (it.hidden ? ' is-hidden' : '') + '">' + row + kebab(i, it.name) + '</li>';
 
 function folderRow(it, whole, i) {
   const p = pct(val(it), whole);
-  return rowItem(it, i, '<button type="button" class="list-row" data-act="select" data-open="folder" data-id="' + it.id + '" data-track="contents-folder">' + glyph('folder') +
+  return rowItem(it, i, '<button type="button" class="list-row row-main" data-act="select" data-open="folder" data-id="' + it.id + '" data-track="contents-folder">' + glyph('folder') +
     '<span class="lr-name"><span data-user-content>' + esc(it.name) + '</span>' + hiddenMark(it.hidden) + '</span>' +
     '<span class="lr-meta">Folder · ' + plural(it.files, 'file') + ' · ' + fmtPct(p) + '</span>' +
     '<span class="lr-type">Folder</span><span class="lr-date"></span><span class="lr-share">' + fmtPct(p) + '</span>' +

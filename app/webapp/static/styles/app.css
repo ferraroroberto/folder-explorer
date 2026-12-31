@@ -126,6 +126,11 @@ body {
 }
 .share-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 
+/* A row in a padded card or sheet fills out to its edges, as the shared row-hover rows of a full-bleed card do. */
+.tree-row, .rows > .row-hover, #typesList .row-hover, .results .row-hover {
+  box-shadow: calc(-1 * var(--space-md)) 0 0 var(--row-fill, transparent), var(--space-md) 0 0 var(--row-fill, transparent);
+}
+
 /* -------------------------------------------------------------------- tree */
 .col-head { display: none; }
 .tree, .rows { list-style: none; margin: 0; padding: 0; }
@@ -138,11 +143,6 @@ body {
   border-top: 1px solid var(--line-muted);
 }
 .tree > li:first-child > .tree-row { border-top: 0; }
-.tree-row.is-selected { background: var(--accent-soft); border-radius: var(--radius-sm); }
-.tree > li:has(> .tree-row.is-selected) + li > .tree-row,
-.tree-row.is-selected { border-top-color: transparent; }
-/* Muted text falls under AA on the selected row's tint, so its meta line takes the ink colour. */
-.tree-row.is-selected .tree-meta { color: var(--ink); }
 .tree-twisty, .tree-spacer { flex: none; width: var(--hit-min); display: inline-flex; justify-content: center; }
 /* The twisty's box is the full hit square and the row button fills the row's height, so the two
    targets meet edge to edge instead of the twisty's expansion reaching under the row button. */
@@ -264,7 +264,6 @@ button.list-row .lr-name { font-weight: 600; }
 .types-find { width: 100%; margin-bottom: var(--space-sm); }
 #typesList > li[hidden] { display: none; }
 .types-filter-line .button-ghost { min-height: var(--control-h); }
-.list-row[aria-pressed="true"] { background: var(--accent-soft); border-radius: var(--radius-sm); border-top-color: transparent; }
 .list-row[aria-pressed="true"] .code-chip { background: transparent; color: var(--accent-text); }
 
 /* ------------------------------------------------------------------ scans */

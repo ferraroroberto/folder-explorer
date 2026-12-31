@@ -192,8 +192,6 @@ kbd {
   cursor: pointer;
 }
 .results > li:first-child > .result-row { border-top: 0; }
-.result-row[aria-selected="true"] { background: var(--accent-soft); border-radius: var(--radius-sm); border-top-color: transparent; }
-.results > li:has(> .result-row[aria-selected="true"]) + li > .result-row { border-top-color: transparent; }
 .rr-who { grid-area: who; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rr-when { grid-area: when; font-size: var(--font-body-sm); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rr-subj { grid-area: subj; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -202,7 +200,6 @@ kbd {
 .rr-meta .status-chip { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .rr-meta .icon { width: var(--icon-inline); height: var(--icon-inline); flex: none; }
 .rr-meta .is-flag { color: var(--attention-text); }
-.result-row[aria-selected="true"] .rr-when, .result-row[aria-selected="true"] .rr-snip, .result-row[aria-selected="true"] .rr-meta { color: var(--ink); }
 /* Folder results: name, then the trimmed path, then size. A Markdown result has the same shape: name and date, then its folder, then size. */
 .result-row.is-folder, .result-row.is-doc { grid-template-areas: "who when" "snip snip" "meta meta"; }
 .result-row.is-folder .rr-who, .result-row.is-doc .rr-who { display: flex; align-items: center; gap: var(--space-sm); }

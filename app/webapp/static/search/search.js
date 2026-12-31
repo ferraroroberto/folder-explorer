@@ -77,7 +77,7 @@ function writeHash() {
 // ----------------------------------------------------------------- results
 
 function emailRow(h, i) {
-  return '<li><button type="button" class="result-row" role="option" data-i="' + i + '" aria-selected="' + (i === S.selected) + '" title="' + esc(plain(h.subject) + ' - ' + plain(h.snippet)) + '" data-track="email-result">' +
+  return '<li><button type="button" class="result-row row-hover' + (i === S.selected ? ' is-selected' : '') + '" role="option" data-i="' + i + '" aria-selected="' + (i === S.selected) + '" title="' + esc(plain(h.subject) + ' - ' + plain(h.snippet)) + '" data-track="email-result">' +
     '<span class="rr-who" data-user-content>' + esc(h.from_name || h.from_addr || '(no sender)') + '</span><span class="rr-when">' + esc(mailDate(h.date)) + '</span>' +
     '<span class="rr-subj" data-user-content>' + marked(h.subject || '(no subject)') + '</span>' +
     '<span class="rr-snip" data-user-content>' + marked(h.snippet) + '</span>' +
@@ -100,7 +100,7 @@ function tierChip(tier) {
 }
 
 function folderRow(f, i, terms) {
-  return '<li><button type="button" class="result-row is-folder" role="option" data-i="' + i + '" aria-selected="' + (i === S.selected) + '" title="' + esc(winPath(f.path)) + '" data-track="folder-result">' +
+  return '<li><button type="button" class="result-row is-folder row-hover' + (i === S.selected ? ' is-selected' : '') + '" role="option" data-i="' + i + '" aria-selected="' + (i === S.selected) + '" title="' + esc(winPath(f.path)) + '" data-track="folder-result">' +
     '<span class="rr-who">' + glyph(f.people ? 'users' : 'folder') + '<span data-user-content>' + hl(f.name, terms) + '</span></span>' +
     '<span class="rr-when">' + fmtBytes(f.size) + '</span>' +
     '<span class="rr-snip" data-user-content>' + hl(f.display, terms) + '</span>' +
@@ -110,7 +110,7 @@ function folderRow(f, i, terms) {
 
 function docRow(h, i, terms) {
   const where = [h.root_name].concat(h.folder).join(' › ');
-  return '<li><button type="button" class="result-row is-doc" role="option" data-i="' + i + '" aria-selected="' + (i === S.selected) + '" title="' + esc(winPath(h.path)) + '" data-track="doc-result">' +
+  return '<li><button type="button" class="result-row is-doc row-hover' + (i === S.selected ? ' is-selected' : '') + '" role="option" data-i="' + i + '" aria-selected="' + (i === S.selected) + '" title="' + esc(winPath(h.path)) + '" data-track="doc-result">' +
     '<span class="rr-who">' + glyph('file-text') + '<span data-user-content>' + hl(h.name, terms) + '</span>' + cloudMark(h.online) + '</span>' +
     '<span class="rr-when">' + esc(fmtDate(h.mtime)) + '</span>' +
     '<span class="rr-snip" data-user-content>' + esc(where) + '</span>' +
@@ -243,7 +243,11 @@ function setBox(text) {
 function select(i, open) {
   if (!S.results.length) return;
   S.selected = Math.max(0, Math.min(S.results.length - 1, i));
-  document.querySelectorAll('#results .result-row').forEach((r) => r.setAttribute('aria-selected', String(Number(r.dataset.i) === S.selected)));
+  document.querySelectorAll('#results .result-row').forEach((r) => {
+    const on = Number(r.dataset.i) === S.selected;
+    r.classList.toggle('is-selected', on);
+    r.setAttribute('aria-selected', String(on));
+  });
   const row = document.querySelector('#results .result-row[data-i="' + S.selected + '"]');
   if (row) { row.focus({ preventScroll: true }); row.scrollIntoView({ block: 'nearest' }); }
   renderPreview();

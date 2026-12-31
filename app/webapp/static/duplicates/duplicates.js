@@ -27,7 +27,7 @@ function copyRow(group, g, copy, i) {
   const meta = copy.reason ? copy.reason + ' · ' + copy.where : copy.where;
   const keep = canMove() && movedBy(group, copy).length > 0;
   const tag = keep ? 'button type="button" data-keep="' + g + '" data-at="' + i + '" data-track="dupes-keep"' : 'div';
-  return '<li class="row-item"><' + tag + ' class="list-row">' + glyph('file-text') +
+  return '<li class="row-item' + (keep ? ' row-hover' : '') + '"><' + tag + ' class="list-row row-main">' + glyph('file-text') +
     '<span class="lr-name"><span>' + esc(copy.name) + '</span></span>' +
     '<span class="lr-meta">' + esc(meta) + '</span>' +
     (keep ? '<span class="lr-size dupe-keep">Keep</span>' : '') + '</' + tag.split(' ')[0] + '></li>';

@@ -53,7 +53,7 @@ export function renderRecent() {
     '<span>Recent</span><span class="recent-count">' + list.length + '</span>' + glyph('chevron-right', 'summary-chevron') + '</button>' +
     '<button type="button" class="button-ghost recent-clear" data-track="recent-clear">Clear</button></div>' +
     '<ul class="recent-items" id="recentItems"' + (open ? '' : ' hidden') + '>' + list.map((r) =>
-      '<li><button type="button" class="recent-item" data-recent="' + esc(r) + '" data-track="recent-search">' + glyph('clock') +
+      '<li class="row-hover"><button type="button" class="recent-item row-main" data-recent="' + esc(r) + '" data-track="recent-search">' + glyph('clock') +
       '<span data-user-content>' + esc(r) + '</span></button>' +
       '<button type="button" class="icon-button recent-remove" data-unrecent="' + esc(r) + '" aria-label="Remove ' + esc(r) +
       '" data-track="recent-remove">' + glyph('x') + '</button></li>').join('') + '</ul>';

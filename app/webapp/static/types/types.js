@@ -13,7 +13,7 @@ export async function loadTypes() {
   $('typesBar').innerHTML = body.types.slice(0, 8).map((t) => '<span style="width:' + t.share.toFixed(2) + '%"></span>').join('');
   $('typesList').innerHTML = body.types.map((t) => {
     const chip = t.ext ? '<span class="code-chip">' + esc(extLabel(t.ext)) + '</span>' : '<span class="lr-plain">' + esc(extLabel('')) + '</span>';
-    return '<li data-label="' + esc(extLabel(t.ext).toLowerCase()) + '"><button type="button" class="list-row" data-act="type" data-ext="' + esc(t.ext) + '" aria-pressed="' + (state.type === t.ext) + '" data-track="types-row">' +
+    return '<li data-label="' + esc(extLabel(t.ext).toLowerCase()) + '"><button type="button" class="list-row row-hover' + (state.type === t.ext ? ' is-selected' : '') + '" data-act="type" data-ext="' + esc(t.ext) + '" aria-pressed="' + (state.type === t.ext) + '" data-track="types-row">' +
       '<span class="rank">' + glyph('file-text') + '</span><span class="lr-name">' + chip + '</span>' +
       '<span class="lr-meta">' + plural(t.files, 'file') + ' · ' + fmtPct(t.share) + '</span>' +
       '<span class="lr-size">' + fmtBytes(val(t)) + '</span>' + bar(t.share) + '</button></li>';

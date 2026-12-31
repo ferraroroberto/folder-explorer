@@ -138,7 +138,7 @@ def _read(path: str, take: Callable[[Any, int], dict[str, Any]], preview_chars: 
     except (InvalidFileFormatError, UnrecognizedMSGTypeError, UnicodeDecodeError, ValueError) as exc:
         raise ReadError(ERR_PARSE, "not a readable mail: " + type(exc).__name__) from exc
     except OSError as exc:
-        raise ReadError(ERR_READ, "the file could not be read: " + str(exc)) from exc
+        raise ReadError(ERR_READ, "the file could not be read: " + type(exc).__name__) from exc
 
 
 def read_facts(path: str, preview_chars: int) -> dict[str, Any]:
@@ -151,7 +151,7 @@ def read_message(path: str) -> dict[str, Any]:
     try:
         return {"ok": True, **_read(path, _body, 0)}
     except ReadError as exc:
-        return {"ok": False, "error": exc.code, "message": str(exc)}
+        return {"ok": False, "error": exc.code, "message": str(exc)}  # security-exempt: a ReadError carries only the text this module writes
 
 
 def main(argv: list[str]) -> int:

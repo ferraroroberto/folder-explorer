@@ -23,6 +23,7 @@ from src.email.index.schema import open_writer
 from src.email.index.stage import Reader, Stage
 from src.email.reader import read_facts
 from src.email.settings import EmailPart, email_part
+from src.failures import failure_text
 from src.scan import store
 from src.scan.index import Index, open_index
 from src.scan.run_state import Derived, derive_run_state
@@ -230,9 +231,10 @@ def run(scope: Optional[str] = None, trigger: str = "cli", wait_s: float = 0.0, 
             finally:
                 conn.close()
         except Exception as exc:  # noqa: BLE001 -- a failed run is recorded and reported, never left "running"
-            store.finish_email_run(run_id, store.STATUS_FAILED, {}, str(exc))
-            logger.warning("⚠️ email run %d failed: %s", run_id, exc)
-            return {"id": run_id, "status": store.STATUS_FAILED, "message": str(exc), "counts": {}}
+            reason = failure_text(exc)
+            store.finish_email_run(run_id, store.STATUS_FAILED, {}, reason)
+            logger.warning("⚠️ email run %d failed: %s", run_id, exc, exc_info=True)
+            return {"id": run_id, "status": store.STATUS_FAILED, "message": reason, "counts": {}}
         text = summary(counts)
         store.finish_email_run(run_id, store.STATUS_OK, counts, text)
         logger.info("✅ email run %d (%s): %s of %d files in %.1f s", run_id, scope or "all folders", text,

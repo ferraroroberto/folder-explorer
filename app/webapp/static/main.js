@@ -74,7 +74,7 @@ function updateHeads() {
 
 function renderToolbar() {
   $('rootSelect').innerHTML = state.roots.map((r) => '<option value="' + esc(r.key) + '"' + (r.key === state.root ? ' selected' : '') +
-    (r.current ? '' : ' disabled') + '>' + esc(r.name) + ' (' + esc(r.kind) + ')</option>').join('');
+    (r.current ? '' : ' disabled') + '>' + esc(r.name) + '</option>').join('');
   $('basisSeg').querySelectorAll('.segmented-item').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === state.basis)));
   $('treeSizeHead').textContent = state.basis === 'disk' ? 'On disk' : 'Size';
   updateScope();

@@ -95,8 +95,8 @@ function emailFiltersHtml() {
     field('fFrom', 'From', 'name or address', 'filter-from') +
     field('fTo', 'To', 'name or address', 'filter-to') +
     field('fCc', 'Cc', 'name or address', 'filter-cc') +
-    field('fSubject', 'Subject or topic', 'words in the subject', 'filter-subject') +
-    field('fFile', 'Attachment name', 'e.g. pdf, contract', 'filter-file') +
+    field('fSubject', 'Subject or topic', 'any words', 'filter-subject') +
+    field('fFile', 'Attachment name', 'e.g. pdf', 'filter-file') +
     field('fIn', 'In folder', 'part of the folder path', 'filter-folder') +
     '<label class="settings-row row-control"><span class="settings-row-label">Size</span><select class="settings-row-select" id="fLarger" data-track="filter-size">' +
     '<option value="">Any size</option><option value="1M">Larger than 1 MB</option><option value="5M">Larger than 5 MB</option>' +

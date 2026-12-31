@@ -191,6 +191,16 @@ def test_with_no_finished_scan_a_run_fails_and_says_so(dupes_config: Any) -> Non
     assert done["status"] == store.STATUS_FAILED and done["message"] == "no root has a finished scan"
 
 
+def test_a_failed_run_keeps_the_exception_text_out(dupes_config: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    def refuse() -> None:
+        raise PermissionError(13, "Access is denied", r"Z:\invented\secret.txt")
+
+    monkeypatch.setattr(stage, "onedrive_folders", refuse)
+    done = stage.run("test")
+    assert done["message"].startswith("PermissionError")
+    assert "invented" not in done["message"] and "invented" not in repository.runs(1)[0]["message"]
+
+
 def test_a_file_whose_middle_differs_only_is_read_in_full_before_it_is_ruled_out(run: Run) -> None:
     d = drive()
     del d.entries["Media/two"]["clip copy.mov"]

@@ -47,6 +47,13 @@ timeout_s = 1500
 rule   = "COMP-11"
 reason = "The snake_case text is the owner's own mail snippets and folder names, shown verbatim; the app's own copy carries no raw identifier"
 
+# The vendored row CSS re-declares dark --muted for a filled row, and the lint reads the first
+# dark declaration as the app token. The app token is on spec.
+[[design.accepted]]
+check  = "token-values"
+detail = "1 design token(s) off the spec (design.md Colors): --muted (dark) is var(--row-muted-hover), colors.fg-muted is #7d8590"
+reason = "a shared component state override, not the app's --muted"
+
 # The one 28px stray is .saved-row (search.css): a wrapping strip of saved-search chips, not a list row.
 [[design.accepted]]
 check  = "row-height-scale"

@@ -316,3 +316,5 @@ kbd {
 /* A folder pill in the preview wraps instead of cutting the name; the full path is shown below. */
 .pv-fields .reference-pill { border-radius: var(--radius-sm); text-align: left; }
 .pv-fields .reference-pill span { white-space: normal; overflow-wrap: anywhere; }
+/* A date row is a div, so the shared label rule misses its calendar button: the row fill is its focus cue. */
+.row-control-dated .icon-button:focus-visible { outline: none; }

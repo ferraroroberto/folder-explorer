@@ -53,6 +53,7 @@
 <link rel="stylesheet" href="/static/_vendored/shell/text-size/text-size.css">
 <link rel="stylesheet" href="/static/styles/app.css">
 <link rel="stylesheet" href="/static/_vendored/surfaces/settings-group/settings-group.css">
+<link rel="stylesheet" href="/static/_vendored/controls/row-control/row-control.css">
 <link rel="stylesheet" href="/static/_vendored/access/security-settings/security-settings.css">
 <link rel="stylesheet" href="/static/_vendored/shell/fullscreen/fullscreen.css">
 <link rel="stylesheet" href="/static/_vendored/shell/auto-update/auto-update.css">
@@ -697,12 +698,14 @@
       </button>
     </div>
     <div class="filters-body">
-      <div class="row">
-        <span>Scan root</span>
-        <select class="select-native" id="rootSelect" data-track="root-select" aria-label="Scan root"></select>
-      </div>
-      <div class="row">
-        <span>Totals by</span>
+      <div class="row-control-group" data-row-surface="edit">
+        <label class="settings-row row-control">
+          <span class="settings-row-label">Scan root</span>
+          <select class="settings-row-select" id="rootSelect" data-track="root-select" aria-label="Scan root"></select>
+          <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        </label>
+      <div class="settings-row">
+        <span class="settings-row-label">Totals by</span>
         <span class="tb-inline">
           <span class="segmented" role="group" aria-label="Totals by" id="basisSeg">
             <button type="button" class="segmented-item" aria-pressed="false" data-value="size" data-track="basis-size">Size</button>
@@ -713,9 +716,11 @@
           </button>
         </span>
       </div>
-      <div class="row">
-        <span>File type</span>
-        <select class="select-native" id="typeSelect" data-track="type-select" aria-label="File type filter"></select>
+        <label class="settings-row row-control">
+          <span class="settings-row-label">File type</span>
+          <select class="settings-row-select" id="typeSelect" data-track="type-select" aria-label="File type filter"></select>
+          <svg class="icon settings-row-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        </label>
       </div>
     </div>
     <div class="detail-actions filters-actions">

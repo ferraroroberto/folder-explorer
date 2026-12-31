@@ -8,6 +8,7 @@ import { LABEL, getOp, serialize, tokenize, withOp } from './query.js';
 import { S, $, box, effectiveMode, recent, recentOpen, shortFolder } from './search-state.js';
 import { esc, fmtNum, glyph, plural } from '../shared/fmt.js';
 import { paintFilterTrigger } from '../filters/filter-trigger.js';
+import { bindDateRow } from '../_vendored/controls/row-control/date-row.js';
 
 // --------------------------------------------------------------- chips
 
@@ -60,11 +61,20 @@ export function renderRecent() {
 
 // ------------------------------------------------------------- filters
 
-const field = (id, label, ph, track) => '<label class="ff"><span class="ff-label">' + label + '</span><input class="input-native" id="' + id +
-  '" type="text" placeholder="' + esc(ph) + '" autocomplete="off" spellcheck="false" data-track="' + track + '"></label>';
+const field = (id, label, ph, track) => '<label class="settings-row row-control"><span class="settings-row-label">' + label +
+  '</span><input class="row-control-input" id="' + id + '" type="text" placeholder="' + esc(ph) + '" autocomplete="off" spellcheck="false" data-track="' + track + '"></label>';
+
+// A date row: typed as YYYY-MM-DD, or picked with the native input laid over the row.
+const dateField = (id, label, track) => '<div class="settings-row row-control row-control-dated"><span class="settings-row-label">' + label +
+  '</span><input class="row-control-input" id="' + id + '" type="text" placeholder="YYYY-MM-DD" aria-label="' + label + '" autocomplete="off" data-track="' + track + '">' +
+  '<button type="button" class="icon-button" aria-label="Pick the ' + label.toLowerCase() + ' date" data-track="' + track + '-open">' + glyph('calendar-days') + '</button>' +
+  '<input class="row-control-date" type="date" tabindex="-1" aria-hidden="true" data-track="' + track + '-pick"></div>';
 
 const switchHtml = (id, label, track) => '<button type="button" class="toggle" role="switch" aria-checked="false" id="' + id +
   '" aria-label="' + esc(label) + '" data-track="' + track + '"><span class="knob"></span><span class="toggle-label">OFF</span></button>';
+
+const switchRow = (id, label, track) => '<label class="settings-row"><span class="settings-row-label">' + label +
+  '</span><span class="switch-slot">' + switchHtml(id, label, track) + '</span></label>';
 
 function setSwitchState(id, on) {
   const b = $(id);
@@ -78,20 +88,20 @@ function emailFiltersHtml() {
   const dates = [['any', 'Any', 'date-any'], ['30d', '30 days', 'date-30d'], ['year', 'This year', 'date-year'], ['range', 'Range', 'date-range']];
   return '<div class="ff"><span class="ff-label">Date</span><span class="segmented" role="group" aria-label="Date" id="fDateSeg">' +
     dates.map(([v, l, t]) => '<button type="button" class="segmented-item" aria-pressed="false" data-value="' + v + '" data-track="' + t + '">' + l + '</button>').join('') +
-    '</span><div class="ff-pair" id="fRange" hidden><label>After<input class="input-native" type="date" id="fAfter" data-track="date-after"></label>' +
-    '<label>Before<input class="input-native" type="date" id="fBefore" data-track="date-before"></label></div></div>' +
-    '<div class="ff-grid">' +
+    '</span></div>' +
+    '<div class="row-control-group" id="fRange" data-row-surface="edit" hidden>' +
+    dateField('fAfter', 'After', 'date-after') + dateField('fBefore', 'Before', 'date-before') + '</div>' +
+    '<div class="row-control-group" data-row-surface="edit">' +
     field('fFrom', 'From', 'name or address', 'filter-from') +
     field('fTo', 'To', 'name or address', 'filter-to') +
     field('fCc', 'Cc', 'name or address', 'filter-cc') +
     field('fSubject', 'Subject or topic', 'words in the subject', 'filter-subject') +
     field('fFile', 'Attachment name', 'e.g. pdf, contract', 'filter-file') +
     field('fIn', 'In folder', 'part of the folder path', 'filter-folder') +
-    '<label class="ff"><span class="ff-label">Size</span><select class="select-native" id="fLarger" data-track="filter-size">' +
+    '<label class="settings-row row-control"><span class="settings-row-label">Size</span><select class="settings-row-select" id="fLarger" data-track="filter-size">' +
     '<option value="">Any size</option><option value="1M">Larger than 1 MB</option><option value="5M">Larger than 5 MB</option>' +
-    '<option value="10M">Larger than 10 MB</option></select></label></div>' +
-    '<div class="ff-line"><span>Has an attachment</span>' + switchHtml('fHas', 'Has an attachment', 'filter-has') + '</div>' +
-    '<div class="ff-line"><span>Flagged only</span>' + switchHtml('fFlag', 'Flagged only', 'filter-flagged') + '</div>';
+    '<option value="10M">Larger than 10 MB</option></select>' + glyph('chevron-down', 'settings-row-chevron') + '</label>' +
+    switchRow('fHas', 'Has an attachment', 'filter-has') + switchRow('fFlag', 'Flagged only', 'filter-flagged') + '</div>';
 }
 
 function folderOptionsHtml() {
@@ -141,6 +151,10 @@ export function renderFilters() {
   if (builtFor !== mode) {
     builtFor = mode;
     $('filtersBody').innerHTML = mode === 'folders' ? folderOptionsHtml() : mode === 'emails' ? emailFiltersHtml() : '';
+    // A picked day is then handled as a typed one.
+    $('filtersBody').querySelectorAll('.row-control-dated').forEach((row) => bindDateRow(row, () => {
+      row.querySelector('.row-control-input').dispatchEvent(new Event('input', { bubbles: true }));
+    }));
   }
   paintFilterTrigger($('searchFiltersOpen'), activeFilters(mode));
   $('sortGroup').hidden = mode !== 'emails';

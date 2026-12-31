@@ -72,7 +72,6 @@ body {
 .filters-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .filters-actions { flex: none; position: static; display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-sm); margin: 14px -18px -18px; }
 .filters-actions .button-tint { min-height: 48px; }
-.filters-body .row:first-child { border-top: 0; }
 
 .reference-pill {
   font: inherit;
@@ -420,9 +419,7 @@ button.list-row .lr-name { font-weight: 600; }
 .feature-row .settings-row-hint:empty { display: none; }
 .feature-row .settings-row-hint[data-tone="attention"] { color: var(--attention-text); font-weight: 600; }
 .feature-row > .switch-slot { margin-top: 2px; }
-.settings-row > :is(.segmented, .switch-slot, .setting-text, .setting-action, .settings-row-time) { margin-left: auto; }
-.settings-row > .settings-row-time { width: 7.5em; }
-.settings-row > .setting-text { width: 9em; min-width: 0; }
+.settings-row > :is(.segmented, .switch-slot, .setting-action, .tb-inline) { margin-left: auto; }
 .setting-intro { margin: 0 14px var(--gap); }
 .setting-editor { margin: 0 0 var(--gap); }
 .settings-footnote:empty { display: none; }
@@ -438,13 +435,6 @@ button.list-row .lr-name { font-weight: 600; }
 /* The full path is what tells two folders of the same name apart, so it wraps whole instead of the meta's two-line cut. */
 .folder-rows .action-row-meta { overflow-wrap: anywhere; -webkit-line-clamp: unset; line-clamp: none; padding-bottom: var(--space-xs); }
 .folder-empty { margin: 0; padding: var(--space-sm); }
-.folder-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); }
-.folder-add .input-native { width: 100%; min-width: 0; box-sizing: border-box; }
-/* The submit sits beside a 36px field, so it is the labelled utility button at that same control height; its glyph takes the inline size. */
-.folder-add .button-surface { display: inline-flex; align-items: center; gap: 6px; }
-.folder-add .button-surface .icon { width: var(--icon-inline); height: var(--icon-inline); }
-/* A coarse pointer gives the field a real 44px box (select-native), so the button keeps lockstep with it. */
-@media (pointer: coarse) { .folder-add .button-surface { height: var(--row-sm); } }
 .folder-error { color: var(--danger-text); overflow-wrap: anywhere; }
 .switch-slot { display: inline-flex; }
 

@@ -24,7 +24,7 @@ BELOW_FOLD = {dialog + tag: "outside the visible part of the scrolling sheet"
 
 def _add(section: Locator, path: str) -> None:
     section.locator(".folder-add input").fill(path)
-    section.locator(".folder-add button[type=submit]").click()
+    section.locator(".folder-add input").press("Enter")
 
 
 def _ask_remove(page: Page, section: Locator, path: str) -> Locator:
@@ -90,11 +90,11 @@ def test_settings_show_remote_access_and_the_schedule_and_edit_the_folder_lists(
     roots = open_setting(page, "roots").locator("#rootsEditor")
     expect(roots).to_be_visible()
     surface(page, "settings.roots")
-    field, add = (roots.locator(".folder-add " + sel).bounding_box() for sel in ("input", "button"))
-    # A fine pointer's 44px field box holds a 36px visible control (transparent hit inset); a coarse pointer's field is a real 44px.
-    visible = 44 if page.evaluate("matchMedia('(pointer: coarse)').matches") else 36
-    assert field and add and abs(add["height"] - visible) <= 1, "Add matches the field's visible height, not the 48px primary"
-    assert abs((field["y"] + field["height"] / 2) - (add["y"] + add["height"] / 2)) <= 1
+    # The add field is a borderless row: the whole row is the 44px target.
+    add_row = roots.locator(".folder-add .row-control-add")
+    box = add_row.bounding_box()
+    assert box and box["height"] >= 44
+    assert add_row.locator("input").evaluate("el => getComputedStyle(el).borderTopWidth") == "0px"
     before = roots.locator(".action-row").count()
 
     _add(roots, str(tmp_path / "Not there"))

@@ -18,6 +18,7 @@ from typing import Any, Callable, ContextManager, Optional
 
 from src.duplicates import candidates, check, hasher, repository
 from src.duplicates.candidates import Candidate
+from src.failures import failure_text
 from src.files import winfs
 from src.reclaim import verify
 from src.scan import store
@@ -174,6 +175,13 @@ def _group_count(alike: list[list[tuple[Candidate, repository.Hashes]]], known: 
     return total
 
 
+NO_FINISHED_SCAN = "no root has a finished scan"
+
+
+class _NoFinishedScan(RuntimeError):
+    """There is nothing to compare yet: the one failure the page words itself."""
+
+
 def lock() -> ScanLock:
     return ScanLock(store.data_dir() / "duplicates.lock")
 
@@ -203,14 +211,15 @@ def run(trigger: str = "cli", *, lister: verify.Lister = winfs.list_dir, opener:
             onedrive = onedrive_folders()
             with open_scanned(resolve_roots(cfg["roots"])) as sources:
                 if not sources:
-                    raise RuntimeError("no root has a finished scan")
+                    raise _NoFinishedScan()
                 by_size = candidates.collect(sources, cfg["duplicates"]["min_mb"] * MB, onedrive)
             work = _Run(onedrive, lister, opener or hasher.opened, lambda c: _publish(run_id, c))
             counts = work.run(by_size).as_dict()
         except Exception as exc:  # noqa: BLE001 -- a failed run is recorded and reported, never left "running"
-            repository.finish_run(run_id, store.STATUS_FAILED, {}, str(exc))
+            reason = NO_FINISHED_SCAN if isinstance(exc, _NoFinishedScan) else failure_text(exc)
+            repository.finish_run(run_id, store.STATUS_FAILED, {}, reason)
             logger.warning("⚠️ duplicates run %d failed: %s", run_id, exc, exc_info=True)
-            return {"id": run_id, "status": store.STATUS_FAILED, "message": str(exc), "counts": {}}
+            return {"id": run_id, "status": store.STATUS_FAILED, "message": reason, "counts": {}}
         text = summary(counts)
         repository.finish_run(run_id, store.STATUS_OK, counts, text)
         logger.info("✅ duplicates run %d: %s in %.1f s", run_id, text, time.monotonic() - started)

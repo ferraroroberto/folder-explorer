@@ -97,6 +97,7 @@ folder-explorer/
 │   ├── install/                # the entries that table declares, standard library only: startup (the opt-in Startup shortcut to tray.bat),
 │   │                           #   probes (sign-in token and password, app answering: the checklist's app-specific rows)
 │   ├── (vendored)              # build_info, compression, login_alert, login_lockout, no_window, notify/, password, pooled_http, remote_bind, runtime_data, schema_routes, security_routes, shell_etag, subject_text, usage_log, js_bundle
+│   ├── failures.py             # what a failed run says to the page: the kind of error, never its text
 │   ├── api/
 │   │   ├── archive_api.py          # the v1 archive contract: outcomes, acknowledged vs confirmed, the envelope
 │   │   ├── inbox_api.py            # the v1 Inbox contract: the read states, and the path-safe id of a mail

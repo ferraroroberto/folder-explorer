@@ -14,6 +14,7 @@ from typing import Any, Callable, Optional
 
 from src.email.index import indexer
 from src.email.settings import email_part
+from src.failures import failure_text
 from src.scan import folder_moves, store
 from src.scan.run_state import Derived, derive_run_state
 from src.scan.scan_lock import ScanBusy, ScanLock, probe_lock
@@ -63,8 +64,9 @@ def _scan_root(root: Root, trigger: str, exclude: frozenset[str] = frozenset(),
                                  exclude=exclude)
     except Exception as exc:  # noqa: BLE001 -- a failed root must not stop the others
         logger.warning("⚠️ scan %d of root %s failed: %s", scan_id, root.key, exc)
-        store.finish_scan(scan_id, store.STATUS_FAILED, {}, None, str(exc))
-        return {"root": root.key, "status": store.STATUS_FAILED, "message": str(exc)}
+        reason = failure_text(exc)
+        store.finish_scan(scan_id, store.STATUS_FAILED, {}, None, reason)
+        return {"root": root.key, "status": store.STATUS_FAILED, "message": reason}
     if previous is not None and previous["root_path"] == root.path:
         # Before the scan is recorded: a run that dies in between is compared again by the next one.
         folder_moves.record(root, store.index_dir() / previous["index_file"], store.index_dir() / index_name)

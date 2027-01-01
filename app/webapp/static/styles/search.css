@@ -89,7 +89,7 @@ kbd {
   font-weight: 600;
   cursor: pointer;
 }
-.qchip::before, .saved-chip::before { content: ""; position: absolute; inset: -8px -2px; }
+.qchip::before, .saved-chip::before { content: ""; position: absolute; inset: -9px -2px; }
 .qchip { padding-right: 6px; }
 .qchip .q-key { font-weight: 700; }
 .qchip .q-val { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
@@ -100,14 +100,14 @@ kbd {
 /* The row always holds Bookmark query, so it keeps that height before the saved searches load. */
 .saved-row { min-height: 28px; }
 .saved-row .button-ghost { min-height: 28px; padding: 0 10px; font-size: var(--font-caption); font-weight: 600; position: relative; }
-.saved-row .button-ghost::before { content: ""; position: absolute; inset: -8px -2px; }
+.saved-row .button-ghost::before { content: ""; position: absolute; inset: -9px -2px; }
 .recent-items { list-style: none; margin: 0; padding: 0; }
 .recent-items[hidden] { display: none; }
 .recent-items li { display: flex; align-items: center; gap: var(--space-sm); }
 .recent-items li + li { border-top: 1px solid var(--line-muted); }
 .recent-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: var(--row-sm); }
 .recent-clear { min-height: 28px; padding: 0 10px; font-size: var(--font-caption); font-weight: 600; position: relative; }
-.recent-clear::before { content: ""; position: absolute; inset: -8px -2px; }
+.recent-clear::before { content: ""; position: absolute; inset: -9px -2px; }
 .recent-remove { width: 28px; height: 28px; min-height: 28px; flex: none; }
 .recent-remove .icon { width: var(--icon-inline); height: var(--icon-inline); }
 .recent-item {

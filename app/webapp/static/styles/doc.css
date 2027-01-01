@@ -101,7 +101,9 @@
   font-size: var(--font-body-sm);
   text-decoration: none;
 }
-.doc-outline-list a:hover { background: var(--neutral-soft); }
+@media (hover: hover) and (pointer: fine) {
+  .doc-outline-list a:hover { background: var(--neutral-soft); }
+}
 .doc-outline-empty { margin: 0; color: var(--muted); font-size: var(--font-body-sm); }
 
 /* ------------------------------------------------------ Explore's sheet */

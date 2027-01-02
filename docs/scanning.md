@@ -33,7 +33,7 @@ A folder whose reparse tag is a name surrogate (a junction, a symlink, a mount p
 
 ## The index
 
-One SQLite file per finished scan, `index/<root>-<scan id>.sqlite3` in the runtime-data folder. The walk is depth first, so folder ids are pre-order and each folder's subtree is the id range `[lo, hi]`; every "under this folder" question is a range scan.
+One SQLite file per finished scan, `index/<root>-<scan id>.sqlite3` in the runtime-data folder. The walk is depth first, so folder ids are pre-order and each folder's subtree is the id range `[lo, hi]`; every "under this folder" question is a range scan. Files are written folder by folder in the same order, so a subtree's files are also one range of row ids: the top percentile of a whole root is read off the size index alone, which holds row ids but no folder.
 
 | Table | Rows |
 | --- | --- |

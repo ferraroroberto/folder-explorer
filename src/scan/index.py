@@ -42,6 +42,8 @@ MAX_NAMED = 20_000
 MAX_VOCABULARY = 1_000_000
 # Above every character, so ``word < prefix + _PAST_PREFIX`` ends a prefix's key range.
 _PAST_PREFIX = "\U0010ffff"
+# SQLite's largest row id, above any a scan writes.
+_PAST_ROWS = 2**63 - 1
 
 # The largest files can be read off the size index, which covers the whole root: fast when the folder holds
 # much of it, far slower than reading the folder's own files when it does not. So it is tried only for a
@@ -186,24 +188,36 @@ class Index:
         cache[folder_id] = result
         return result
 
+    def _first_file(self, fid: int) -> int:
+        """The row id of the first file in folder ``fid`` or any folder after it; past every row when there is none.
+
+        A scan writes files folder by folder in id order, so row ids rise with folder ids and a subtree's files
+        are one range of row ids. The size indexes hold the row id but not the folder.
+        """
+        row = self.conn.execute(
+            "SELECT rowid FROM files WHERE folder_id >= ? ORDER BY folder_id, rowid LIMIT 1", (fid,)).fetchone()
+        return int(row[0]) if row else _PAST_ROWS
+
     def _heaviest(self, folder: sqlite3.Row, col: str, k: int, ext: Optional[str], show_hidden: bool,
                   share_needed: float, walk: int, columns: str = "rowid id, *") -> list[sqlite3.Row]:
         """The ``k`` heaviest files of the folder's subtree by ``col``.
 
         A folder big enough for the size index is read either way, so there equal files are ordered by row
         id to give the same rows both ways; see ``SIZE_INDEX_LIST_SHARE``. Elsewhere they stay unordered:
-        ordering them makes SQLite's sort several times slower where many files are equal.
+        ordering them makes SQLite's sort several times slower where many files are equal. Without ``*`` in
+        ``columns`` the size index alone answers, sparing a read of the file's own row for each file walked.
         """
         clause, args = self._ext_clause(ext)
-        where = " WHERE folder_id BETWEEN ? AND ?" + clause + self._visible(show_hidden)
+        shown = clause + self._visible(show_hidden)
+        where = " WHERE folder_id BETWEEN ? AND ?" + shown
         bound = (folder["lo"], folder["hi"], *args)
         order = " ORDER BY " + col + " DESC"
         if ext is None and int(folder["files"]) >= share_needed * int(self.folder(0)["files"]):
             # security-exempt: col is from column(), columns and clauses are this class's own constants; values are bound
             rows = self.conn.execute(
                 "SELECT * FROM (SELECT rowid id, " + columns.removeprefix("rowid id, ") + " FROM files INDEXED BY files_"
-                + col + order + ", rowid DESC LIMIT ?)" + where + order + ", id DESC LIMIT ?",
-                (walk, *bound, k),
+                + col + order + ", rowid DESC LIMIT ?) WHERE id >= ? AND id < ?" + shown + order + ", id DESC LIMIT ?",
+                (walk, self._first_file(int(folder["lo"])), self._first_file(int(folder["hi"]) + 1), *args, k),
             ).fetchall()
             if len(rows) == k:
                 return rows
@@ -297,15 +311,16 @@ class Index:
             return {"p": p, "files": 0, "count": 0, "bytes": 0, "whole": whole, "share": 0.0, "threshold": 0, "where": []}
         k = max(1, math.ceil(n * p / 100.0))
         rows = self._heaviest(f, col, k, ext, True, SIZE_INDEX_PERCENTILE_SHARE, SIZE_INDEX_PERCENTILE_WALK * k,
-                              "folder_id, " + col)
+                              "rowid id, " + col)
         kids = self.conn.execute("SELECT id, name, lo FROM folders WHERE parent = ? ORDER BY lo", (fid,)).fetchall()
-        los = [int(c["lo"]) for c in kids]
+        starts = [self._first_file(int(c["lo"])) for c in kids]
         groups: dict[str, list[int]] = {}
         top_bytes = 0
         for r in rows:
             top_bytes += int(r[col])
-            pos = bisect.bisect_right(los, int(r["folder_id"])) - 1
-            name = kids[pos]["name"] if pos >= 0 and int(r["folder_id"]) != fid else ""
+            # A subfolder holding no file shares its start with the next one, which bisect_right picks.
+            pos = bisect.bisect_right(starts, int(r["id"])) - 1
+            name = kids[pos]["name"] if pos >= 0 else ""
             g = groups.setdefault(name, [0, 0])
             g[0] += 1
             g[1] += int(r[col])

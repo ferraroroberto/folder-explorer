@@ -229,3 +229,31 @@ def test_a_small_folder_and_a_type_filter_skip_the_size_index(tied: Index) -> No
     small = _child(tied, 0, "Small")["id"]
     assert not _plans(tied, lambda: tied.largest(small, 3, "size", None))[1]
     assert not _plans(tied, lambda: tied.largest(0, 3, "size", "bin"))[1]
+
+
+@pytest.mark.parametrize("basis", ["size", "disk"])
+def test_a_root_percentile_reads_the_size_index_alone(tied: Index, basis: str) -> None:
+    seen: list[str] = []
+    tied.conn.set_trace_callback(seen.append)
+    body = tied.percentile(0, 50, basis, None)
+    tied.conn.set_trace_callback(None)
+    walk = next(s for s in seen if "INDEXED BY" in s)
+    plan = [r["detail"] for r in tied.conn.execute("EXPLAIN QUERY PLAN " + walk)]
+    assert any("USING COVERING INDEX files_" + index.column(basis) in step for step in plan), plan
+    assert [(w["name"], w["files"]) for w in body["where"]] == [("Big", 14), ("Mid", 5), ("Small", 1)]
+
+
+def test_percentile_groups_by_subfolder_around_empty_ones(tmp_path: Path) -> None:
+    """Files are told apart by row id, so a folder's own files and subfolders holding none must not shift the groups."""
+    def file(size: int) -> tuple[int, int, int]:
+        return (size, size, 0x20)
+
+    tree = {"own.bin": file(50), "A-empty": {}, "B": {"b.bin": file(40), "deep": {"d.bin": file(30)}},
+            "C-empty": {}, "D": {"d.bin": file(20)}, "E-empty": {}}
+    path = tmp_path / "groups.sqlite3"
+    scan_to_index(str(Path(tmp_path.anchor) / "fake"), path, lister=_fake_lister(tree))
+    ix = Index(open_index(path))
+    folders = [r[0] for r in ix.conn.execute("SELECT folder_id FROM files ORDER BY rowid")]
+    assert folders == sorted(folders)
+    where = ix.percentile(0, 100, "size", None)["where"]
+    assert {w["name"]: (w["files"], w["bytes"]) for w in where} == {"": (1, 50), "B": (2, 70), "D": (1, 20)}
